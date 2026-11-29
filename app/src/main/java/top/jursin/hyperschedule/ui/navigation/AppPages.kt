@@ -108,6 +108,9 @@ internal fun HomeTabContent(
                 onDeleteCourseWeek = { courseId, week ->
                     scope.launch { graph.schedule.deleteCourseWeek(courseId, week) }
                 },
+                onDeleteCourseSlots = { courseId ->
+                    scope.launch { graph.schedule.deleteCourseWithAllSlots(courseId) }
+                },
                 onSaveCourses = { deletedIds, rows -> scope.launch { graph.schedule.saveCourseEdits(deletedIds, rows) } },
             )
     }

@@ -73,21 +73,11 @@ fun CourseDetailSheet(
     onAdd: (day: Int, startSection: Int, endSection: Int) -> Unit = { _, _, _ -> },
 ) {
     val listState = rememberLazyListState()
-    val sheetScrollOffset = remember(listState) {
-        {
-            when {
-                listState.layoutInfo.totalItemsCount == 0 -> 0f
-                listState.firstVisibleItemIndex > 0 -> Float.MAX_VALUE
-                else -> listState.firstVisibleItemScrollOffset.toFloat()
-            }
-        }
-    }
     SheetScaffold(
         title = "课程详情",
         show = show,
         onDismiss = onDismiss,
         onDismissFinished = onDismissFinished,
-        scrollOffset = sheetScrollOffset,
         endAction = {
             TooltipBox(text = "添加课程") {
                 IconButton(

@@ -59,6 +59,19 @@ internal fun List<GroupDraft>.sortedBySchedule(sectionTimes: List<Pair<String, S
 internal fun EditState.sortedBySchedule(sectionTimes: List<Pair<String, String>>): EditState =
     copy(groups = groups.sortedBySchedule(sectionTimes))
 
+/** 新建课程取本表里用得最少的颜色 */
+internal fun nextCourseColor(
+    courses: List<CourseWithWeeks>,
+    tableId: String?,
+): Int {
+    val used = IntArray(Course.COLOR_COUNT)
+    courses
+        .filter { it.course.courseTableId == tableId }
+        .distinctBy { it.course.name }
+        .forEach { used[it.course.colorInt.mod(Course.COLOR_COUNT)]++ }
+    return used.indices.minBy { used[it] }
+}
+
 /** 从库里读出的初始草稿，[initialName] 为空时按预填的星期与节次造一张空卡 */
 internal fun buildSeed(
     initialName: String,
@@ -73,7 +86,7 @@ internal fun buildSeed(
         val start = prefillStart.coerceAtLeast(1)
         return EditState(
             name = "",
-            colorInt = null,
+            colorInt = nextCourseColor(allCourses, tableId),
             colorArgb = null,
             credit = "",
             groups =

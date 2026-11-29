@@ -53,6 +53,7 @@ import top.jursin.hyperschedule.ui.component.AddFab
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
 import top.jursin.hyperschedule.ui.component.SaveFab
+import top.jursin.hyperschedule.ui.component.TopBarIconButton
 import top.jursin.hyperschedule.ui.component.clearFocusOnPress
 import top.jursin.hyperschedule.ui.component.collapseTopBarAfterJump
 import top.jursin.hyperschedule.ui.component.formatCredit
@@ -68,8 +69,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.ColorPalette
+import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.glass.Delete
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 课程编辑页，改动只在保存时写入，[initialName] 为空表示新建 */
 @Composable
@@ -167,6 +172,7 @@ fun CourseEditPage(
 
     var colorDialog by remember { mutableStateOf(false) }
     var customColor by remember { mutableStateOf(pickedPaletteColor) }
+    var deleteDialog by remember { mutableStateOf(false) }
     var dayDialogIndex by remember { mutableIntStateOf(-1) }
     var timeDialogIndex by remember { mutableIntStateOf(-1) }
     var weeksDialogIndex by remember { mutableIntStateOf(-1) }
@@ -239,6 +245,18 @@ fun CourseEditPage(
                 blurBackdrop = blurBackdrop,
                 scrollBehavior = scrollBehavior,
                 onBack = requestBack,
+                // 只有库里已有的课程才给整门删除
+                actions = {
+                    if (savedIds.isNotEmpty()) {
+                        TopBarIconButton(onClick = { deleteDialog = true }, tooltip = "删除课程") {
+                            Icon(
+                                imageVector = MiuixIcons.Glass.Delete,
+                                contentDescription = "删除课程",
+                                tint = MiuixTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                },
             )
         },
     ) { paddingValues ->
@@ -402,6 +420,27 @@ fun CourseEditPage(
             onConfirm = { weeks ->
                 groups[weeksIndex] = groups[weeksIndex].copy(weeks = weeks)
                 weeksDialogIndex = -1
+            },
+        )
+    }
+
+    if (deleteDialog) {
+        ConfirmDialog(
+            title = "删除课程",
+            message = "「$initialName」及其全部时段将一并删除，确定删除？",
+            appBlur = appBlur,
+            confirmText = "删除",
+            destructive = true,
+            onDismiss = { deleteDialog = false },
+            onConfirm = {
+                deleteDialog = false
+                savedIds.firstOrNull()?.let { id ->
+                    scope.launch {
+                        repository.deleteCourseWithAllSlots(id)
+                        context.toast("已删除")
+                        onBack()
+                    }
+                }
             },
         )
     }

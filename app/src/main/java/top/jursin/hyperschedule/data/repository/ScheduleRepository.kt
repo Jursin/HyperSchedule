@@ -151,6 +151,15 @@ class ScheduleRepository(
             if (ids.isNotEmpty()) courseDao.deleteCoursesByIds(ids)
         }
 
+    /** 删除整门课，同名课程的全部时段一并删除，周次随外键级联清掉 */
+    suspend fun deleteCourseWithAllSlots(courseId: String) =
+        withContext(Dispatchers.IO) {
+            db.withTransaction {
+                val course = courseDao.getCourseOnce(courseId) ?: return@withTransaction
+                courseDao.deleteCoursesByIds(courseDao.getCourseIdsByName(course.courseTableId, course.name))
+            }
+        }
+
     /** 只去掉这门课在某一周的时段，周次清空后整门课才删除 */
     suspend fun deleteCourseWeek(courseId: String, weekNumber: Int) =
         withContext(Dispatchers.IO) {

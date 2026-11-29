@@ -49,7 +49,6 @@ fun SheetScaffold(
     onDismissFinished: () -> Unit,
     startAction: (@Composable () -> Unit)? = null,
     endAction: (@Composable () -> Unit)? = null,
-    scrollOffset: (() -> Float)? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     GlassBottomSheet(
@@ -59,11 +58,9 @@ fun SheetScaffold(
         title = title,
         startAction = startAction,
         endAction = endAction,
-        progressiveBlur = true,
         backdrop = LocalPageGlassBackdrop.current,
         material = GlassBottomSheetDefaults.material(),
         stroke = GlassBottomSheetDefaults.stroke(),
-        scrollOffset = scrollOffset,
         insideMargin = DpSize(16.dp, 16.dp),
         content = content,
     )

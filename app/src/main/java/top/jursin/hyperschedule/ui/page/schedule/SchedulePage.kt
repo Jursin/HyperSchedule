@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -34,6 +35,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -47,6 +49,7 @@ import top.jursin.hyperschedule.schedule.MAX_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.currentWeekOf
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.schedule.parseMinutes
+import top.jursin.hyperschedule.ui.component.CheckLabel
 import top.jursin.hyperschedule.ui.component.ConflictDialog
 import top.jursin.hyperschedule.ui.component.NumberPickerDialog
 import top.jursin.hyperschedule.ui.component.ProvideBackToNow
@@ -111,6 +114,7 @@ fun SchedulePage(
     onWallpaperBlurCommit: () -> Unit = {},
     onEditCourse: (Course) -> Unit = {},
     onDeleteCourseWeek: (courseId: String, week: Int) -> Unit = { _, _ -> },
+    onDeleteCourseSlots: (courseId: String) -> Unit = {},
     onAddCourse: (day: Int, startSection: Int, endSection: Int) -> Unit = { _, _, _ -> },
     onManageCourses: () -> Unit = {},
     onManageTables: () -> Unit = {},
@@ -211,6 +215,7 @@ fun SchedulePage(
     var menuOpen by remember { mutableStateOf(false) }
     var courseAction by remember { mutableStateOf<CourseActionTarget?>(null) }
     var deleteTarget by remember { mutableStateOf<CourseActionTarget?>(null) }
+    var deleteAllSlots by remember { mutableStateOf(false) }
     var pageWindowBounds by remember { mutableStateOf(Rect.Zero) }
     var toolbarSize by remember { mutableStateOf(IntSize.Zero) }
     var topPaddingDp by remember { mutableStateOf(0.dp) }
@@ -464,24 +469,45 @@ fun SchedulePage(
                 onDismissRequest = { deleteTarget = null },
                 backdrop = blurBackdrop,
                 title = "删除课程",
-                summary = "只删除选中课程本周的这个时段，确定删除？",
+                summary =
+                    if (deleteAllSlots) {
+                        "删除选中课程及其全部字段，确定删除？"
+                    } else {
+                        "只删除选中课程本周的这个时段，确定删除？"
+                    },
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    GlassDialogButton(
-                        onClick = { deleteTarget = null },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text("取消", style = MiuixTheme.textStyles.button)
-                    }
-                    GlassDialogButton(
-                        onClick = {
-                            deleteTarget?.let { onDeleteCourseWeek(it.course.id, it.week) }
-                            deleteTarget = null
-                        },
-                        modifier = Modifier.weight(1f),
-                        role = GlassDialogButtonRole.Destructive,
-                    ) {
-                        Text("删除", style = MiuixTheme.textStyles.button)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CheckLabel(
+                        state = if (deleteAllSlots) ToggleableState.On else ToggleableState.Off,
+                        label = "删除所有时段",
+                        onClick = { deleteAllSlots = !deleteAllSlots },
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        GlassDialogButton(
+                            onClick = { deleteTarget = null },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text("取消", style = MiuixTheme.textStyles.button)
+                        }
+                        GlassDialogButton(
+                            onClick = {
+                                deleteTarget?.let { target ->
+                                    if (deleteAllSlots) {
+                                        onDeleteCourseSlots(target.course.id)
+                                    } else {
+                                        onDeleteCourseWeek(target.course.id, target.week)
+                                    }
+                                }
+                                deleteTarget = null
+                            },
+                            modifier = Modifier.weight(1f),
+                            role = GlassDialogButtonRole.Destructive,
+                        ) {
+                            Text("删除", style = MiuixTheme.textStyles.button)
+                        }
                     }
                 }
             }
@@ -601,6 +627,7 @@ fun SchedulePage(
                     }
                     IconButton(
                         onClick = {
+                            deleteAllSlots = false
                             deleteTarget = action
                             courseAction = null
                         },
