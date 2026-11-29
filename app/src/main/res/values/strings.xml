@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">HyperSchedule</string>
+    <string name="widget_course_label">今日课程</string>
+    <string name="widget_course_empty">今日没有课程</string>
+    <string name="widget_course_finished">课程已结束，好好休息吧！</string>
 </resources>

@@ -664,6 +664,28 @@
             ]
         },
         {
+            "uniqueId": "androidx.concurrent:concurrent-futures-ktx",
+            "artifactVersion": "1.1.0",
+            "name": "AndroidX Futures Kotlin Extensions",
+            "description": "Kotlin Extensions for Androidx implementation of Guava's ListenableFuture",
+            "website": "https://developer.android.com/topic/libraries/architecture/index.html",
+            "developers": [
+                {
+                    "name": "The Android Open Source Project"
+                }
+            ],
+            "scm": {
+                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
+                "url": "http://source.android.com"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
             "uniqueId": "androidx.core:core",
             "artifactVersion": "1.19.1",
             "name": "Core",
@@ -908,10 +930,60 @@
             ]
         },
         {
+            "uniqueId": "androidx.lifecycle:lifecycle-livedata",
+            "artifactVersion": "2.11.1",
+            "name": "Lifecycle LiveData",
+            "description": "Android Lifecycle LiveData",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.1",
+            "developers": [
+                {
+                    "name": "The Android Open Source Project"
+                }
+            ],
+            "organization": {
+                "name": "The Android Open Source Project"
+            },
+            "scm": {
+                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
+                "url": "https://cs.android.com/androidx/platform/frameworks/support"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
             "uniqueId": "androidx.lifecycle:lifecycle-livedata-core",
             "artifactVersion": "2.11.1",
             "name": "Lifecycle LiveData Core",
             "description": "Android Lifecycle LiveData Core",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.1",
+            "developers": [
+                {
+                    "name": "The Android Open Source Project"
+                }
+            ],
+            "organization": {
+                "name": "The Android Open Source Project"
+            },
+            "scm": {
+                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
+                "url": "https://cs.android.com/androidx/platform/frameworks/support"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "androidx.lifecycle:lifecycle-livedata-core-ktx",
+            "artifactVersion": "2.11.1",
+            "name": "LiveData Core Kotlin Extensions",
+            "description": "Kotlin extensions for 'livedata-core' artifact",
             "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.1",
             "developers": [
                 {
@@ -1012,6 +1084,31 @@
             "artifactVersion": "2.11.1",
             "name": "Lifecycle Kotlin Extensions",
             "description": "Kotlin extensions for 'lifecycle' artifact",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.1",
+            "developers": [
+                {
+                    "name": "The Android Open Source Project"
+                }
+            ],
+            "organization": {
+                "name": "The Android Open Source Project"
+            },
+            "scm": {
+                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
+                "url": "https://cs.android.com/androidx/platform/frameworks/support"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "androidx.lifecycle:lifecycle-service",
+            "artifactVersion": "2.11.1",
+            "name": "Lifecycle Service",
+            "description": "Android Lifecycle Service",
             "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.1",
             "developers": [
                 {
@@ -1430,6 +1527,28 @@
             ]
         },
         {
+            "uniqueId": "androidx.tracing:tracing-ktx",
+            "artifactVersion": "1.2.0",
+            "name": "Android Tracing Runtime Kotlin Extensions",
+            "description": "Android Tracing",
+            "website": "https://developer.android.com/jetpack/androidx/releases/tracing#1.2.0",
+            "developers": [
+                {
+                    "name": "The Android Open Source Project"
+                }
+            ],
+            "scm": {
+                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
+                "url": "https://cs.android.com/androidx/platform/frameworks/support"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
             "uniqueId": "androidx.versionedparcelable:versionedparcelable",
             "artifactVersion": "1.1.1",
             "name": "VersionedParcelable",
@@ -1507,6 +1626,56 @@
             "name": "WindowManager Core",
             "description": "WindowManager Core Library.",
             "website": "https://developer.android.com/jetpack/androidx/releases/window#1.5.0",
+            "developers": [
+                {
+                    "name": "The Android Open Source Project"
+                }
+            ],
+            "organization": {
+                "name": "The Android Open Source Project"
+            },
+            "scm": {
+                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
+                "url": "https://cs.android.com/androidx/platform/frameworks/support"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "androidx.work:work-runtime",
+            "artifactVersion": "2.12.0",
+            "name": "WorkManager Runtime",
+            "description": "Android WorkManager runtime library",
+            "website": "https://developer.android.com/jetpack/androidx/releases/work#2.12.0",
+            "developers": [
+                {
+                    "name": "The Android Open Source Project"
+                }
+            ],
+            "organization": {
+                "name": "The Android Open Source Project"
+            },
+            "scm": {
+                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
+                "url": "https://cs.android.com/androidx/platform/frameworks/support"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "androidx.work:work-runtime-ktx",
+            "artifactVersion": "2.12.0",
+            "name": "WorkManager Kotlin Extensions",
+            "description": "Android WorkManager Kotlin Extensions",
+            "website": "https://developer.android.com/jetpack/androidx/releases/work#2.12.0",
             "developers": [
                 {
                     "name": "The Android Open Source Project"
@@ -2536,7 +2705,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-blur",
-            "artifactVersion": "0.9.5-beta03",
+            "artifactVersion": "0.9.5-rc02",
             "name": "miuix-blur",
             "description": "Blur effect library for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2558,7 +2727,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-core",
-            "artifactVersion": "0.9.5-beta03",
+            "artifactVersion": "0.9.5-rc02",
             "name": "miuix-core",
             "description": "Core utilities for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2580,7 +2749,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-glass-android",
-            "artifactVersion": "0.9.5-beta03",
+            "artifactVersion": "0.9.5-rc02",
             "name": "miuix-glass",
             "description": "Glass material library for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2602,7 +2771,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-glass-icons-android",
-            "artifactVersion": "0.9.5-beta03",
+            "artifactVersion": "0.9.5-rc02",
             "name": "miuix-glass-icons",
             "description": "Glass icon library for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2624,7 +2793,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-material",
-            "artifactVersion": "0.9.5-beta03",
+            "artifactVersion": "0.9.5-rc02",
             "name": "miuix-material",
             "description": "Material and render primitives for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2646,7 +2815,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-nav-android",
-            "artifactVersion": "0.9.5-beta03",
+            "artifactVersion": "0.9.5-rc02",
             "name": "miuix-nav",
             "description": "Self-contained navigation runtime for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2668,7 +2837,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-preference-android",
-            "artifactVersion": "0.9.5-beta03",
+            "artifactVersion": "0.9.5-rc02",
             "name": "miuix-preference",
             "description": "Preference components for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2690,7 +2859,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-squircle",
-            "artifactVersion": "0.9.5-beta03",
+            "artifactVersion": "0.9.5-rc02",
             "name": "miuix-squircle",
             "description": "Squircle corner library for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2712,7 +2881,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-ui",
-            "artifactVersion": "0.9.5-beta03",
+            "artifactVersion": "0.9.5-rc02",
             "name": "miuix-ui",
             "description": "A UI library for Compose Multiplatform",
             "website": "https://github.com/compose-miuix-ui/miuix",

@@ -98,6 +98,7 @@ fun Modifier.cardSurface(corner: CornerSize): Modifier {
     return glass(backdrop, corner, MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f))
 }
 
+// shading 默认关闭：GLASS_SHADER 在部分设备编译失败会导致 Miuix 运行时崩溃
 @Composable
 private fun Modifier.glass(
     backdrop: Backdrop?,
@@ -105,7 +106,7 @@ private fun Modifier.glass(
     blendColor: Color,
     blurRadius: Float = GlassBlurRadius,
     shadow: GlassShadow? = null,
-    shading: Boolean = true,
+    shading: Boolean = false,
     noise: Float = GlassDefaults.NoiseCoefficient,
 ): Modifier {
     val rounded = remember(corner) { RoundedCornerShape(corner) }

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -85,6 +86,21 @@ internal fun rememberCourseColorOf(
     return remember(colorInt, colorArgb, palette) {
         colorArgb?.let { Color(it) } ?: courseColorAt(colorInt, palette)
     }
+}
+
+/** 用于桌面小部件 */
+internal fun widgetCourseColors(
+    seed: Color,
+    isDark: Boolean,
+    monet: Boolean,
+): List<Int> {
+    val palette =
+        when {
+            monet -> monetPalette(seed, isDark)
+            isDark -> MaterialDarkPalette
+            else -> MaterialLightPalette
+        }
+    return palette.map { it.toArgb() }
 }
 
 /** 课程显色，跟随主题深浅取对应一档 */

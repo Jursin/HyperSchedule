@@ -149,7 +149,7 @@ data class ScheduleStyle(
     companion object {
         val Default = ScheduleStyle()
         const val HOUR_HEIGHT_STEP = 2
-        val HourHeightRange = 40..80
+        val HourHeightRange = 40..100
         val TimelineHourHeightRange = 100..140
         const val MAX_CARD_CORNER = 16
         const val MIN_CARD_PADDING = 2

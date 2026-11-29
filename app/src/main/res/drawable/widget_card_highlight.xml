@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <!-- alpha 放在 src 上：setColorFilter(int) 用 SRC_ATOP，会保留 src 的 alpha -->
+    <solid android:color="#1AFFFFFF" />
+    <corners android:radius="12dp" />
+</shape>

@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.schedule.parseDateOrNull
+import top.jursin.hyperschedule.widget.WidgetRefresh
+import top.jursin.hyperschedule.widget.WidgetTickScheduler
 import java.time.LocalDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -64,6 +66,7 @@ class ReminderReceiver : BroadcastReceiver() {
             now = now,
             periodic = type == ReminderScheduler.TYPE_LIVE_TICK,
         )
+        if (type == ReminderScheduler.TYPE_LIVE_TICK) WidgetRefresh.request(context)
     }
 }
 
@@ -78,7 +81,11 @@ class ReminderBootReceiver : BroadcastReceiver() {
         if (action == Intent.ACTION_BOOT_COMPLETED || action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             ClassDnd.clear(app)
         }
-        receiveAsync { ReminderScheduler.resyncNow(app) }
+        receiveAsync {
+            ReminderScheduler.resyncNow(app)
+            WidgetRefresh.request(app)
+            WidgetTickScheduler.ensure(app)
+        }
     }
 
     private companion object {
