@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import top.jursin.hyperschedule.data.local.AppLog
 
 internal object WidgetProviders {
     internal fun ids(context: Context): List<Int> {
@@ -21,6 +22,7 @@ class CourseWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray,
     ) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
+        AppLog.iForce(WIDGET_LOG_TAG, "onUpdate ids=${appWidgetIds.joinToString()}")
         WidgetRefresh.request(context)
     }
 
@@ -31,6 +33,7 @@ class CourseWidgetProvider : AppWidgetProvider() {
         newOptions: android.os.Bundle?,
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        AppLog.dForce(WIDGET_LOG_TAG, "尺寸变化 id=$appWidgetId")
         WidgetRefresh.request(context)
     }
 
@@ -39,16 +42,19 @@ class CourseWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray,
     ) {
         super.onDeleted(context, appWidgetIds)
+        AppLog.iForce(WIDGET_LOG_TAG, "onDeleted ids=${appWidgetIds.joinToString()}")
         WidgetListDataStore.remove(appWidgetIds)
     }
 
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
+        AppLog.iForce(WIDGET_LOG_TAG, "首个小部件已添加，注册周期刷新")
         WidgetRefresh.schedulePeriodic(context)
     }
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
+        AppLog.iForce(WIDGET_LOG_TAG, "小部件已全部移除")
         if (!WidgetProviders.hasAny(context)) WidgetRefresh.cancelPeriodic(context)
     }
 }

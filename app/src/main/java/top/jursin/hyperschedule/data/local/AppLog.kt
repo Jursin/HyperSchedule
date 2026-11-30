@@ -1,8 +1,11 @@
 package top.jursin.hyperschedule.data.local
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.util.Log
+import top.jursin.hyperschedule.getAppVersion
+import top.jursin.hyperschedule.getAppVersionCode
 import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -39,15 +42,16 @@ object AppLog {
             val app = context.applicationContext
             store = settings
             dir = File(app.filesDir, "logs").apply { mkdirs() }
+            val buildType =
+                if (app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) "debug" else "release"
             deviceInfo =
                 buildString {
-                    appendLine("Brand: ${Build.BRAND}")
-                    appendLine("Model: ${Build.MODEL}")
-                    appendLine("Name: ${Build.PRODUCT}")
-                    appendLine("Android: ${Build.VERSION.RELEASE}")
-                    appendLine("SDK: ${Build.VERSION.SDK_INT}")
-                    appendLine("ABI: ${Build.SUPPORTED_ABIS.joinToString(", ")}")
-                    append("=========================")
+                    appendLine("====== HyperSchedule Log ======")
+                    appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
+                    appendLine("Android: ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT}, ${Build.SUPPORTED_ABIS.firstOrNull().orEmpty()})")
+                    appendLine("Package: ${app.packageName}")
+                    appendLine("Version: ${getAppVersion(app)} (${getAppVersionCode(app)}, $buildType)")
+                    append("===============================")
                 }
         }
         onSettingsChanged()
@@ -65,6 +69,10 @@ object AppLog {
     fun e(tag: String, message: String) = emit(Log.ERROR, tag, message, null)
 
     fun e(tag: String, message: String, throwable: Throwable?) = emit(Log.ERROR, tag, message, throwable)
+
+    fun dForce(tag: String, message: String) = emit(Log.DEBUG, tag, message, null, force = true)
+
+    fun iForce(tag: String, message: String) = emit(Log.INFO, tag, message, null, force = true)
 
     fun onSettingsChanged() {
         val settings = store ?: return
@@ -90,9 +98,10 @@ object AppLog {
             runCatching { file.delete() }.getOrDefault(false)
         }
 
-    private fun emit(priority: Int, tag: String, message: String, throwable: Throwable?) {
+    private fun emit(priority: Int, tag: String, message: String, throwable: Throwable?, force: Boolean = false) {
         val settings = store ?: return
-        if (priority < settings.state.logLevel.priority) return
+        if (settings.state.logLevel == LogLevel.Off) return
+        if (!force && priority < settings.state.logLevel.priority) return
         val body = message + (if (throwable == null) "" else "\n${Log.getStackTraceString(throwable)}")
         runCatching { Log.println(priority, tag, body) }
         val now = LocalDateTime.now()
@@ -104,7 +113,7 @@ object AppLog {
         val folder = dir ?: return null
         val file = File(folder, "log_${now.format(DATE_FORMATTER)}.txt")
         if (!file.exists()) {
-            file.writeText("=== HyperSchedule Log ===\n$deviceInfo\n")
+            file.writeText("$deviceInfo\n")
             trimLocked()
         }
         return file

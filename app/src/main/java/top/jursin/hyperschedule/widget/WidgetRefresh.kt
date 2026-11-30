@@ -18,9 +18,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import top.jursin.hyperschedule.R
+import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.local.SettingsStore
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.milliseconds
+
+/** 小部件统一日志 tag */
+internal const val WIDGET_LOG_TAG = "Widget"
 
 /** 小部件刷新入口 */
 internal object WidgetRefresh {
@@ -51,8 +55,21 @@ internal object WidgetRefresh {
             val ids = WidgetProviders.ids(context)
             if (ids.isEmpty()) return
             val palette = WidgetColors.palette(context, SettingsStore.get(context).state)
-            val data = WidgetDataLoader.load(context, palette)
-            ids.forEach { id -> publish(manager, id, WidgetRenderer.build(context, id, data, palette)) }
+            val data =
+                try {
+                    WidgetDataLoader.load(context, palette)
+                } catch (error: Exception) {
+                    AppLog.e(WIDGET_LOG_TAG, "加载课程数据失败", error)
+                    return
+                }
+            AppLog.dForce(WIDGET_LOG_TAG, "刷新小部件 ids=$ids，课程 ${data.courses.size} 节，palette=${palette.signature}")
+            ids.forEach { id ->
+                val views =
+                    runCatching { WidgetRenderer.build(context, id, data, palette) }
+                        .onFailure { AppLog.e(WIDGET_LOG_TAG, "构建小部件 $id 视图失败", it) }
+                        .getOrNull() ?: return@forEach
+                publish(manager, id, views)
+            }
 
             if (scheduleFollowUp) {
                 followUp?.cancel()
@@ -70,7 +87,8 @@ internal object WidgetRefresh {
         id: Int,
         views: RemoteViews,
     ) {
-        manager.updateAppWidget(id, views)
+        runCatching { manager.updateAppWidget(id, views) }
+            .onFailure { AppLog.e(WIDGET_LOG_TAG, "更新小部件 $id 失败", it) }
         notifyIfLegacy(manager, id)
     }
 

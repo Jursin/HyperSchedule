@@ -69,13 +69,14 @@ internal object WidgetDataLoader {
             .mapNotNull { day ->
                 val detail = details[day.id]?.course ?: return@mapNotNull null
                 WidgetCourse(
+                    id = day.id.hashCode().toLong() and 0x7FFFFFFFFL,
                     name = day.name,
                     startText = day.start.format(timeFormat),
                     endText = day.end?.format(timeFormat).orEmpty(),
                     info =
                         buildList {
                             if (!detail.isCustomTime) add(WidgetInfoField(R.drawable.widget_ic_clockoutline, detail.sectionLabel(), 12.5f))
-                            if (day.position.isNotBlank()) add(WidgetInfoField(R.drawable.widget_ic_location, day.position, 11.5f))
+                            if (day.position.isNotBlank()) add(WidgetInfoField(R.drawable.ic_location_on, day.position, 11.5f))
                             if (day.teacher.isNotBlank()) add(WidgetInfoField(R.drawable.widget_ic_contacts, day.teacher, 12.5f))
                         },
                     color =

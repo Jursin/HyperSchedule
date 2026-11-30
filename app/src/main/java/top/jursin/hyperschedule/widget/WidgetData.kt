@@ -9,6 +9,7 @@ internal data class WidgetInfoField(
 )
 
 internal data class WidgetCourse(
+    val id: Long,
     val name: String,
     val startText: String,
     val endText: String,

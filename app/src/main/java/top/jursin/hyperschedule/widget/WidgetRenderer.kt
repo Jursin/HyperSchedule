@@ -27,6 +27,8 @@ import kotlin.math.ceil
 
 /** ListView + 固定高度 item */
 internal object WidgetRenderer {
+    internal const val FINISHED_ITEM_ID = Long.MAX_VALUE
+
     private const val DATE_SIZE_DP = 14f
     private const val WEEK_SIZE_DP = 14f
     private const val TIME_SIZE_DP = 12f
@@ -35,14 +37,13 @@ internal object WidgetRenderer {
     private const val NOW_SIZE_DP = 12f
     private const val EMPTY_SIZE_DP = 13f
     private const val ENDED_ALPHA = 0.45f
+    private const val TEMPLATE_REQUEST_CODE_OFFSET = 100_000
 
-    /** 整块可点击 */
     private val CLICK_IDS =
         intArrayOf(
             android.R.id.background,
             R.id.widget_header,
             R.id.widget_empty,
-            R.id.widget_course_list,
         )
 
     private const val STATUS_NOT_STARTED = "未开始"
@@ -83,7 +84,7 @@ internal object WidgetRenderer {
 
         val pending = launchPending(context, appWidgetId)
         CLICK_IDS.forEach { views.setOnClickPendingIntent(it, pending) }
-        views.setPendingIntentTemplate(R.id.widget_course_list, pending)
+        views.setPendingIntentTemplate(R.id.widget_course_list, collectionPending(context, appWidgetId))
 
         val allEnded = data.courses.isNotEmpty() && data.courses.all { it.end?.let { end -> now >= end } == true }
         val empty = data.courses.isEmpty()
@@ -96,11 +97,11 @@ internal object WidgetRenderer {
                     .setHasStableIds(true)
                     .setViewTypeCount(2)
                     .apply {
-                        data.courses.forEachIndexed { index, course ->
-                            addItem(index.toLong(), courseItem(context, course, palette, appWidgetId))
+                        data.courses.forEach { course ->
+                            addItem(course.id, courseItem(context, course, palette, appWidgetId))
                         }
                         if (allEnded) {
-                            addItem(data.courses.size.toLong(), finishedItem(context, palette))
+                            addItem(FINISHED_ITEM_ID, finishedItem(context, palette))
                         }
                     }.build()
             views.setRemoteAdapter(R.id.widget_course_list, items)
@@ -151,19 +152,33 @@ internal object WidgetRenderer {
             it.setOnClickFillInIntent(R.id.widget_finished_text, Intent())
         }
 
+    private fun launchIntent(context: Context): Intent =
+        Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+
     private fun launchPending(
         context: Context,
         appWidgetId: Int,
-    ): PendingIntent {
-        val open =
-            Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            }
-        return PendingIntent.getActivity(
+    ): PendingIntent =
+        PendingIntent.getActivity(
             context,
             appWidgetId,
-            open,
+            launchIntent(context),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+    // 集合模板必须可变，item 才能通过 fillInIntent 填充
+    private fun collectionPending(
+        context: Context,
+        appWidgetId: Int,
+    ): PendingIntent {
+        val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+        return PendingIntent.getActivity(
+            context,
+            appWidgetId + TEMPLATE_REQUEST_CODE_OFFSET,
+            launchIntent(context),
+            PendingIntent.FLAG_UPDATE_CURRENT or mutable,
         )
     }
 
@@ -188,7 +203,7 @@ internal object WidgetRenderer {
         views.setTextViewTextSize(R.id.widget_time_start, TypedValue.COMPLEX_UNIT_DIP, TIME_SIZE_DP)
         views.setTextViewTextSize(R.id.widget_time_end, TypedValue.COMPLEX_UNIT_DIP, TIME_SIZE_DP)
 
-        views.setInt(R.id.widget_color, "setColorFilter", if (ended) dim(course.color) else course.color)
+        views.setImageViewBitmap(R.id.widget_color, colorBarBitmap(context, if (ended) dim(course.color) else course.color))
         views.setTextViewText(R.id.widget_name, course.name)
         views.setTextColor(R.id.widget_name, titleColor)
         views.setTextViewTextSize(R.id.widget_name, TypedValue.COMPLEX_UNIT_DIP, NAME_SIZE_DP)
@@ -347,6 +362,23 @@ internal object WidgetRenderer {
             Color.green(color),
             Color.blue(color),
         )
+
+    private fun colorBarBitmap(
+        context: Context,
+        color: Int,
+    ): Bitmap {
+        val density = context.resources.displayMetrics.density
+        val width = (4 * density).toInt().coerceAtLeast(1)
+        val height = (28 * density).toInt().coerceAtLeast(1)
+        val bitmap = createBitmap(width, height)
+        val paint =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.color = color
+            }
+        val radius = width / 2f
+        Canvas(bitmap).drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), radius, radius, paint)
+        return bitmap
+    }
 
     /** vector drawable 跨进程不稳定，转成带色 bitmap 传给 RemoteViews */
     private fun infoIcon(

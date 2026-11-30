@@ -5,6 +5,10 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
+import kotlinx.coroutines.runBlocking
+import top.jursin.hyperschedule.data.local.AppLog
+import top.jursin.hyperschedule.data.local.SettingsStore
+import java.time.LocalDateTime
 
 /** API 31 以下的列表回退实现 */
 internal object WidgetListDataStore {
@@ -39,12 +43,32 @@ class WidgetListService : RemoteViewsService() {
     ) : RemoteViewsFactory {
         private val appWidgetId =
             intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        private var cached: WidgetListDataStore.Snapshot? = null
 
-        private fun snapshot(): WidgetListDataStore.Snapshot? = WidgetListDataStore.get(appWidgetId)
+        private fun snapshot(): WidgetListDataStore.Snapshot? = cached ?: WidgetListDataStore.get(appWidgetId)
 
         override fun onCreate() = Unit
-        override fun onDataSetChanged() = Unit
+
+        // 进程重启后内存快照会丢，这里按需从数据源重建
+        override fun onDataSetChanged() {
+            cached = WidgetListDataStore.get(appWidgetId) ?: loadSnapshot()
+        }
+
         override fun onDestroy() = Unit
+
+        private fun loadSnapshot(): WidgetListDataStore.Snapshot {
+            val palette = WidgetColors.palette(context, SettingsStore.get(context).state)
+            val data =
+                runCatching { runBlocking { WidgetDataLoader.load(context, palette) } }
+                    .onFailure { AppLog.e(WIDGET_LOG_TAG, "回退列表重建失败 id=$appWidgetId", it) }
+                    .getOrNull() ?: return WidgetListDataStore.Snapshot(emptyList(), palette, false)
+            val now = LocalDateTime.now()
+            val allEnded = data.courses.isNotEmpty() && data.courses.all { course -> course.end?.let { now >= it } == true }
+            AppLog.iForce(WIDGET_LOG_TAG, "回退列表重建 id=$appWidgetId，课程 ${data.courses.size} 节")
+            return WidgetListDataStore
+                .Snapshot(data.courses, palette, allEnded)
+                .also { WidgetListDataStore.put(appWidgetId, it.courses, it.palette, it.showFinished) }
+        }
 
         override fun getCount(): Int =
             snapshot()?.let { it.courses.size + if (it.showFinished) 1 else 0 } ?: 0
@@ -60,7 +84,11 @@ class WidgetListService : RemoteViewsService() {
 
         override fun getLoadingView(): RemoteViews? = null
         override fun getViewTypeCount(): Int = 2
-        override fun getItemId(position: Int): Long = position.toLong()
+        override fun getItemId(position: Int): Long {
+            val snapshot = snapshot() ?: return position.toLong()
+            if (snapshot.showFinished && position == snapshot.courses.size) return WidgetRenderer.FINISHED_ITEM_ID
+            return snapshot.courses.getOrNull(position)?.id ?: position.toLong()
+        }
         override fun hasStableIds(): Boolean = true
     }
 }
