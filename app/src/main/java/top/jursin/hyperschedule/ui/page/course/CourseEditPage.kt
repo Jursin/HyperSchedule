@@ -73,7 +73,8 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Delete
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 课程编辑页，改动只在保存时写入，[initialName] 为空表示新建 */
@@ -250,7 +251,7 @@ fun CourseEditPage(
                     if (savedIds.isNotEmpty()) {
                         TopBarIconButton(onClick = { deleteDialog = true }, tooltip = "删除课程") {
                             Icon(
-                                imageVector = MiuixIcons.Glass.Delete,
+                                painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
                                 contentDescription = "删除课程",
                                 tint = MiuixTheme.colorScheme.error,
                             )

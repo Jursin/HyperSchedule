@@ -9,8 +9,9 @@ import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.component.GlassFab
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Redo
-import top.yukonga.miuix.kmp.icon.glass.Undo
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.icon.symbol.Redo
+import top.yukonga.miuix.kmp.icon.symbol.Undo
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 撤销/重做按钮，栈为空时对应按钮不出现 */
@@ -33,7 +34,7 @@ internal fun HistoryFabColumn(
                 color = MiuixTheme.colorScheme.secondaryVariant,
             ) {
                 Icon(
-                    imageVector = MiuixIcons.Glass.Undo,
+                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Undo),
                     contentDescription = "撤销",
                     tint = MiuixTheme.colorScheme.onSecondaryVariant,
                 )
@@ -45,7 +46,7 @@ internal fun HistoryFabColumn(
                 color = MiuixTheme.colorScheme.secondaryVariant,
             ) {
                 Icon(
-                    imageVector = MiuixIcons.Glass.Redo,
+                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Redo),
                     contentDescription = "重做",
                     tint = MiuixTheme.colorScheme.onSecondaryVariant,
                 )

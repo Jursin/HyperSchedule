@@ -65,12 +65,14 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Error
-import top.yukonga.miuix.kmp.icon.glass.Send
-import top.yukonga.miuix.kmp.icon.glass.WatchCapsule
-import top.yukonga.miuix.kmp.icon.glass.WatchRound
-import top.yukonga.miuix.kmp.icon.glass.WatchSquare
-import top.yukonga.miuix.kmp.icon.glass.WearableUniversal
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Error2
+import top.yukonga.miuix.kmp.icon.symbol.Send
+import top.yukonga.miuix.kmp.icon.symbol.XiaomiSmartBand
+import top.yukonga.miuix.kmp.icon.symbol.XiaomiWatchRound
+import top.yukonga.miuix.kmp.icon.symbol.XiaomiWatchSquare
+import top.yukonga.miuix.kmp.icon.symbol.WearableUniversal
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import java.util.concurrent.atomic.AtomicBoolean
@@ -296,7 +298,7 @@ fun WearPushPage(
                     )
                 } else {
                     Icon(
-                        imageVector = MiuixIcons.Glass.Send,
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Send),
                         contentDescription = "推送",
                         tint = MiuixTheme.colorScheme.onPrimary,
                     )
@@ -396,7 +398,7 @@ private fun ConnectionStatusCard(
                 Icon(
                     modifier = Modifier.size(170.dp),
                     imageVector =
-                        if (isConnected) wearableIcon(deviceInfo, deviceName) else MiuixIcons.Glass.Error,
+                        if (isConnected) wearableIcon(deviceInfo, deviceName) else MiuixIcons.Symbol.Error2.toImageVector(),
                     tint = iconColor,
                     contentDescription = null,
                 )
@@ -448,14 +450,14 @@ private fun wearableIcon(
     val shape = info?.screenShape.orEmpty()
     val type = info?.deviceType.orEmpty()
     return when {
-        shape.equals("pill-shaped", ignoreCase = true) -> MiuixIcons.Glass.WatchCapsule
-        shape.equals("circle", ignoreCase = true) -> MiuixIcons.Glass.WatchRound
-        shape.equals("rect", ignoreCase = true) -> MiuixIcons.Glass.WatchSquare
-        name.contains("pro", ignoreCase = true) -> MiuixIcons.Glass.WatchSquare
-        name.contains("手表") || name.contains("Watch", ignoreCase = true) -> MiuixIcons.Glass.WatchRound
-        name.contains("手环") || name.contains("Band", ignoreCase = true) -> MiuixIcons.Glass.WatchCapsule
-        type.equals("watch", ignoreCase = true) -> MiuixIcons.Glass.WatchRound
-        type.equals("band", ignoreCase = true) -> MiuixIcons.Glass.WatchCapsule
-        else -> MiuixIcons.Glass.WearableUniversal
+        shape.equals("pill-shaped", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiSmartBand.toImageVector()
+        shape.equals("circle", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiWatchRound.toImageVector()
+        shape.equals("rect", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiWatchSquare.toImageVector()
+        name.contains("pro", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiWatchSquare.toImageVector()
+        name.contains("手表") || name.contains("Watch", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiWatchRound.toImageVector()
+        name.contains("手环") || name.contains("Band", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiSmartBand.toImageVector()
+        type.equals("watch", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiWatchRound.toImageVector()
+        type.equals("band", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiSmartBand.toImageVector()
+        else -> MiuixIcons.Symbol.WearableUniversal.toImageVector()
     }
 }

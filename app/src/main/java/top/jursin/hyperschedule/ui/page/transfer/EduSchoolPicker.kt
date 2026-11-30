@@ -37,6 +37,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Paint
@@ -63,7 +64,6 @@ import androidx.compose.ui.unit.sp
 import top.jursin.hyperschedule.data.importer.edu.Adapter
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.SheetMaxHeight
-import top.jursin.hyperschedule.theme.dangerColor
 import top.jursin.hyperschedule.theme.isDarkTheme
 import top.jursin.hyperschedule.theme.sheetCardColor
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
@@ -81,9 +81,11 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Contacts
-import top.yukonga.miuix.kmp.icon.glass.FavoriteFill
-import top.yukonga.miuix.kmp.icon.glass.FavoriteOutline
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Contacts
+import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
+import top.yukonga.miuix.kmp.icon.symbol.Favorites
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.jursin.hyperschedule.data.importer.edu.School as EduSchool
 
@@ -136,10 +138,10 @@ internal fun AdapterSheet(
             TooltipBox(text = if (favorite) "取消收藏" else "收藏学校") {
                 IconButton(onClick = onToggleFavorite) {
                     Icon(
-                        imageVector = if (favorite) MiuixIcons.Glass.FavoriteFill else MiuixIcons.Glass.FavoriteOutline,
+                        painter = rememberSymbolPainter(if (favorite) MiuixIcons.Symbol.FavoritesFill else MiuixIcons.Symbol.Favorites),
                         contentDescription = if (favorite) "取消收藏" else "收藏学校",
                         modifier = Modifier.size(24.dp),
-                        tint = if (favorite) dangerColor() else MiuixTheme.colorScheme.onSurface,
+                        tint = if (favorite) Color.Unspecified else MiuixTheme.colorScheme.onSurface,
                     )
                 }
             }
@@ -209,7 +211,7 @@ internal fun AdapterCard(adapter: Adapter, onClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = MiuixIcons.Glass.Contacts,
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Contacts),
                         contentDescription = null,
                         modifier = Modifier.size(15.dp),
                         tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -311,7 +313,7 @@ internal fun AlphabetBar(
     val shapeColor = MiuixTheme.colorScheme.onSurface
     val fillAlpha = if (isDarkTheme()) 0.08f else 0.04f
     val textMeasurer = rememberTextMeasurer()
-    val starPainter = rememberVectorPainter(MiuixIcons.Glass.FavoriteOutline)
+    val starPainter = rememberVectorPainter(remember { MiuixIcons.Symbol.Favorites.toImageVector() })
     val bubbleTextColor = MiuixTheme.colorScheme.primary
     val bubbleTextStyle = remember { TextStyle(fontSize = BubbleTextSize) }
     val bubble = remember { Animatable(0f) }
@@ -498,7 +500,7 @@ internal fun AlphabetBar(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = MiuixIcons.Glass.FavoriteOutline,
+                            painter = rememberSymbolPainter(MiuixIcons.Symbol.Favorites),
                             contentDescription = "收藏的学校",
                             modifier = Modifier.size(starSize),
                             tint =

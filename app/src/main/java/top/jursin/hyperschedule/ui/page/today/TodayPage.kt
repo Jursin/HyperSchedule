@@ -68,8 +68,9 @@ import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Background
-import top.yukonga.miuix.kmp.icon.glass.JumpPrevious
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.icon.symbol.Background
+import top.yukonga.miuix.kmp.icon.symbol.JumpPrevious
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -179,7 +180,7 @@ fun TodayPage(
                         },
                         tooltip = "跳转日期",
                     ) {
-                        Icon(MiuixIcons.Glass.JumpPrevious, contentDescription = "跳转日期")
+                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.JumpPrevious), contentDescription = "跳转日期")
                     }
                     TopBarIconButton(
                         onClick = {
@@ -189,7 +190,7 @@ fun TodayPage(
                         modifier = Modifier.padding(start = 8.dp),
                         tooltip = "今日课程外观",
                     ) {
-                        Icon(MiuixIcons.Glass.Background, contentDescription = "今日课程外观")
+                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Background), contentDescription = "今日课程外观")
                     }
                 },
                 bottomContent = {

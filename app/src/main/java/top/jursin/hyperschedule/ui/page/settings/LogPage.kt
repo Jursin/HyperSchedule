@@ -36,8 +36,9 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Delete
-import top.yukonga.miuix.kmp.icon.glass.Share
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Share
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.io.File
 import java.util.Locale
@@ -95,7 +96,7 @@ fun LogPage(
                 color = MiuixTheme.colorScheme.error,
             ) {
                 Icon(
-                    imageVector = MiuixIcons.Glass.Delete,
+                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
                     contentDescription = "清空日志",
                     tint = MiuixTheme.colorScheme.onPrimary,
                 )
@@ -159,7 +160,7 @@ fun LogPage(
                                 )
                             }
                             IconButton(onClick = { shareLog(file) }) {
-                                Icon(imageVector = MiuixIcons.Glass.Share, contentDescription = "分享日志")
+                                Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Share), contentDescription = "分享日志")
                             }
                             IconButton(
                                 onClick = {
@@ -168,7 +169,7 @@ fun LogPage(
                                 },
                             ) {
                                 Icon(
-                                    imageVector = MiuixIcons.Glass.Delete,
+                                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
                                     contentDescription = "删除日志",
                                     tint = MiuixTheme.colorScheme.error,
                                 )

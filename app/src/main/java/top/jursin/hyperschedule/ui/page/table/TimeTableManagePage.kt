@@ -16,7 +16,8 @@ import top.jursin.hyperschedule.ui.component.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.SelectableEditRow
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Add
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 待删除的作息，公共作息或组合作息 */
@@ -55,7 +56,7 @@ fun TimeTableManagePage(
             if (scheduleCount < 20) {
                 GlassFab(onClick = { showAddDialog = true }) {
                     Icon(
-                        imageVector = MiuixIcons.Glass.Add,
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
                         contentDescription = "添加作息",
                         tint = MiuixTheme.colorScheme.onPrimary,
                     )

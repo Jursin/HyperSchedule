@@ -44,8 +44,10 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Add
-import top.yukonga.miuix.kmp.icon.glass.Refresh
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val HolidayYears = 2024..2035
@@ -102,7 +104,7 @@ fun HolidayPage(
                     )
                 } else {
                     Icon(
-                        imageVector = MiuixIcons.Glass.Refresh,
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
                         contentDescription = "更新",
                         tint = MiuixTheme.colorScheme.onPrimary,
                     )
@@ -210,7 +212,7 @@ private fun HolidayGroup(
             }
         }
     }
-    WideActionButton(text = addText, icon = MiuixIcons.Glass.Add, onClick = onAdd)
+    WideActionButton(text = addText, icon = MiuixIcons.Symbol.Add.toImageVector(), onClick = onAdd)
 }
 
 @Composable

@@ -63,9 +63,10 @@ import top.yukonga.miuix.kmp.glass.GlassNavigationRailState
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Add
-import top.yukonga.miuix.kmp.icon.glass.ChevronBackward
-import top.yukonga.miuix.kmp.icon.glass.Ok
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
@@ -142,7 +143,7 @@ fun BlurredTopAppBar(
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 TopBarIconButton(onClick = onBack) {
-                    Icon(imageVector = MiuixIcons.Glass.ChevronBackward, contentDescription = "返回")
+                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.ChevronBackward), contentDescription = "返回")
                 }
             }
             if (leading != null) {
@@ -440,7 +441,7 @@ fun SaveFab(canSave: Boolean, onClick: () -> Unit) {
             },
     ) {
         Icon(
-            imageVector = MiuixIcons.Glass.Ok,
+            painter = rememberSymbolPainter(MiuixIcons.Symbol.Ok),
             contentDescription = "保存",
             tint =
                 if (canSave) {
@@ -465,7 +466,7 @@ fun AddFab(enabled: Boolean, description: String, onClick: () -> Unit) {
             },
     ) {
         Icon(
-            imageVector = MiuixIcons.Glass.Add,
+            painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
             contentDescription = description,
             tint =
                 if (enabled) {

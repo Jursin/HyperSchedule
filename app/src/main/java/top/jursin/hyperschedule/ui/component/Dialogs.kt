@@ -44,7 +44,8 @@ import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.glass.GlassDialogDefaults
 import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Delete
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.theme.LocalDismissState
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -328,7 +329,7 @@ fun ShareCodeDialog(
 fun DialogDeleteAction(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(
-            imageVector = MiuixIcons.Glass.Delete,
+            painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
             contentDescription = "删除",
             modifier = Modifier.size(24.dp),
             tint = MiuixTheme.colorScheme.error,

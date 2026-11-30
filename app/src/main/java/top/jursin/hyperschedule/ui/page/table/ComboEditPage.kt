@@ -51,7 +51,8 @@ import java.util.UUID
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Delete
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 整页快照，用于判断是否有未保存改动 */
@@ -265,7 +266,7 @@ private fun ComboEditContent(
             if (rules.size > 1) {
                 WideActionButton(
                     text = "删除",
-                    icon = MiuixIcons.Glass.Delete,
+                    icon = MiuixIcons.Symbol.Delete.toImageVector(),
                     onClick = { rules.removeAt(index) },
                     contentColor = MiuixTheme.colorScheme.error,
                 )

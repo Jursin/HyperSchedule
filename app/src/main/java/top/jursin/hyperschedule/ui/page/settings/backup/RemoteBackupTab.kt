@@ -45,12 +45,14 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Contacts
-import top.yukonga.miuix.kmp.icon.glass.FolderOutline
-import top.yukonga.miuix.kmp.icon.glass.Hide
-import top.yukonga.miuix.kmp.icon.glass.LockOutline
-import top.yukonga.miuix.kmp.icon.glass.MapAlbum
-import top.yukonga.miuix.kmp.icon.glass.Show
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Contacts
+import top.yukonga.miuix.kmp.icon.symbol.Folder
+import top.yukonga.miuix.kmp.icon.symbol.Hide
+import top.yukonga.miuix.kmp.icon.symbol.Lock
+import top.yukonga.miuix.kmp.icon.symbol.MapAlbum
+import top.yukonga.miuix.kmp.icon.symbol.Show
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 远端备份页的输入项，WebDAV 与 S3 只有字段不同 */
@@ -92,14 +94,14 @@ internal fun WebDavBackupTab(
                     icon = ImageVector.vectorResource(R.drawable.ic_cloud),
                     error = serverUrlError(draft.serverUrl),
                 ) { draft.serverUrl = it },
-                RemoteField(label = "用户名", value = draft.username, icon = MiuixIcons.Glass.Contacts, iconSize = 26.dp) { draft.username = it },
-                RemoteField(label = "密码", value = draft.password, icon = MiuixIcons.Glass.LockOutline, iconSize = 26.dp, secret = true) {
+                RemoteField(label = "用户名", value = draft.username, icon = MiuixIcons.Symbol.Contacts.toImageVector(), iconSize = 26.dp) { draft.username = it },
+                RemoteField(label = "密码", value = draft.password, icon = MiuixIcons.Symbol.Lock.toImageVector(), iconSize = 26.dp, secret = true) {
                     draft.password = it
                 },
                 RemoteField(
                     label = "备份路径",
                     value = draft.folder,
-                    icon = MiuixIcons.Glass.FolderOutline,
+                    icon = MiuixIcons.Symbol.Folder.toImageVector(),
                     iconSize = 26.dp,
                     error = backupFolderError(draft.folder),
                     blankFallback = BACKUP_FOLDER,
@@ -139,13 +141,13 @@ internal fun S3BackupTab(
                     icon = ImageVector.vectorResource(R.drawable.ic_cloud),
                     error = serverUrlError(draft.endpoint),
                 ) { draft.endpoint = it },
-                RemoteField(label = "访问密钥 ID", value = draft.accessKeyId, icon = MiuixIcons.Glass.Contacts, iconSize = 26.dp) {
+                RemoteField(label = "访问密钥 ID", value = draft.accessKeyId, icon = MiuixIcons.Symbol.Contacts.toImageVector(), iconSize = 26.dp) {
                     draft.accessKeyId = it
                 },
                 RemoteField(
                     label = "机密访问密钥",
                     value = draft.secretAccessKey,
-                    icon = MiuixIcons.Glass.LockOutline,
+                    icon = MiuixIcons.Symbol.Lock.toImageVector(),
                     iconSize = 26.dp,
                     secret = true,
                 ) { draft.secretAccessKey = it },
@@ -158,7 +160,7 @@ internal fun S3BackupTab(
                 RemoteField(
                     label = "区域",
                     value = draft.region,
-                    icon = MiuixIcons.Glass.MapAlbum,
+                    icon = MiuixIcons.Symbol.MapAlbum.toImageVector(),
                     iconSize = 26.dp,
                     blankFallback = S3_DEFAULT_REGION,
                     onBlur = ::normalizeS3Name,
@@ -166,7 +168,7 @@ internal fun S3BackupTab(
                 RemoteField(
                     label = "备份路径",
                     value = draft.folder,
-                    icon = MiuixIcons.Glass.FolderOutline,
+                    icon = MiuixIcons.Symbol.Folder.toImageVector(),
                     iconSize = 26.dp,
                     error = backupFolderError(draft.folder),
                     blankFallback = BACKUP_FOLDER,
@@ -268,7 +270,7 @@ private fun RemoteFieldRow(field: RemoteField) {
                     modifier = Modifier.padding(end = 12.dp),
                 ) {
                     Icon(
-                        imageVector = if (revealed) MiuixIcons.Glass.Show else MiuixIcons.Glass.Hide,
+                        painter = rememberSymbolPainter(if (revealed) MiuixIcons.Symbol.Show else MiuixIcons.Symbol.Hide),
                         contentDescription = if (revealed) "隐藏" else "显示",
                     )
                 }

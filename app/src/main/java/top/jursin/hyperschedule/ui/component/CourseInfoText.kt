@@ -31,10 +31,11 @@ import java.time.LocalTime
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.ClockOutline
-import top.yukonga.miuix.kmp.icon.glass.Contacts
-import top.yukonga.miuix.kmp.icon.glass.File
-import top.yukonga.miuix.kmp.icon.glass.Years
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Waiting
+import top.yukonga.miuix.kmp.icon.symbol.Contacts
+import top.yukonga.miuix.kmp.icon.symbol.File
+import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 课程信息行的字段图标 id */
@@ -53,12 +54,12 @@ internal data class InfoField(val icon: String, val alt: String, val value: Stri
 /** 字段图标，未知 id 退回文件图标 */
 @Composable
 private fun infoIconVector(id: String): ImageVector = when (id) {
-    InfoIconId.WEEKS -> MiuixIcons.Glass.Years
-    InfoIconId.SECTION -> MiuixIcons.Glass.ClockOutline
+    InfoIconId.WEEKS -> MiuixIcons.Symbol.Years.toImageVector()
+    InfoIconId.SECTION -> MiuixIcons.Symbol.Waiting.toImageVector()
     InfoIconId.POSITION -> ImageVector.vectorResource(R.drawable.ic_location_on)
-    InfoIconId.TEACHER -> MiuixIcons.Glass.Contacts
+    InfoIconId.TEACHER -> MiuixIcons.Symbol.Contacts.toImageVector()
     InfoIconId.CREDIT -> ImageVector.vectorResource(R.drawable.ic_award_star)
-    else -> MiuixIcons.Glass.File
+    else -> MiuixIcons.Symbol.File.toImageVector()
 }
 
 /** 复制文本并弹提示；primaryClip 属性只读，只能调 setter 方法 */

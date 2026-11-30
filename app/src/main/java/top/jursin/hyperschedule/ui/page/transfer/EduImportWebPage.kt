@@ -58,10 +58,11 @@ import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Download
-import top.yukonga.miuix.kmp.icon.glass.PadDevice
-import top.yukonga.miuix.kmp.icon.glass.PhoneBackupRestore
-import top.yukonga.miuix.kmp.icon.glass.Refresh
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.PadDevice
+import top.yukonga.miuix.kmp.icon.symbol.PhoneBackupRestore
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 教务系统网页导入，右下角切换电脑模式与导入 */
@@ -283,7 +284,7 @@ fun EduImportWebPage(
                 onBack = ::goBack,
                 actions = {
                     TopBarIconButton(onClick = { if (!rendererGone) webView.reload() }) {
-                        Icon(imageVector = MiuixIcons.Glass.Refresh, contentDescription = "刷新")
+                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh), contentDescription = "刷新")
                     }
                 },
                 // 网页页用紧凑顶栏，把高度让给网页
@@ -323,8 +324,8 @@ fun EduImportWebPage(
                         color = MiuixTheme.colorScheme.secondaryVariant,
                     ) {
                         Icon(
-                            imageVector =
-                                if (desktopMode) MiuixIcons.Glass.PhoneBackupRestore else MiuixIcons.Glass.PadDevice,
+                            painter =
+                                rememberSymbolPainter(if (desktopMode) MiuixIcons.Symbol.PhoneBackupRestore else MiuixIcons.Symbol.PadDevice),
                             contentDescription = if (desktopMode) "切换到手机模式" else "切换到电脑模式",
                             modifier = Modifier.size(22.dp),
                             tint = MiuixTheme.colorScheme.onSecondaryVariant,
@@ -340,7 +341,7 @@ fun EduImportWebPage(
                             },
                     ) {
                         Icon(
-                            imageVector = MiuixIcons.Glass.Download,
+                            painter = rememberSymbolPainter(MiuixIcons.Symbol.Download),
                             contentDescription = "执行导入脚本",
                             modifier = Modifier.size(24.dp),
                             tint =

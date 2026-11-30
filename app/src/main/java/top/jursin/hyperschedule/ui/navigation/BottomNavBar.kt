@@ -23,9 +23,10 @@ import top.yukonga.miuix.kmp.glass.GlassNavigationBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationBarDefaults
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Months
-import top.yukonga.miuix.kmp.icon.glass.SettingsOutline
-import top.yukonga.miuix.kmp.icon.glass.Years
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Months
+import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.material.GlassShadows
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -34,11 +35,11 @@ internal data class Tab(val label: String, val icon: ImageVector)
 /** 分页 tab */
 internal val tabs =
     listOf(
-        Tab("今日课程", MiuixIcons.Glass.Months),
-        Tab("本周课程", MiuixIcons.Glass.Years),
+        Tab("今日课程", MiuixIcons.Symbol.Months.toImageVector()),
+        Tab("本周课程", MiuixIcons.Symbol.Years.toImageVector()),
     )
 
-internal val settingsTab = Tab("设置", MiuixIcons.Glass.SettingsOutline)
+internal val settingsTab = Tab("设置", MiuixIcons.Symbol.Settings.toImageVector())
 
 /** 底栏尺寸与间距 */
 private object NavBarMetrics {

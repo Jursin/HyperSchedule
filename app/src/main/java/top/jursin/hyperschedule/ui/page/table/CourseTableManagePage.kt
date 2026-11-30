@@ -14,7 +14,8 @@ import top.jursin.hyperschedule.ui.component.SelectableEditRow
 import top.jursin.hyperschedule.ui.component.TableNameDialog
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Add
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 课表管理，课表平铺，单选切换使用，右侧编辑/删除，最后一张不可删 */
@@ -41,7 +42,7 @@ fun CourseTableManagePage(
             if (tables.size < 20) {
                 GlassFab(onClick = { showAddDialog = true }) {
                     Icon(
-                        imageVector = MiuixIcons.Glass.Add,
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
                         contentDescription = "添加课表",
                         tint = MiuixTheme.colorScheme.onPrimary,
                     )

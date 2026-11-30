@@ -56,14 +56,17 @@ import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Add
-import top.yukonga.miuix.kmp.icon.glass.Background
-import top.yukonga.miuix.kmp.icon.glass.ClockOutline
-import top.yukonga.miuix.kmp.icon.glass.Contacts
-import top.yukonga.miuix.kmp.icon.glass.Delete
-import top.yukonga.miuix.kmp.icon.glass.File
-import top.yukonga.miuix.kmp.icon.glass.Weeks
-import top.yukonga.miuix.kmp.icon.glass.Years
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Background
+import top.yukonga.miuix.kmp.icon.symbol.Waiting
+import top.yukonga.miuix.kmp.icon.symbol.Contacts
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.File
+import top.yukonga.miuix.kmp.icon.symbol.Weeks
+import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -87,17 +90,17 @@ internal fun GroupCard(
             cornerRadius = CardCornerRadius,
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                InfoRow(icon = MiuixIcons.Glass.Years, label = "上课周次", iconSize = 22.dp, onClick = onPickWeeks) {
+                InfoRow(icon = MiuixIcons.Symbol.Years.toImageVector(), label = "上课周次", iconSize = 22.dp, onClick = onPickWeeks) {
                     if (group.weeks.isEmpty()) {
                         ValueText("必填", placeholder = true)
                     } else {
                         ValueText(formatWeeks(group.weeks.toList()))
                     }
                 }
-                InfoRow(icon = MiuixIcons.Glass.Weeks, label = "上课星期", iconSize = 22.dp, onClick = onPickDay) {
+                InfoRow(icon = MiuixIcons.Symbol.Weeks.toImageVector(), label = "上课星期", iconSize = 22.dp, onClick = onPickDay) {
                     ValueText(dayLabel(group.day))
                 }
-                InfoRow(icon = MiuixIcons.Glass.ClockOutline, label = "上课时间", iconSize = 22.dp, onClick = onPickTime) {
+                InfoRow(icon = MiuixIcons.Symbol.Waiting.toImageVector(), label = "上课时间", iconSize = 22.dp, onClick = onPickTime) {
                     val text = timeText(group)
                     if (text.isEmpty()) ValueText("必填", placeholder = true) else ValueText(text)
                 }
@@ -110,7 +113,7 @@ internal fun GroupCard(
                         maxLength = 20,
                     )
                 }
-                InfoRow(icon = MiuixIcons.Glass.Contacts, label = "教师", iconSize = 22.dp) {
+                InfoRow(icon = MiuixIcons.Symbol.Contacts.toImageVector(), label = "教师", iconSize = 22.dp) {
                     InlineField(
                         value = group.teacher,
                         onValueChange = { onChange(group.copy(teacher = it)) },
@@ -126,7 +129,7 @@ internal fun GroupCard(
                             .padding(start = CardInsidePadding, end = CardInsidePadding, top = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    FieldIcon(MiuixIcons.Glass.File, 22.dp)
+                    FieldIcon(MiuixIcons.Symbol.File.toImageVector(), 22.dp)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "备注",
@@ -151,7 +154,7 @@ internal fun GroupCard(
         if (canDelete) {
             WideActionButton(
                 text = "删除",
-                icon = MiuixIcons.Glass.Delete,
+                icon = MiuixIcons.Symbol.Delete.toImageVector(),
                 onClick = onDelete,
                 contentColor = MiuixTheme.colorScheme.error,
             )
@@ -333,7 +336,7 @@ internal fun ColorCard(
                     .padding(start = CardInsidePadding, end = CardInsidePadding, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FieldIcon(MiuixIcons.Glass.Medium.Background, 22.dp)
+            FieldIcon(MiuixIcons.Symbol.Background.toImageVector(weight = SymbolWeights.Medium), 22.dp)
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "课程颜色",
@@ -449,7 +452,7 @@ internal fun ColorCell(
         ) {
             if (color == null) {
                 Icon(
-                    imageVector = MiuixIcons.Glass.Add,
+                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
                     contentDescription = "自定义颜色",
                     modifier = Modifier.size(16.dp),
                     tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,

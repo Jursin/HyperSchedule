@@ -49,8 +49,9 @@ import java.time.LocalDate
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.ChevronBackward
-import top.yukonga.miuix.kmp.icon.glass.ChevronForward
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.jursin.hyperschedule.ui.component.DAY_NAMES
@@ -319,7 +320,7 @@ private fun CalendarFrame(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MonthNavButton(
-                imageVector = MiuixIcons.Glass.ChevronBackward,
+                imageVector = MiuixIcons.Symbol.ChevronBackward.toImageVector(),
                 contentDescription = "上一月",
                 onClick = { onShiftMonth(-1) },
             )
@@ -332,7 +333,7 @@ private fun CalendarFrame(
                 color = MiuixTheme.colorScheme.onSurface,
             )
             MonthNavButton(
-                imageVector = MiuixIcons.Glass.ChevronForward,
+                imageVector = MiuixIcons.Symbol.ChevronForward.toImageVector(),
                 contentDescription = "下一月",
                 onClick = { onShiftMonth(1) },
             )

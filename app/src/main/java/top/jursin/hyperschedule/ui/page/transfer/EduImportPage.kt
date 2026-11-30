@@ -70,10 +70,11 @@ import top.yukonga.miuix.kmp.basic.SearchBarDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TooltipBox
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Close
-import top.yukonga.miuix.kmp.icon.glass.FavoriteOutline
-import top.yukonga.miuix.kmp.icon.glass.More
-import top.yukonga.miuix.kmp.icon.glass.Refresh
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Favorites
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 分享码入口已覆盖这两个通用工具 */
@@ -274,7 +275,7 @@ fun EduImportPage(
                     pinnedTitle = true,
                     actions = {
                         TopBarIconButton(onClick = { moreVisible = true }) {
-                            Icon(imageVector = MiuixIcons.Glass.More, contentDescription = "更多")
+                            Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.More), contentDescription = "更多")
                         }
                     },
                 )
@@ -294,7 +295,7 @@ fun EduImportPage(
                                 )
                             } else {
                                 Icon(
-                                    imageVector = MiuixIcons.Glass.Refresh,
+                                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
                                     contentDescription = "更新学校列表",
                                     tint = MiuixTheme.colorScheme.onPrimary,
                                 )
@@ -342,7 +343,7 @@ fun EduImportPage(
                                     .background(MiuixTheme.colorScheme.surfaceContainerHigh, CircleShape),
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.Glass.Close,
+                                painter = rememberSymbolPainter(MiuixIcons.Symbol.Close1),
                                 contentDescription = "取消",
                                 modifier = Modifier.size(28.dp),
                                 tint = MiuixTheme.colorScheme.onSurface,
@@ -436,7 +437,7 @@ fun EduImportPage(
 
                                             SchoolRow.Favorite ->
                                                 Icon(
-                                                    imageVector = MiuixIcons.Glass.FavoriteOutline,
+                                                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Favorites),
                                                     contentDescription = "收藏的学校",
                                                     modifier =
                                                         Modifier

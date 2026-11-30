@@ -63,10 +63,12 @@ import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Add
-import top.yukonga.miuix.kmp.icon.glass.Close
-import top.yukonga.miuix.kmp.icon.glass.Contacts
-import top.yukonga.miuix.kmp.icon.glass.Delete
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Contacts
+import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
@@ -121,7 +123,7 @@ fun CourseManagePage(
                             color = MiuixTheme.colorScheme.error,
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.Glass.Delete,
+                                painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
                                 contentDescription = "删除",
                                 tint = MiuixTheme.colorScheme.onError,
                             )
@@ -138,7 +140,7 @@ fun CourseManagePage(
                                 },
                         ) {
                             Icon(
-                                imageVector = if (selecting) MiuixIcons.Glass.Close else MiuixIcons.Glass.Add,
+                                painter = rememberSymbolPainter(if (selecting) MiuixIcons.Symbol.Close1 else MiuixIcons.Symbol.Add),
                                 contentDescription = if (selecting) "取消" else "添加课程",
                                 tint =
                                     if (selecting) {
@@ -271,7 +273,7 @@ private fun CourseManageCard(
                 }
                 if (teacher.isNotBlank()) {
                     Spacer(modifier = Modifier.height(10.dp))
-                    MetaRow(icon = MiuixIcons.Glass.Contacts, text = teacher, iconSize = 16.dp)
+                    MetaRow(icon = MiuixIcons.Symbol.Contacts.toImageVector(), text = teacher, iconSize = 16.dp)
                 }
                 if (credit != null) {
                     Spacer(modifier = Modifier.height(if (teacher.isNotBlank()) 4.dp else 10.dp))

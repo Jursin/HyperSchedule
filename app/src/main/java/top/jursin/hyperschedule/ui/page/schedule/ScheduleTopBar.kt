@@ -23,11 +23,13 @@ import top.yukonga.miuix.kmp.glass.GlassTransformPopup
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Background
-import top.yukonga.miuix.kmp.icon.glass.ConvertFile
-import top.yukonga.miuix.kmp.icon.glass.GridView
-import top.yukonga.miuix.kmp.icon.glass.JumpPrevious
-import top.yukonga.miuix.kmp.icon.glass.More
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Background
+import top.yukonga.miuix.kmp.icon.symbol.ConvertFile
+import top.yukonga.miuix.kmp.icon.symbol.GridView
+import top.yukonga.miuix.kmp.icon.symbol.JumpPrevious
+import top.yukonga.miuix.kmp.icon.symbol.More
 import java.time.LocalDate
 
 /** 菜单收起时缩回按钮的那枚图标尺寸 */
@@ -70,7 +72,7 @@ internal fun ScheduleTopBar(
                     enabled = startDate != null,
                     tooltip = "跳转周数",
                 ) {
-                    Icon(MiuixIcons.Glass.JumpPrevious, contentDescription = "跳转周数")
+                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.JumpPrevious), contentDescription = "跳转周数")
                 }
                 TopBarIconButton(
                     onClick = { onMenuOpenChange(true) },
@@ -83,7 +85,7 @@ internal fun ScheduleTopBar(
                     tooltip = "更多",
                 ) {
                     Icon(
-                        imageVector = MiuixIcons.Glass.More,
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.More),
                         contentDescription = "更多",
                         modifier = Modifier.size(MenuIconSize).glassPopupAnchorContent(menuAnchor),
                     )
@@ -123,7 +125,7 @@ internal fun BoxScope.ScheduleTopBarMenu(
         backdrop = blurBackdrop,
         anchorContent = {
             Icon(
-                imageVector = MiuixIcons.Glass.More,
+                painter = rememberSymbolPainter(MiuixIcons.Symbol.More),
                 contentDescription = null,
                 modifier = Modifier.size(MenuIconSize),
             )
@@ -131,7 +133,7 @@ internal fun BoxScope.ScheduleTopBarMenu(
     ) {
         GlassPopupItem(
             text = "外观设置",
-            icon = MiuixIcons.Glass.Background,
+            icon = MiuixIcons.Symbol.Background.toImageVector(),
             onClick = {
                 onDismissRequest()
                 onAppearanceClick()
@@ -139,7 +141,7 @@ internal fun BoxScope.ScheduleTopBarMenu(
         )
         GlassPopupItem(
             text = "课表切换",
-            icon = MiuixIcons.Glass.ConvertFile,
+            icon = MiuixIcons.Symbol.ConvertFile.toImageVector(),
             modifier = Modifier.courseNavSource(Page.CourseTableManage),
             onClick = {
                 onDismissRequest()
@@ -148,7 +150,7 @@ internal fun BoxScope.ScheduleTopBarMenu(
         )
         GlassPopupItem(
             text = "课程管理",
-            icon = MiuixIcons.Glass.GridView,
+            icon = MiuixIcons.Symbol.GridView.toImageVector(),
             modifier = Modifier.courseNavSource(Page.CourseManage),
             onClick = {
                 onDismissRequest()

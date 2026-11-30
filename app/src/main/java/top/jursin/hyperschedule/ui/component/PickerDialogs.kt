@@ -13,7 +13,8 @@ import top.jursin.hyperschedule.data.repository.TableSummary
 import top.jursin.hyperschedule.schedule.adjustDate
 import java.time.LocalDate
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Add
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Add
 
 /** 日期滚轮对话框 */
 @Composable
@@ -113,7 +114,7 @@ fun ImportTablePickerDialog(
         if (onAddTable != null) {
             WideActionButton(
                 text = "添加课表",
-                icon = MiuixIcons.Glass.Add,
+                icon = MiuixIcons.Symbol.Add.toImageVector(),
                 onClick = onAddTable,
             )
         }

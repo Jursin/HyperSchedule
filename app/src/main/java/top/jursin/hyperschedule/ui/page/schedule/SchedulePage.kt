@@ -85,8 +85,9 @@ import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.glass.GlassFloatingToolbar
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Delete
-import top.yukonga.miuix.kmp.icon.glass.Edit
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 空格「+」出现后自动收起的时长 */
@@ -623,7 +624,7 @@ fun SchedulePage(
                             courseAction = null
                         },
                     ) {
-                        Icon(MiuixIcons.Glass.Edit, contentDescription = "编辑课程")
+                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit), contentDescription = "编辑课程")
                     }
                     IconButton(
                         onClick = {
@@ -632,7 +633,7 @@ fun SchedulePage(
                             courseAction = null
                         },
                     ) {
-                        Icon(MiuixIcons.Glass.Delete, contentDescription = "删除时段")
+                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete), contentDescription = "删除时段")
                     }
                 }
             }
