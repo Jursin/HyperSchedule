@@ -36,6 +36,7 @@ internal object WidgetRefresh {
     private val lock = Mutex()
     private var pending: Job? = null
     private var followUp: Job? = null
+    private var lastPalette = ""
 
     fun request(context: Context) {
         pending?.cancel()
@@ -49,6 +50,7 @@ internal object WidgetRefresh {
     suspend fun refreshNow(
         context: Context,
         scheduleFollowUp: Boolean = true,
+        log: Boolean = true,
     ) {
         lock.withLock {
             val manager = AppWidgetManager.getInstance(context)
@@ -62,7 +64,13 @@ internal object WidgetRefresh {
                     AppLog.e(WIDGET_LOG_TAG, "加载课程数据失败", error)
                     return
                 }
-            AppLog.dForce(WIDGET_LOG_TAG, "刷新小部件 ids=$ids，课程 ${data.courses.size} 节，palette=${palette.signature}")
+            if (log) {
+                if (palette.signature != lastPalette) {
+                    lastPalette = palette.signature
+                    AppLog.d(WIDGET_LOG_TAG, "小部件配色变化 palette=${palette.signature}")
+                }
+                AppLog.d(WIDGET_LOG_TAG, "刷新小部件 ids=$ids，课程 ${data.courses.size} 节")
+            }
             ids.forEach { id ->
                 val views =
                     runCatching { WidgetRenderer.build(context, id, data, palette) }
@@ -76,7 +84,7 @@ internal object WidgetRefresh {
                 followUp =
                     scope.launch {
                         delay(SCROLL_DELAY_MILLIS.milliseconds)
-                        refreshNow(context.applicationContext, scheduleFollowUp = false)
+                        refreshNow(context.applicationContext, scheduleFollowUp = false, log = false)
                     }
             }
         }

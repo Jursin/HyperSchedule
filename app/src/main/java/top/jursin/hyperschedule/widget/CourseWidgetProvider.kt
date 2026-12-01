@@ -22,7 +22,7 @@ class CourseWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray,
     ) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
-        AppLog.iForce(WIDGET_LOG_TAG, "onUpdate ids=${appWidgetIds.joinToString()}")
+        AppLog.i(WIDGET_LOG_TAG, "onUpdate ids=${appWidgetIds.joinToString()}")
         WidgetRefresh.request(context)
     }
 
@@ -33,7 +33,7 @@ class CourseWidgetProvider : AppWidgetProvider() {
         newOptions: android.os.Bundle?,
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
-        AppLog.dForce(WIDGET_LOG_TAG, "尺寸变化 id=$appWidgetId")
+        AppLog.d(WIDGET_LOG_TAG, "尺寸变化 id=$appWidgetId")
         WidgetRefresh.request(context)
     }
 

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -44,6 +45,7 @@ import top.jursin.hyperschedule.theme.PageBottomInset
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.theme.rememberCourseColor
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
+import top.jursin.hyperschedule.ui.component.CenteredPill
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
 import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.HintText
@@ -200,6 +202,9 @@ fun CourseManagePage(
                             toggle(name)
                         },
                     )
+                }
+                item(span = StaggeredGridItemSpan.FullLine, key = "courseCount") {
+                    CenteredPill(text = "共${groups.size}门课程")
                 }
             }
         }

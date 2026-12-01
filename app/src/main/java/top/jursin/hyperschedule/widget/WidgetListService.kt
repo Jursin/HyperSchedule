@@ -64,7 +64,7 @@ class WidgetListService : RemoteViewsService() {
                     .getOrNull() ?: return WidgetListDataStore.Snapshot(emptyList(), palette, false)
             val now = LocalDateTime.now()
             val allEnded = data.courses.isNotEmpty() && data.courses.all { course -> course.end?.let { now >= it } == true }
-            AppLog.iForce(WIDGET_LOG_TAG, "回退列表重建 id=$appWidgetId，课程 ${data.courses.size} 节")
+            AppLog.i(WIDGET_LOG_TAG, "回退列表重建 id=$appWidgetId，课程 ${data.courses.size} 节")
             return WidgetListDataStore
                 .Snapshot(data.courses, palette, allEnded)
                 .also { WidgetListDataStore.put(appWidgetId, it.courses, it.palette, it.showFinished) }

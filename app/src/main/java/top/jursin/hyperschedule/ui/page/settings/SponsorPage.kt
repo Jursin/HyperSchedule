@@ -13,12 +13,18 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import top.jursin.hyperschedule.R
+import top.jursin.hyperschedule.data.remote.Sponsor
+import top.jursin.hyperschedule.data.remote.fetchSponsors
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.CardItemPadding
 import top.jursin.hyperschedule.theme.ContainerTintAlpha
@@ -40,8 +48,10 @@ import top.jursin.hyperschedule.theme.accentBlueColor
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.component.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.PreferenceSection
+import top.jursin.hyperschedule.ui.component.RemoteAvatar
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.toast
+import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Text
@@ -59,6 +69,8 @@ fun SponsorPage(
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) context.saveQrCodeToGallery() else context.toast("保存图片需要存储权限")
         }
+    var sponsors by remember { mutableStateOf(emptyList<Sponsor>()) }
+    LaunchedEffect(Unit) { sponsors = fetchSponsors() }
 
     PreferenceScreen(title = "赞助支持", appBlur = appBlur, onBack = onBack) {
         val hintColor = accentBlueColor()
@@ -68,7 +80,7 @@ fun SponsorPage(
             colors = CardDefaults.defaultColors(color = hintColor.copy(alpha = ContainerTintAlpha)),
         ) {
             Text(
-                text = "如果您喜欢本应用，欢迎赞助支持～",
+                text = "如果本应用对您有帮助，欢迎通过以下方式赞助支持~",
                 modifier = Modifier.padding(16.dp),
                 style = MiuixTheme.textStyles.body2,
                 color = hintColor,
@@ -123,7 +135,44 @@ fun SponsorPage(
                 onClick = { uriHandler.openUri("https://afdian.com/a/jursin") },
             )
         }
+
+        if (sponsors.isNotEmpty()) {
+            PreferenceSection(title = "赞助者") {
+                sponsors.forEach { SponsorItem(it) }
+            }
+        }
     }
+}
+
+@Composable
+private fun SponsorItem(sponsor: Sponsor) {
+    BasicComponent(
+        title = sponsor.user_name,
+        summary = sponsor.remark.ifBlank { null },
+        insideMargin = CardItemPadding,
+        startAction = {
+            RemoteAvatar(
+                url = sponsor.avatar,
+                name = sponsor.user_name,
+                size = 40.dp,
+            )
+        },
+        endActions = {
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = "¥${sponsor.amount}",
+                    fontSize = MiuixTheme.textStyles.body1.fontSize,
+                    fontWeight = FontWeight.Medium,
+                    color = MiuixTheme.colorScheme.primary,
+                )
+                Text(
+                    text = sponsor.date,
+                    fontSize = MiuixTheme.textStyles.footnote1.fontSize,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                )
+            }
+        },
+    )
 }
 
 private fun Context.saveQrCodeToGallery() {
