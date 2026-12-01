@@ -20,9 +20,8 @@ import top.jursin.hyperschedule.data.importer.SpecialJson
 import top.jursin.hyperschedule.data.importer.TimeSlotJson
 import top.jursin.hyperschedule.data.importer.normalizePosition
 import top.jursin.hyperschedule.data.importer.requireValidForImport
+import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.parseDateOrNull
-import top.jursin.hyperschedule.schedule.semesterStartMonday
-import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -185,15 +184,14 @@ private suspend fun ScheduleRepository.importCourses(tableId: String, courses: L
 /** 学期设置，文件里带单节时长时落到课表专属作息上，导出时会一起写回 config */
 private suspend fun ScheduleRepository.importConfig(tableId: String, config: CourseTableConfigJson) {
     val current = tableDao.getConfigOnce(tableId)
-        // 没带开学日期就落到本周一
+    // 只认文件带的开学日期，没带就保持原样（可能是未设置），不拿今天推算
     val startDate =
-        config.semesterStartDate?.takeIf { parseDateOrNull(it) != null }
-            ?: current?.semesterStartDate
-            ?: semesterStartMonday(LocalDate.now()).toString()
+        config.semesterStartDate?.takeIf { parseDateOrNull(it) != null } ?: current?.semesterStartDate
     tableDao.upsertConfig(
         (current ?: CourseTableConfig(courseTableId = tableId)).copy(
             semesterStartDate = startDate,
-            semesterTotalWeeks = config.semesterTotalWeeks,
+            // 文件里没有总周数时保留原值，不拿默认值覆盖
+            semesterTotalWeeks = config.semesterTotalWeeks ?: current?.semesterTotalWeeks ?: DEFAULT_TOTAL_WEEKS,
         )
     )
     config.defaultClassDuration?.let { duration ->

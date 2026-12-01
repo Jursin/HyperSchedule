@@ -1,6 +1,5 @@
 package top.jursin.hyperschedule.data.importer
 
-import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.schedule.parseMinutes
 import kotlinx.serialization.Serializable
@@ -54,7 +53,8 @@ data class SpecialJson(
 @Serializable
 data class CourseTableConfigJson(
     val semesterStartDate: String? = null,
-    val semesterTotalWeeks: Int = DEFAULT_TOTAL_WEEKS,
+    // null 表示源数据没带总周数，导入时保留目标课表原有的值
+    val semesterTotalWeeks: Int? = null,
     val defaultClassDuration: Int? = null,
 )
 

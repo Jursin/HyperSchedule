@@ -47,7 +47,6 @@ internal fun DayPickerDialog(
             range = 0..6,
             label = { DAY_NAMES[it] },
             onValueChange = { day = it + 1 },
-            wrapAround = true,
         )
     }
 }

@@ -11,7 +11,6 @@ import top.jursin.hyperschedule.data.model.HolidayEntry
 import top.jursin.hyperschedule.schedule.HolidayPlan
 import top.jursin.hyperschedule.schedule.formatMinutes
 import top.jursin.hyperschedule.schedule.parseMinutes
-import top.jursin.hyperschedule.schedule.semesterStartMonday
 import com.xiaomi.xms.wearable.Wearable
 import com.xiaomi.xms.wearable.auth.Permission
 import com.xiaomi.xms.wearable.exception.AppNotInstalledException
@@ -157,8 +156,8 @@ fun buildWearSchedule(
                 .sortedBy { it.number },
         config =
             WearConfig(
-                // 手表从开学日期起每满 7 天算一周，归一成周一才与手机一致
-                semesterStartDate = startDate?.let { semesterStartMonday(it).toString() },
+                // 原样下发开学日期，手表按所在周的周一算周次，开学日之前的几天不上课
+                semesterStartDate = startDate?.toString(),
                 semesterTotalWeeks = lastWeek,
                 // 时段分隔随作息表下发
                 morningAfternoonSplit =

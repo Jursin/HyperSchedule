@@ -56,7 +56,6 @@ fun NumberPickerDialog(
     appBlur: Boolean,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
-    wrapAround: Boolean = false,
 ) {
     ConfirmDialog(
         title = title,
@@ -69,7 +68,6 @@ fun NumberPickerDialog(
             range = range,
             label = label,
             onValueChange = onValueChange,
-            wrapAround = wrapAround,
         )
     }
 }

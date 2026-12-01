@@ -233,7 +233,12 @@ internal fun SecondaryPage(
                 currentTableId = store.state.currentTableId,
                 appBlur = settings.blur,
                 onSwitch = ::switchTable,
-                onCreate = { name -> scope.launch { repository.createTable(name) } },
+                onCreate = { name ->
+                    scope.launch {
+                        val newId = repository.createTable(name)
+                        switchTable(newId)
+                    }
+                },
                 onRename = { tableId, name -> scope.launch { repository.renameTable(tableId, name) } },
                 onDelete = { tableId ->
                     scope.launch {

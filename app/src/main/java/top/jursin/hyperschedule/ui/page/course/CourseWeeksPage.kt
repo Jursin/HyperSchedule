@@ -116,9 +116,14 @@ fun CourseWeeksPage(
                         val shownDay = plan.dayOr(day)
                         val mark = plan.markOrNull()
                         val date = startDate?.let { weekDatesOf(it, weekNumber).getOrNull(day - 1) }
-                        placements[shownWeek * 10 + shownDay]
-                            .orEmpty()
-                            .map { course -> WeekRowData(date, course, mark) }
+                        // 开学日期之前没有课
+                        if (startDate != null && date?.isBefore(startDate) == true) {
+                            emptyList()
+                        } else {
+                            placements[shownWeek * 10 + shownDay]
+                                .orEmpty()
+                                .map { course -> WeekRowData(date, course, mark) }
+                        }
                     }
                 if (rows.isEmpty()) null else weekNumber to rows
             }

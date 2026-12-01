@@ -31,7 +31,6 @@ fun NumberWheelRow(
     label: (Int) -> String,
     onValueChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    wrapAround: Boolean = false,
 ) {
     WheelPicker(
         value = value,
@@ -39,7 +38,6 @@ fun NumberWheelRow(
         label = label,
         onValueChange = onValueChange,
         modifier = modifier,
-        wrapAround = wrapAround,
     )
 }
 
@@ -68,7 +66,6 @@ fun TimeWheelRow(
             label = { "%02d".format(it) },
             onValueChange = onHourChange,
             modifier = Modifier.weight(1f),
-            wrapAround = true,
         )
         Text(
             text = ":",
@@ -85,7 +82,6 @@ fun TimeWheelRow(
             label = { "%02d".format(minutes[it]) },
             onValueChange = { onMinuteChange(minutes[it]) },
             modifier = Modifier.weight(1f),
-            wrapAround = true,
         )
     }
 }

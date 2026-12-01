@@ -63,7 +63,6 @@ fun WheelPicker(
     label: (Int) -> String,
     onValueChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    wrapAround: Boolean = false,
 ) {
     val itemCount = range.last - range.first + 1
     val currentIndex = value.coerceIn(range) - range.first
@@ -79,9 +78,8 @@ fun WheelPicker(
     var itemHeightPx by remember { mutableIntStateOf(0) }
     var lastHapticIndex by remember { mutableIntStateOf(currentIndex) }
 
-    // 无限滚动取模，否则夹在两端
-    fun normalize(index: Int): Int =
-        if (wrapAround) (index % itemCount + itemCount) % itemCount else index.coerceIn(0, itemCount - 1)
+    // 虚拟位置是无限累加的，取模换算成 range 内的下标
+    fun normalize(index: Int): Int = (index % itemCount + itemCount) % itemCount
 
     fun tickHaptic(index: Int) {
         if (index != lastHapticIndex) {
@@ -90,25 +88,14 @@ fun WheelPicker(
         }
     }
 
-    // 虚拟位置换算成 range 内的真实值回调给外部
+    // 虚拟位置换算成范围里的真实值回调给外部
     fun commitPosition(pos: Float) {
         val newValue = range.first + normalize(pos.roundToInt())
         if (newValue != committedValue) currentOnValueChange(newValue)
     }
 
-    // 惯性落点吸附到最近的整格，无限滚动时保留未取模位置，动画才不会倒着绕回去
-    fun snapTarget(projected: Float): Float {
-        val rounded = projected.roundToInt().toFloat()
-        return if (wrapAround) rounded else rounded.coerceIn(0f, (itemCount - 1).toFloat())
-    }
-
     // 外部改值或 range 变化时把位置同步过去
-    LaunchedEffect(currentIndex, itemCount, wrapAround) {
-        if (wrapAround) {
-            base.updateBounds(Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY)
-        } else {
-            base.updateBounds(0f, (itemCount - 1).toFloat())
-        }
+    LaunchedEffect(currentIndex, itemCount) {
         if (!isDragging && !isSettling) {
             dragDelta = 0f
             base.snapTo(currentIndex.toFloat())
@@ -118,8 +105,7 @@ fun WheelPicker(
 
     val draggableState = rememberDraggableState { delta ->
         if (itemHeightPx > 0) {
-            val raw = base.value + dragDelta - delta / itemHeightPx
-            val position = if (wrapAround) raw else raw.coerceIn(0f, (itemCount - 1).toFloat())
+            val position = base.value + dragDelta - delta / itemHeightPx
             dragDelta = position - base.value
             // 拖动过程中就实时提交，手指还没抬起时点「确定」也能拿到正确的值
             commitPosition(position)
@@ -161,7 +147,7 @@ fun WheelPicker(
                                 )
                             val velocityInItems = -velocity / itemHeightPx
                             // 先算出惯性最终停在哪一格并立刻提交，动画结束前点「确定」拿到的也是这一项
-                            val target = snapTarget(decay.calculateTargetValue(startPosition, velocityInItems))
+                            val target = decay.calculateTargetValue(startPosition, velocityInItems).roundToInt().toFloat()
                             isSettling = true
                             commitPosition(target)
                             try {
@@ -171,8 +157,8 @@ fun WheelPicker(
                                 base.animateTo(target, SnapSpring, decayResult.endState.velocity) {
                                     tickHaptic(base.value.roundToInt())
                                 }
-                                // 无限滚动时位置会一直累加，归一化避免长时间滚动后精度下降
-                                if (wrapAround && !isDragging) {
+                                // 位置会一直累加，归一化避免长时间滚动后精度下降
+                                if (!isDragging) {
                                     val settled = normalize(base.value.roundToInt())
                                     base.snapTo(settled.toFloat())
                                     lastHapticIndex = settled
@@ -195,14 +181,7 @@ fun WheelPicker(
             val textStyle = if (title.fontWeight == null) title.copy(fontWeight = FontWeight.SemiBold) else title
 
             for (offset in -halfVisibleCount - 1..halfVisibleCount + 1) {
-                val rawIndex = roundedOffset + offset
-                val itemIndex =
-                    if (wrapAround) {
-                        normalize(rawIndex)
-                    } else {
-                        if (rawIndex !in 0..<itemCount) continue
-                        rawIndex
-                    }
+                val itemIndex = normalize(roundedOffset + offset)
 
                 val distanceFromCenter = offset.toFloat() - centerItemOffset
                 val normalizedDistance = (abs(distanceFromCenter) / (halfVisibleCount + 0.5f)).coerceIn(0f, 1f)

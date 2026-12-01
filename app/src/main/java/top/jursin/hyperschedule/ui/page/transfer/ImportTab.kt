@@ -114,6 +114,9 @@ internal fun ImportTab(
                             "，跳过${warnings.size}门（$head$tail）"
                         }
                     context.toast("已导入${count}门课程$skipped", long = true)
+                    if (repository.configOnce(tableId)?.semesterStartDate.isNullOrBlank()) {
+                        context.toast("请先设置开学日期", long = true)
+                    }
                 },
                 onFailure = { context.toast("导入失败：${it.message ?: "内容格式不正确"}", long = true) },
             )
@@ -245,6 +248,8 @@ internal fun ImportTab(
             onDismiss = { showNameDialog = false },
             onCreated = { tableId ->
                 showNameDialog = false
+                selectedTableId = tableId
+                onSwitchTable(tableId)
                 importInto(tableId)
             },
             onFailed = {

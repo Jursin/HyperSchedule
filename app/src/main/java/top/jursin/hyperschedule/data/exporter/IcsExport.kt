@@ -47,6 +47,8 @@ internal fun TableExportData.expandEvents(entries: List<HolidayEntry>): List<Exp
             val cell = plan.of(week, day)
             if (cell.holiday) continue
             val date = dates[day - 1]
+            // 开学日期之前没有课
+            if (date.isBefore(start)) continue
             val slots = slotsFor(date).associateBy { it.number }
             // 补课列画的是被调那一天的课，跨周调课时连周次一起换
             coursesByCell[cell.weekOr(week) * 10 + cell.dayOr(day)].orEmpty()

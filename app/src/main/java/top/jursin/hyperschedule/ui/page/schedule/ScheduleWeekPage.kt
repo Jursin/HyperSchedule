@@ -27,6 +27,7 @@ import top.jursin.hyperschedule.data.local.ScheduleStyle
 import top.jursin.hyperschedule.schedule.HolidayDay
 import top.jursin.hyperschedule.schedule.HolidayPlan
 import top.jursin.hyperschedule.schedule.currentSectionAt
+import top.jursin.hyperschedule.schedule.weekDatesOf
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.component.BackToNowOccupiedHeight
 import top.jursin.hyperschedule.ui.component.CenteredPill
@@ -69,8 +70,20 @@ internal fun ScheduleWeekPage(
     val draggingSlot = editor.draggingSlot
     // 已经有一指在拖
     val dragInProgress = editor.drag?.released == false
-    // 未开学/学期已结束
-    val inSemester = week in 1..totalWeeks
+    // 没设开学日期就没有周次，课程卡片一律不显示
+    val inSemester = startDate != null && week in 1..totalWeeks
+    // 开学日期所在周算第 1 周，它之前的那几天没有课
+    val beforeStartDays =
+        remember(startDate, week) {
+            val start = startDate
+            if (start == null) {
+                emptySet()
+            } else {
+                weekDatesOf(start, week)
+                    .mapIndexedNotNull { index, date -> (index + 1).takeIf { date.isBefore(start) } }
+                    .toSet()
+            }
+        }
     val now = if (week == currentWeek) nowState.value else null
     val currentSection = now?.let { currentSectionAt(sectionTimes, it.toLocalTime()) } ?: -1
     // 7 天各自的放假/调休
@@ -93,10 +106,14 @@ internal fun ScheduleWeekPage(
 
     // 网格下方统计行
     val weekCourseCount =
-        remember(dayPlans, coursesByWeek, week) {
+        remember(dayPlans, coursesByWeek, week, beforeStartDays) {
             dayPlans.withIndex().sumOf { (index, plan) ->
                 val day = plan.dayOr(index + 1)
-                coursesByWeek[plan.weekOr(week)].orEmpty().count { it.active && it.course.day == day }
+                if (!plan.remapped && index + 1 in beforeStartDays) {
+                    0
+                } else {
+                    coursesByWeek[plan.weekOr(week)].orEmpty().count { it.active && it.course.day == day }
+                }
             }
         }
 
@@ -115,6 +132,7 @@ internal fun ScheduleWeekPage(
                 week = week,
                 now = now,
                 dayPlans = dayPlans,
+                beforeStartDays = beforeStartDays,
                 coursesByWeek = coursesByWeek,
                 sectionTimes = sectionTimes,
                 style = style,
@@ -157,12 +175,18 @@ internal fun ScheduleWeekPage(
                                 // 补课列画被调那天的课
                                 val shownWeek = plan.weekOr(week)
                                 val shownDay = plan.dayOr(day)
+                                // 开学日期之前的日期没有课
+                                val beforeStart = !plan.remapped && day in beforeStartDays
                                 DayGridColumn(
                                     modifier = Modifier.weight(1f),
                                     layout = layout,
                                     courses =
-                                        coursesByWeek[shownWeek].orEmpty()
-                                            .filter { it.course.day == shownDay },
+                                        if (beforeStart) {
+                                            emptyList()
+                                        } else {
+                                            coursesByWeek[shownWeek].orEmpty()
+                                                .filter { it.course.day == shownDay }
+                                        },
                                     sectionTimes = sectionTimes,
                                     style = style,
                                     // 灰卡只认源周那一张
@@ -170,17 +194,17 @@ internal fun ScheduleWeekPage(
                                     isHoliday = plan.holiday,
                                     isWorkSwap = plan.workSwap,
                                     // 补课列与拖拽中都不起拖
-                                    dragEnabled = !plan.remapped && !dragInProgress,
+                                    dragEnabled = !plan.remapped && !beforeStart && !dragInProgress,
                                     // 放假/补课列不落「+」
                                     pendingSection =
-                                        if (plan.holiday || plan.remapped) {
+                                        if (plan.holiday || plan.remapped || beforeStart) {
                                             -1
                                         } else {
                                             pendingCell?.takeIf { it.day == day }?.section ?: -1
                                         },
                                     // 没开学或放补课列不给添加
                                     onCellTap =
-                                        if (startDate != null && !plan.holiday && !plan.remapped) {
+                                        if (startDate != null && !plan.holiday && !plan.remapped && !beforeStart) {
                                             { section -> onPendingCellChange(PendingCell(day, section)) }
                                         } else {
                                             null
@@ -210,7 +234,7 @@ internal fun ScheduleWeekPage(
         Spacer(modifier = Modifier.height(SectionSpacing))
         val countText =
             if (startDate == null) "未设置开学日期" else "本周共${weekCourseCount}节课"
-        val countAlpha = if (inSemester) 1f else 0f
+        val countAlpha = if (startDate == null || inSemester) 1f else 0f
         CenteredPill(
             text = countText,
             pillModifier = Modifier.alpha(countAlpha),
@@ -225,6 +249,7 @@ private fun TimelineWeekPage(
     week: Int,
     now: LocalDateTime?,
     dayPlans: List<HolidayDay>,
+    beforeStartDays: Set<Int>,
     coursesByWeek: Map<Int, List<WeekCourse>>,
     sectionTimes: List<Pair<String, String>>,
     style: ScheduleStyle,
@@ -236,7 +261,7 @@ private fun TimelineWeekPage(
     // 调休当日那列画的是别的星期的课，时间线不往上面压
     val todayRemapped = todayColumn > 0 && dayPlans.getOrNull(todayColumn - 1)?.remapped == true
     val days =
-        remember(week, dayPlans, coursesByWeek) {
+        remember(week, dayPlans, coursesByWeek, beforeStartDays) {
             (1..DAY_NAMES.size).map { day ->
                 val plan = dayPlans[day - 1]
                 val shownWeek = plan.weekOr(week)
@@ -244,7 +269,12 @@ private fun TimelineWeekPage(
                 TimelineDay(
                     column = day,
                     week = shownWeek,
-                    courses = coursesByWeek[shownWeek].orEmpty().filter { it.course.day == shownDay },
+                    courses =
+                        if (!plan.remapped && day in beforeStartDays) {
+                            emptyList()
+                        } else {
+                            coursesByWeek[shownWeek].orEmpty().filter { it.course.day == shownDay }
+                        },
                     isHoliday = plan.holiday,
                     isWorkSwap = plan.workSwap,
                     mark = plan.markOrNull(),

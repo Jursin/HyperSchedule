@@ -132,6 +132,11 @@ fun EduImportWebPage(
                 if (!disposed.value) {
                     currentOnSwitchTable(tableId)
                     context.toast("导入成功")
+                    scope.launch {
+                        if (repository.configOnce(tableId)?.semesterStartDate.isNullOrBlank()) {
+                            context.toast("请先设置开学日期", long = true)
+                        }
+                    }
                     currentOnImported()
                 }
             },
@@ -386,6 +391,8 @@ fun EduImportWebPage(
             },
             onCreated = { tableId ->
                 newTableDialog = false
+                selectedTableId = tableId
+                currentOnSwitchTable(tableId)
                 runImportScript(tableId)
             },
             onFailed = {
