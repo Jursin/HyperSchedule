@@ -40,7 +40,7 @@ internal data class EditState(
 private val GroupDraft.firstWeek: Int
     get() = weeks.minOrNull() ?: Int.MAX_VALUE
 
-/** 按星期、开始时间、起始周次排列，与课表里的先后一致 */
+/** 按星期、开始时间、起始周次排列 */
 internal fun List<GroupDraft>.sortedBySchedule(sectionTimes: List<Pair<String, String>>): List<GroupDraft> {
     val sectionStart =
         sectionTimes

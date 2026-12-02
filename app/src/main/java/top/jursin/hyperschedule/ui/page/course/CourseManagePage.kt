@@ -56,8 +56,6 @@ import top.jursin.hyperschedule.ui.component.pageScroll
 import top.jursin.hyperschedule.ui.effect.LocalFabBackdrop
 import top.jursin.hyperschedule.ui.effect.captureForBlur
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
-import java.text.Collator
-import java.util.Locale
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
@@ -65,15 +63,17 @@ import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Contacts
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.squircle.squircleBorder
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import java.text.Collator
+import java.util.Locale
 
 /** 课程管理，同名课程聚合成一张卡，点击进入编辑，长按进入多选，可批量删除 */
 @Composable

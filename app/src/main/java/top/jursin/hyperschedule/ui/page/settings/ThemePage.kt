@@ -14,9 +14,9 @@ import top.jursin.hyperschedule.data.local.AccentColor
 import top.jursin.hyperschedule.data.local.PaletteStyle
 import top.jursin.hyperschedule.data.local.SettingsStore
 import top.jursin.hyperschedule.data.local.ThemeMode
-import top.jursin.hyperschedule.ui.component.PreferenceScreen
-import top.jursin.hyperschedule.ui.component.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
+import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
+import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 

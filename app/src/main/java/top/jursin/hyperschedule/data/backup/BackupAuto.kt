@@ -1,12 +1,12 @@
 package top.jursin.hyperschedule.data.backup
 
 import android.content.Context
-import top.jursin.hyperschedule.data.local.AppLog
-import top.jursin.hyperschedule.data.local.SettingsStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.data.local.AppLog
+import top.jursin.hyperschedule.data.local.SettingsStore
 
 /** 自动备份的落点，本地与两个云端各记一份状态 */
 private enum class Target { Local, WebDav, S3 }

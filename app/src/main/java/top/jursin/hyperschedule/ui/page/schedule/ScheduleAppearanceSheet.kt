@@ -2,17 +2,17 @@ package top.jursin.hyperschedule.ui.page.schedule
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
-import top.jursin.hyperschedule.theme.sheetCardColor
 import top.jursin.hyperschedule.data.local.ScheduleStyle
-import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
-import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
-import java.util.Locale
-import kotlin.math.roundToInt
-import top.jursin.hyperschedule.ui.component.PreferenceSection
+import top.jursin.hyperschedule.theme.sheetCardColor
 import top.jursin.hyperschedule.ui.component.SheetScaffold
 import top.jursin.hyperschedule.ui.component.SheetScrollColumn
 import top.jursin.hyperschedule.ui.component.StyleSlider
 import top.jursin.hyperschedule.ui.component.WallpaperPreferences
+import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
+import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
+import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
+import java.util.Locale
+import kotlin.math.roundToInt
 
 @Composable
 fun ScheduleAppearanceSheet(
@@ -44,25 +44,25 @@ fun ScheduleAppearanceSheet(
     ) { innerPadding ->
         SheetScrollColumn(contentPadding = innerPadding) {
             PreferenceSection(cardColor = sheetCardColor(), title = "视图") {
-                SwitchPreference(
-                    checked = style.timeline,
-                    onCheckedChange = { applyStyle(style.copy(timeline = it)) },
+                StyleSwitch(
                     title = "时间轴视图",
+                    checked = style.timeline,
+                    onChange = { applyStyle(style.copy(timeline = it)) },
                 )
-                SwitchPreference(
-                    checked = style.gridLines,
-                    onCheckedChange = { applyStyle(style.copy(gridLines = it)) },
+                StyleSwitch(
                     title = "显示网格线",
+                    checked = style.gridLines,
+                    onChange = { applyStyle(style.copy(gridLines = it)) },
                 )
-                SwitchPreference(
-                    checked = style.breakDividers,
-                    onCheckedChange = { applyStyle(style.copy(breakDividers = it)) },
+                StyleSwitch(
                     title = "显示午休、晚休分界线",
+                    checked = style.breakDividers,
+                    onChange = { applyStyle(style.copy(breakDividers = it)) },
                 )
-                SwitchPreference(
-                    checked = showNonCurrentWeek,
-                    onCheckedChange = onShowNonCurrentWeekChange,
+                StyleSwitch(
                     title = "显示非本周课程",
+                    checked = showNonCurrentWeek,
+                    onChange = onShowNonCurrentWeekChange,
                 )
                 WallpaperPreferences(
                     wallpaper = wallpaper,
@@ -80,47 +80,37 @@ fun ScheduleAppearanceSheet(
                     onStyleChange = onStyleChange,
                     onValueChangeFinished = onStyleCommit,
                 )
-                StyleSlider(
+                IntStyleSlider(
                     title = "课程卡片圆角",
-                    value = style.cardCorner.toFloat(),
-                    valueText = "${style.cardCorner}dp",
-                    valueRange = 0f..ScheduleStyle.MAX_CARD_CORNER.toFloat(),
-                    steps = ScheduleStyle.MAX_CARD_CORNER - 1,
-                    keyPoint = ScheduleStyle.Default.cardCorner.toFloat(),
-                    onValueChange = { value ->
-                        onStyleChange(style.copy(cardCorner = value.roundToInt()))
-                    },
-                    onValueChangeFinished = onStyleCommit,
+                    value = style.cardCorner,
+                    min = 0,
+                    max = ScheduleStyle.MAX_CARD_CORNER,
+                    keyPoint = ScheduleStyle.Default.cardCorner,
+                    onChange = { onStyleChange(style.copy(cardCorner = it)) },
+                    onFinished = onStyleCommit,
                 )
-                StyleSlider(
+                IntStyleSlider(
                     title = "课程卡片内边距",
-                    value = style.cardPadding.toFloat(),
-                    valueText = "${style.cardPadding}dp",
-                    valueRange =
-                        ScheduleStyle.MIN_CARD_PADDING.toFloat()..ScheduleStyle.MAX_CARD_PADDING.toFloat(),
-                    steps = ScheduleStyle.MAX_CARD_PADDING - ScheduleStyle.MIN_CARD_PADDING - 1,
-                    keyPoint = ScheduleStyle.Default.cardPadding.toFloat(),
-                    onValueChange = { value ->
-                        onStyleChange(style.copy(cardPadding = value.roundToInt()))
-                    },
-                    onValueChangeFinished = onStyleCommit,
+                    value = style.cardPadding,
+                    min = ScheduleStyle.MIN_CARD_PADDING,
+                    max = ScheduleStyle.MAX_CARD_PADDING,
+                    keyPoint = ScheduleStyle.Default.cardPadding,
+                    onChange = { onStyleChange(style.copy(cardPadding = it)) },
+                    onFinished = onStyleCommit,
                 )
-                StyleSlider(
+                IntStyleSlider(
                     title = "课程卡片外边距",
-                    value = style.cardMargin.toFloat(),
-                    valueText = "${style.cardMargin}dp",
-                    valueRange = ScheduleStyle.MIN_CARD_MARGIN.toFloat()..ScheduleStyle.MAX_CARD_MARGIN.toFloat(),
-                    steps = ScheduleStyle.MAX_CARD_MARGIN - ScheduleStyle.MIN_CARD_MARGIN - 1,
-                    keyPoint = ScheduleStyle.Default.cardMargin.toFloat(),
-                    onValueChange = { value ->
-                        onStyleChange(style.copy(cardMargin = value.roundToInt()))
-                    },
-                    onValueChangeFinished = onStyleCommit,
+                    value = style.cardMargin,
+                    min = ScheduleStyle.MIN_CARD_MARGIN,
+                    max = ScheduleStyle.MAX_CARD_MARGIN,
+                    keyPoint = ScheduleStyle.Default.cardMargin,
+                    onChange = { onStyleChange(style.copy(cardMargin = it)) },
+                    onFinished = onStyleCommit,
                 )
-                SwitchPreference(
-                    checked = style.cardBorder,
-                    onCheckedChange = { applyStyle(style.copy(cardBorder = it)) },
+                StyleSwitch(
                     title = "显示课程卡片边框",
+                    checked = style.cardBorder,
+                    onChange = { applyStyle(style.copy(cardBorder = it)) },
                 )
             }
 
@@ -147,24 +137,57 @@ fun ScheduleAppearanceSheet(
                     },
                     onValueChangeFinished = onStyleCommit,
                 )
-                SwitchPreference(
-                    checked = style.showPosition,
-                    onCheckedChange = { applyStyle(style.copy(showPosition = it)) },
+                StyleSwitch(
                     title = "显示地点",
+                    checked = style.showPosition,
+                    onChange = { applyStyle(style.copy(showPosition = it)) },
                 )
-                SwitchPreference(
-                    checked = style.showTeacher,
-                    onCheckedChange = { applyStyle(style.copy(showTeacher = it)) },
+                StyleSwitch(
                     title = "显示教师",
+                    checked = style.showTeacher,
+                    onChange = { applyStyle(style.copy(showTeacher = it)) },
                 )
-                SwitchPreference(
-                    checked = style.positionPrefix,
-                    onCheckedChange = { applyStyle(style.copy(positionPrefix = it)) },
+                StyleSwitch(
                     title = "地点前显示 @ 符号",
+                    checked = style.positionPrefix,
+                    onChange = { applyStyle(style.copy(positionPrefix = it)) },
                 )
             }
         }
     }
+}
+
+/** 外观开关，统一标题在前、状态与回调在后 */
+@Composable
+private fun StyleSwitch(
+    title: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    SwitchPreference(checked = checked, onCheckedChange = onChange, title = title)
+}
+
+/** 整数 dp 滑块，统一取整、档位与提交流程 */
+@Composable
+private fun IntStyleSlider(
+    title: String,
+    value: Int,
+    min: Int,
+    max: Int,
+    keyPoint: Int,
+    onChange: (Int) -> Unit,
+    onFinished: () -> Unit,
+) {
+    StyleSlider(
+        title = title,
+        value = value.toFloat(),
+        valueText = "${value}dp",
+        valueRange = min.toFloat()..max.toFloat(),
+        steps = max - min - 1,
+        keyPoint = keyPoint.toFloat(),
+        onValueChange = { onChange(it.roundToInt()) },
+        onValueChangeFinished = onFinished,
+    )
 }
 
 /** 课程卡片高度滑块 */

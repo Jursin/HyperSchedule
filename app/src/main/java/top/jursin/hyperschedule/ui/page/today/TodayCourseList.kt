@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.data.db.entity.TimeSlot
@@ -29,40 +30,39 @@ import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.CardInsidePadding
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.theme.TimeLabelFontSize
+import top.jursin.hyperschedule.ui.component.CenteredPill
+import top.jursin.hyperschedule.ui.component.CourseInfoFields
+import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
+import top.jursin.hyperschedule.ui.component.InfoField
+import top.jursin.hyperschedule.ui.component.InfoIconId
+import top.jursin.hyperschedule.ui.component.SectionPill
+import top.jursin.hyperschedule.ui.component.copyOnClick
+import top.jursin.hyperschedule.ui.component.endTimeOf
+import top.jursin.hyperschedule.ui.component.infoFields
+import top.jursin.hyperschedule.ui.component.parseTime
+import top.jursin.hyperschedule.ui.component.sectionLabel
+import top.jursin.hyperschedule.ui.component.startTimeOf
 import top.jursin.hyperschedule.ui.effect.cardSurface
 import top.jursin.hyperschedule.ui.effect.wallpaperVisible
 import top.jursin.hyperschedule.ui.state.millisToNextTick
 import top.jursin.hyperschedule.ui.state.rememberSystemTimeChanges
 import top.jursin.hyperschedule.ui.state.rememberToday
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlin.math.ceil
 import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.delay
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.jursin.hyperschedule.ui.component.CenteredPill
-import top.jursin.hyperschedule.ui.component.SectionPill
-import top.jursin.hyperschedule.ui.component.CourseInfoFields
-import top.jursin.hyperschedule.ui.component.InfoField
-import top.jursin.hyperschedule.ui.component.InfoIconId
-import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
-import top.jursin.hyperschedule.ui.component.parseTime
-import top.jursin.hyperschedule.ui.component.startTimeOf
-import top.jursin.hyperschedule.ui.component.endTimeOf
-import top.jursin.hyperschedule.ui.component.sectionLabel
-import top.jursin.hyperschedule.ui.component.copyOnClick
-import top.jursin.hyperschedule.ui.component.placeTeacherCredit
 
 /** 右侧状态文案，只有「正在上课」用强调色 */
 private const val StatusOngoing = "正在上课"
 private const val StatusEnded = "已结束"
 
-/** 单门课当前状态，卡片行和「全部结束」判断共用 */
-private fun courseStatusOf(
+/** 单门课的状态文案，卡片行和「全部结束」判断共用 */
+private fun courseStatusTextOf(
     pageDate: LocalDate,
     today: LocalDate,
     now: LocalTime,
@@ -105,7 +105,7 @@ private fun allCoursesEnded(
         courses.all { item ->
             val startClock = startTimeOf(item.course, slotMap)?.let(::parseTime)
             val endClock = endTimeOf(item.course, slotMap)?.let(::parseTime)
-            courseStatusOf(pageDate, today, now, startClock, endClock) == StatusEnded
+            courseStatusTextOf(pageDate, today, now, startClock, endClock) == StatusEnded
         }
 
 /** 今日课程卡片，按上午/下午/晚上分组，行内左侧信息、右侧时间与状态 */
@@ -231,7 +231,7 @@ private fun TodayCourseRow(
         } else {
             course.sectionLabel()
         }
-    val status = courseStatusOf(pageDate, today, now, startClock, endClock)
+    val status = courseStatusTextOf(pageDate, today, now, startClock, endClock)
     // 已结束的课整卡文字一起变暗（课名、信息行、时间、状态）
     val dim: (Color) -> Color =
         if (status == StatusEnded) {
@@ -379,15 +379,10 @@ private fun coursePeriod(course: Course, slotMap: Map<Int, TimeSlot>): Int {
     }
 }
 
-/** 信息行里的一个字段，图标 id、无障碍文案、显示值 */
 private fun infoFields(course: Course, style: TodayStyle): List<InfoField> =
     buildList {
-        // 自定义时间课的「节次」就是右侧显示的那段时间，不再重复
         if (!course.isCustomTime) {
             add(InfoField(InfoIconId.SECTION, "节次", course.sectionLabel()))
         }
-        addAll(course.placeTeacherCredit(style.showPosition, style.showTeacher, style.showCredit))
-        course.remark?.takeIf { style.showRemark && it.isNotBlank() }?.let { remark ->
-            add(InfoField(InfoIconId.REMARK, "备注", remark))
-        }
+        addAll(course.infoFields(style.showPosition, style.showTeacher, style.showCredit, style.showRemark))
     }

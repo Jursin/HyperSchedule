@@ -115,22 +115,25 @@ internal object WakeUpCrypto {
         // md5 按 15/2/15 切开重排，首尾两段各自倒序
         val reversed = raw.substring(17).reversed() + raw.substring(15, 17) + raw.substring(0, 15).reversed()
         val chars = (salt + version + reversed).toCharArray()
-        for (index in 0 until 3) {
+        swapEnds(chars, 3)
+        val joined = String(chars)
+        // 接上自身 md5 后再做 60 次首尾交换
+        val output = (joined + md5Hex(joined)).toCharArray()
+        swapEnds(output, 60)
+        return String(output)
+    }
+
+    /** 首尾对称位置逐轮交换 */
+    private fun swapEnds(
+        chars: CharArray,
+        rounds: Int,
+    ) {
+        for (index in 0 until rounds) {
             val right = chars.lastIndex - index
             val tmp = chars[index]
             chars[index] = chars[right]
             chars[right] = tmp
         }
-        val joined = String(chars)
-        // 接上自身 md5 后再做 60 次首尾交换
-        val output = (joined + md5Hex(joined)).toCharArray()
-        for (index in 0 until 60) {
-            val right = output.lastIndex - index
-            val tmp = output[index]
-            output[index] = output[right]
-            output[right] = tmp
-        }
-        return String(output)
     }
 
     fun sign(

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.offset
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.LocalAppGraph
 import top.jursin.hyperschedule.reminder.ReminderScheduler
 import top.jursin.hyperschedule.theme.WideLayoutMinWidth
@@ -47,7 +48,6 @@ import top.jursin.hyperschedule.ui.effect.rememberPageBackdrop
 import top.jursin.hyperschedule.ui.effect.rememberWallpaperState
 import top.jursin.hyperschedule.ui.state.rememberCourseTableData
 import top.jursin.hyperschedule.ui.state.rememberCoursesWithWeeks
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
 import top.yukonga.miuix.kmp.glass.GlassNavigationRailState
 import top.yukonga.miuix.kmp.glass.rememberGlassNavigationRailState
@@ -59,6 +59,18 @@ import top.yukonga.miuix.kmp.nav.core.rememberNavBackStack
 import top.yukonga.miuix.kmp.nav.core.rememberNavSystemCornerRadius
 import top.yukonga.miuix.kmp.nav.transition.NavTransitions
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+/** 二级页共用的导航壳，返回拦截与整块收起参数只在这里写一次 */
+@Composable
+private fun SecondaryNavEntry(
+    interceptPredictiveBack: Boolean,
+    onBack: () -> Unit,
+    onDismissToHome: () -> Unit,
+    windowed: Boolean,
+    content: @Composable () -> Unit,
+) {
+    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = onDismissToHome, windowed = windowed, content = content)
+}
 
 /** 关于页需要 RuntimeShader，所以整页要求 API 33 */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -195,7 +207,6 @@ fun MainScaffold(
         val courseExpansion = if (windowed) null else NavTransitions.Expansion
         CompositionLocalProvider(
             LocalOverlayHost provides overlayHost,
-            // 浮窗整块收起的共享进度，所有浮窗读同一个进度一起下滑
             LocalWindowDismissState provides windowDismissState,
         ) {
             val systemCorner = rememberNavSystemCornerRadius()
@@ -306,7 +317,7 @@ fun MainScaffold(
                                             selectedPage = mainPagerState.targetPage.value,
                                             onSelect = { mainPagerState.animateToPage(it) },
                                             onOpenSettings = { navigate(Page.Settings) },
-                                            blurBackdrop = LocalWallpaper.current?.glassSample,
+                                            blurBackdrop = LocalWallpaper.current?.glassBackdrop,
                                             state = railState,
                                             modifier = Modifier.align(Alignment.TopStart),
                                         )
@@ -321,112 +332,112 @@ fun MainScaffold(
                     }
                 }
                 entry<Page.License> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.License)
                     }
                 }
                 entry<Page.Settings> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.Settings)
                     }
                 }
                 entry<Page.Appearance> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.Appearance)
                     }
                 }
                 entry<Page.Update> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.Update)
                     }
                 }
                 entry<Page.UpdateLog> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.UpdateLog)
                     }
                 }
                 entry<Page.About> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.About)
                     }
                 }
                 entry<Page.Sponsor> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.Sponsor)
                     }
                 }
                 entry<Page.CourseDetail>(transition = courseExpansion) { key ->
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(key)
                     }
                 }
                 entry<Page.CourseManage>(transition = courseExpansion) {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.CourseManage)
                     }
                 }
                 entry<Page.CourseEdit> { key ->
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(key)
                     }
                 }
                 entry<Page.TimeTableManage> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.TimeTableManage)
                     }
                 }
                 entry<Page.CourseTableManage>(transition = courseExpansion) {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.CourseTableManage)
                     }
                 }
                 entry<Page.ScheduleTransfer> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.ScheduleTransfer)
                     }
                 }
                 entry<Page.EduImport> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.EduImport)
                     }
                 }
                 entry<Page.EduImportWeb> { key ->
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(key)
                     }
                 }
                 entry<Page.Log> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.Log)
                     }
                 }
                 entry<Page.Backup> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.Backup)
                     }
                 }
                 entry<Page.Holiday> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.Holiday)
                     }
                 }
                 entry<Page.Reminder> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.Reminder)
                     }
                 }
                 entry<Page.WearPush> {
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.WearPush)
                     }
                 }
                 entry<Page.TimeTableEdit> { key ->
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(key)
                     }
                 }
                 entry<Page.ComboEdit> { key ->
-                    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = dismissToHome, windowed = windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(key)
                     }
                 }

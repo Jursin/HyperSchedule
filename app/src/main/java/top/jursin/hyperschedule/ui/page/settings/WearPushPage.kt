@@ -28,6 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.data.local.ReminderSettings
 import top.jursin.hyperschedule.data.local.WearPushSettings
 import top.jursin.hyperschedule.data.push.WearDeviceInfo
@@ -51,13 +54,10 @@ import top.jursin.hyperschedule.theme.dangerContainerColor
 import top.jursin.hyperschedule.theme.successColor
 import top.jursin.hyperschedule.theme.successContainerColor
 import top.jursin.hyperschedule.ui.component.GlassFab
-import top.jursin.hyperschedule.ui.component.PreferenceScreen
-import top.jursin.hyperschedule.ui.component.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
+import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
+import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
@@ -65,14 +65,14 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.icon.symbol.Error2
 import top.yukonga.miuix.kmp.icon.symbol.Send
+import top.yukonga.miuix.kmp.icon.symbol.WearableUniversal
 import top.yukonga.miuix.kmp.icon.symbol.XiaomiSmartBand
 import top.yukonga.miuix.kmp.icon.symbol.XiaomiWatchRound
 import top.yukonga.miuix.kmp.icon.symbol.XiaomiWatchSquare
-import top.yukonga.miuix.kmp.icon.symbol.WearableUniversal
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import java.util.concurrent.atomic.AtomicBoolean
@@ -190,11 +190,6 @@ fun WearPushPage(
         }
     }
 
-    suspend fun openWearAppSafely(nodeId: String) {
-        refreshAppInstalled(nodeId)
-        launchAppIfInstalled(nodeId)
-    }
-
     // 每秒查一次连接状态，新设备连上时申请一次权限并拉起快应用
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(wear, lifecycleOwner) {
@@ -310,7 +305,14 @@ fun WearPushPage(
             isConnected = deviceId != null,
             deviceName = deviceName,
             deviceInfo = deviceInfo,
-            onOpenApp = { deviceId?.let { device -> scope.launch { openWearAppSafely(device) } } },
+            onOpenApp = {
+                deviceId?.let { device ->
+                    scope.launch {
+                        refreshAppInstalled(device)
+                        launchAppIfInstalled(device)
+                    }
+                }
+            },
         )
 
         PreferenceSection {

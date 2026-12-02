@@ -1,12 +1,12 @@
 package top.jursin.hyperschedule.data.remote
 
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.ResponseBody
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.TimeUnit
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.ResponseBody
 
 internal const val AppUserAgent = "HyperSchedule"
 

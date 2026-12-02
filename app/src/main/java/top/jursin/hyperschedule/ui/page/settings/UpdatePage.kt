@@ -32,12 +32,12 @@ import top.jursin.hyperschedule.theme.successColor
 import top.jursin.hyperschedule.theme.warningColor
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
 import top.jursin.hyperschedule.ui.component.MarkdownText
-import top.jursin.hyperschedule.ui.component.PreferenceItemSection
-import top.jursin.hyperschedule.ui.component.PreferenceScreen
-import top.jursin.hyperschedule.ui.component.PreferenceSection
 import top.jursin.hyperschedule.ui.component.SelectableEditRow
 import top.jursin.hyperschedule.ui.component.WideActionButton
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
+import top.jursin.hyperschedule.ui.component.pref.PreferenceItemSection
+import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
+import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
 import top.jursin.hyperschedule.ui.component.rememberSyncedInput
 import top.jursin.hyperschedule.update.ChangelogEntry
@@ -54,9 +54,9 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.glass.GlassTextFieldDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.ConnectionSpeed
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.time.LocalDate
 import java.util.Locale

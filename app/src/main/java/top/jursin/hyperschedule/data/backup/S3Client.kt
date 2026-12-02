@@ -1,12 +1,6 @@
 package top.jursin.hyperschedule.data.backup
 
 import android.util.Xml
-import top.jursin.hyperschedule.data.local.AppLog
-import top.jursin.hyperschedule.data.remote.AppHttp
-import top.jursin.hyperschedule.data.remote.AppUserAgent
-import top.jursin.hyperschedule.data.remote.readCapped
-import java.io.StringReader
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -14,8 +8,14 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.xmlpull.v1.XmlPullParser
+import top.jursin.hyperschedule.data.local.AppLog
+import top.jursin.hyperschedule.data.remote.AppHttp
+import top.jursin.hyperschedule.data.remote.AppUserAgent
+import top.jursin.hyperschedule.data.remote.readCapped
+import java.io.StringReader
+import java.security.MessageDigest
+import java.util.concurrent.TimeUnit
 
-/** 一次 S3 请求的结果 */
 private class S3Response(val code: Int, val text: String) {
     val isSuccessful: Boolean get() = code in 200..299
 }
@@ -140,7 +140,7 @@ class S3Client(
             while (parser.eventType != XmlPullParser.END_DOCUMENT) {
                 when (parser.eventType) {
                     XmlPullParser.START_TAG ->
-                        when (parser.localTag()) {
+                        when (parser.name.orEmpty().substringAfter(':')) {
                             "Contents" -> {
                                 inside = true
                                 key = null
@@ -152,7 +152,7 @@ class S3Client(
                                 token = parser.nextText().takeIf { it.isNotBlank() }
                         }
                     XmlPullParser.END_TAG ->
-                        if (inside && parser.localTag() == "Contents") {
+                        if (inside && parser.name.orEmpty().substringAfter(':') == "Contents") {
                             inside = false
                             val name = key?.removePrefix(prefix).orEmpty()
                             if (name.isNotEmpty() && '/' !in name) backupFileOf(name, size)?.let(files::add)
@@ -169,7 +169,7 @@ class S3Client(
         val parser = Xml.newPullParser()
         parser.setInput(StringReader(xml))
         while (parser.eventType != XmlPullParser.END_DOCUMENT) {
-            if (parser.eventType == XmlPullParser.START_TAG && parser.localTag() == "Code") {
+            if (parser.eventType == XmlPullParser.START_TAG && parser.name.orEmpty().substringAfter(':') == "Code") {
                 return parser.nextText()
             }
             parser.next()
@@ -195,7 +195,10 @@ class S3Client(
                 method = method,
                 path = path,
                 query = query,
-                payloadHash = payload?.let(S3Signature::sha256Hex) ?: S3Signature.EMPTY_PAYLOAD_HASH,
+                payloadHash =
+                    payload?.let { bytes ->
+                        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+                    } ?: S3Signature.EMPTY_PAYLOAD_HASH,
                 contentType = contentType,
             )
         val builder =
@@ -216,6 +219,3 @@ class S3Client(
         const val MAX_PAGES = 10
     }
 }
-
-/** 带命名空间的标签取本地名，前缀可有可无 */
-private fun XmlPullParser.localTag(): String = name.orEmpty().substringAfter(':')

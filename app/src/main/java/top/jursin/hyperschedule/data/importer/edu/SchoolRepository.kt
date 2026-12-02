@@ -1,11 +1,12 @@
 package top.jursin.hyperschedule.data.importer.edu
 
 import android.content.Context
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.remote.httpGetGiteeRaw
 import java.io.File
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+
 
 /** 同步结果，added 为相对本地索引新增的可导入学校数 */
 data class RepoUpdate(

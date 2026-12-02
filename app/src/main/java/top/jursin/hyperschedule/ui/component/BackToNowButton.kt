@@ -61,11 +61,11 @@ import androidx.core.graphics.createBitmap
 import top.jursin.hyperschedule.theme.isDarkTheme
 import top.jursin.hyperschedule.ui.effect.navBarBlur
 import top.jursin.hyperschedule.ui.effect.wallpaperVisible
-import kotlin.math.abs
-import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @Composable
 fun BackToNowButton(

@@ -360,14 +360,12 @@ private fun AboutContentBody(
         ) {
             // 与头部等高的透明占位
             item(key = "logoSpacer") {
-                Box(
+                Spacer(
                     Modifier
                         .fillMaxWidth()
                         .height(
                             logoHeightDp + 52.dp + logoPadding.calculateTopPadding() - listContentPadding.calculateTopPadding() + 126.dp,
                         ),
-                    contentAlignment = Alignment.TopCenter,
-                    content = { },
                 )
             }
 

@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.data.local.SettingsStore
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
 import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
@@ -17,15 +18,14 @@ import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.schedule.semesterStartMonday
 import top.jursin.hyperschedule.ui.component.DatePickerDialog
 import top.jursin.hyperschedule.ui.component.NumberPickerDialog
-import top.jursin.hyperschedule.ui.component.PreferenceScreen
-import top.jursin.hyperschedule.ui.component.PreferenceSection
 import top.jursin.hyperschedule.ui.component.ValueLabel
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
+import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
+import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.state.CourseTableData
 import top.jursin.hyperschedule.ui.state.rememberToday
 import java.time.LocalDate
-import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsPage(

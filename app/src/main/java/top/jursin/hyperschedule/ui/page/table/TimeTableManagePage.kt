@@ -10,14 +10,14 @@ import top.jursin.hyperschedule.data.repository.ScheduleOverview
 import top.jursin.hyperschedule.ui.component.ChoiceDialog
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
 import top.jursin.hyperschedule.ui.component.DialogChoice
-import top.jursin.hyperschedule.ui.component.PreferenceItemSection
 import top.jursin.hyperschedule.ui.component.GlassFab
-import top.jursin.hyperschedule.ui.component.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.SelectableEditRow
+import top.jursin.hyperschedule.ui.component.pref.PreferenceItemSection
+import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 待删除的作息，公共作息或组合作息 */
@@ -26,6 +26,26 @@ private data class DeleteTarget(
     val name: String,
     val isCombo: Boolean,
 )
+
+/** 删除确认对话框，课表管理与作息管理共用 */
+@Composable
+internal fun DeleteConfirmDialog(
+    title: String,
+    name: String,
+    appBlur: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    ConfirmDialog(
+        title = title,
+        message = "「${name}」删除后无法恢复，确定删除？",
+        appBlur = appBlur,
+        destructive = true,
+        confirmText = "删除",
+        onDismiss = onDismiss,
+        onConfirm = onConfirm,
+    )
+}
 
 /** 作息管理，专属、公共、组合作息平铺，单选切换使用，右侧编辑/删除 */
 @Composable
@@ -128,12 +148,10 @@ fun TimeTableManagePage(
     }
 
     pendingDelete?.let { target ->
-        ConfirmDialog(
+        DeleteConfirmDialog(
             title = if (target.isCombo) "删除组合作息" else "删除公共作息",
-            message = "「${target.name}」删除后无法恢复，确定删除？",
+            name = target.name,
             appBlur = appBlur,
-            destructive = true,
-            confirmText = "删除",
             onDismiss = { pendingDelete = null },
             onConfirm = {
                 pendingDelete = null

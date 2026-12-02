@@ -1,4 +1,4 @@
-package top.jursin.hyperschedule.data.db.dao
+package top.jursin.hyperschedule.data.backup
 
 import androidx.room.Dao
 import androidx.room.Insert

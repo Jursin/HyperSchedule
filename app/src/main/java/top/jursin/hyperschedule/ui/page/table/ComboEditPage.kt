@@ -1,10 +1,7 @@
 package top.jursin.hyperschedule.ui.page.table
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -23,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.data.db.entity.TimeTable
 import top.jursin.hyperschedule.data.db.entity.TimeTableComboRule
 import top.jursin.hyperschedule.data.repository.ComboDetail
@@ -36,24 +34,24 @@ import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.component.AddFab
 import top.jursin.hyperschedule.ui.component.DatePickerDialog
-import top.jursin.hyperschedule.ui.component.PreferenceScreen
-import top.jursin.hyperschedule.ui.component.PreferenceSection
+import top.jursin.hyperschedule.ui.component.LoadingPlaceholder
 import top.jursin.hyperschedule.ui.component.SaveFab
 import top.jursin.hyperschedule.ui.component.ValueLabel
 import top.jursin.hyperschedule.ui.component.WideActionButton
 import top.jursin.hyperschedule.ui.component.maxLengthInput
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
+import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
+import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.rememberEditBackGuard
 import top.jursin.hyperschedule.ui.component.toast
-import java.time.LocalDate
-import java.util.UUID
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import java.time.LocalDate
+import java.util.UUID
 
 /** 整页快照，用于判断是否有未保存改动 */
 private data class ComboDraft(
@@ -104,13 +102,7 @@ fun ComboEditPage(
 
     val loaded = detail
     if (loaded == null) {
-        // 加载态必须铺不透明底色，否则浮窗投影会透出一整块黑
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(MiuixTheme.colorScheme.surface),
-        )
+        LoadingPlaceholder()
     } else {
         ComboEditContent(loaded, comboId.isBlank(), publics, repository, appBlur, onBack)
     }

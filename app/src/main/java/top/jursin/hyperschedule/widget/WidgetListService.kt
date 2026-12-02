@@ -76,10 +76,10 @@ class WidgetListService : RemoteViewsService() {
         override fun getViewAt(position: Int): RemoteViews? {
             val current = snapshot() ?: return null
             if (current.showFinished && position == current.courses.size) {
-                return WidgetRenderer.finishedItem(context, current.palette)
+                return WidgetItemRenderer.finishedItem(context, current.palette)
             }
             val course = current.courses.getOrNull(position) ?: return null
-            return WidgetRenderer.courseItem(context, course, current.palette, appWidgetId)
+            return WidgetItemRenderer.courseItem(context, course, current.palette, appWidgetId)
         }
 
         override fun getLoadingView(): RemoteViews? = null

@@ -2,12 +2,12 @@ package top.jursin.hyperschedule.ui.page.settings.backup
 
 import android.content.Context
 import androidx.compose.runtime.MutableState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.data.backup.BackupCleanupException
 import top.jursin.hyperschedule.data.backup.BackupFile
 import top.jursin.hyperschedule.data.backup.BackupRepository
 import top.jursin.hyperschedule.ui.component.toast
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
 /** 重读远端列表，配置不全时直接清空 */
 internal suspend fun RemoteAccount.reload() {

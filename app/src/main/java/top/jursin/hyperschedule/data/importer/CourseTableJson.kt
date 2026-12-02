@@ -1,9 +1,11 @@
 package top.jursin.hyperschedule.data.importer
 
-import top.jursin.hyperschedule.schedule.parseDateOrNull
-import top.jursin.hyperschedule.schedule.parseMinutes
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock.Companion.DAY_COUNT
+import top.jursin.hyperschedule.schedule.parseDateOrNull
+import top.jursin.hyperschedule.schedule.parseMinutes
+
 
 /** 课程表单表导出 JSON，courses 必填，其余字段可缺省 */
 @Serializable
@@ -116,7 +118,7 @@ fun CourseTableJson.requireValidForImport() {
 
 /** 星期与节次落在能显示出来的范围内，坏数据导入后会变成永远看不到的课 */
 private fun CourseJson.requireValidPlacement() {
-    require(day in 1..7) { "「$name」的上课星期必须是 1~7" }
+    require(day in 1..DAY_COUNT) { "「$name」的上课星期必须是 1~7" }
     if (isCustomTime) return
     val start = startSection ?: return
     val end = endSection ?: return
@@ -180,7 +182,7 @@ private fun List<SpecialJson>.requireValidSpecials() {
             .filter { it.isNotBlank() }
             .forEach { day ->
                 val number = day.trim().toIntOrNull()
-                require(number != null && number in 1..7) { "「${special.name}」的生效星期不正确" }
+                require(number != null && number in 1..DAY_COUNT) { "「${special.name}」的生效星期不正确" }
             }
     }
 }

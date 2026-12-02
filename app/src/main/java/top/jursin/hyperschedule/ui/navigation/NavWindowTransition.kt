@@ -28,14 +28,14 @@ import top.jursin.hyperschedule.theme.useLargeScreenWindow
 import top.jursin.hyperschedule.ui.component.LocalInsideFloatingWindow
 import top.jursin.hyperschedule.ui.component.WidePageWindow
 import top.jursin.hyperschedule.ui.component.WindowDismissState
-import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.nav.core.NavKey
 import top.yukonga.miuix.kmp.nav.transition.NavMotion
 import top.yukonga.miuix.kmp.nav.transition.NavSettleSpec
-import top.yukonga.miuix.kmp.nav.transition.navTransitionSource
 import top.yukonga.miuix.kmp.nav.transition.NavTransition
 import top.yukonga.miuix.kmp.nav.transition.NavTransitionScope
+import top.yukonga.miuix.kmp.nav.transition.navTransitionSource
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import kotlin.math.roundToInt
 
 /** 浮窗滑入滑出时长与缓动 */
 internal const val WindowSlideMillis = 330

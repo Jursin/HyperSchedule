@@ -35,11 +35,11 @@ import top.jursin.hyperschedule.schedule.formatMinutes
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.theme.TimeLabelFontSize
 import top.jursin.hyperschedule.ui.component.collapseTopBarAfterJump
-import java.time.LocalDateTime
-import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import java.time.LocalDateTime
+import kotlin.math.roundToInt
 
 /** 极短的课也要点得中 */
 private val MinCardHeight = 22.dp
@@ -189,7 +189,6 @@ private fun TimelineDayColumn(
                 val ranges = group.associate { it.first to it.second }
                 // 自定义时间可能落在作息范围外，先夹进轴内，避免压到星期行或溢出统计行
                 val top = axis.topOf(start).coerceIn(0.dp, (axis.height - MinCardHeight).coerceAtLeast(0.dp))
-                // 和网格视图同一套卡片行，左右留白一致
                 CourseCardRow(
                     items = group.map { it.first },
                     style = style,
@@ -290,7 +289,7 @@ private fun DrawScope.drawHourLines(axis: TimelineAxis, color: Color) {
     }
 }
 
-/** 每列左缘一条竖线，与上方的星期行、网格视图对齐 */
+/** 每列左缘一条竖线 */
 private fun DrawScope.drawDayLines(columns: Int, color: Color) {
     if (columns <= 0) return
     val columnWidth = size.width / columns

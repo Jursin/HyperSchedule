@@ -1,12 +1,12 @@
 package top.jursin.hyperschedule
 
 import android.app.Application
-import top.jursin.hyperschedule.data.local.AppLog
-import top.jursin.hyperschedule.data.local.SettingsStore
-import top.jursin.hyperschedule.widget.WidgetDataObserver
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
+import top.jursin.hyperschedule.data.local.AppLog
+import top.jursin.hyperschedule.data.local.SettingsStore
+import top.jursin.hyperschedule.widget.WidgetDataObserver
 
 class HyperScheduleApp : Application() {
     lateinit var graph: AppGraph

@@ -1,6 +1,7 @@
 package top.jursin.hyperschedule.ui.page.schedule
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -34,9 +34,9 @@ import top.jursin.hyperschedule.ui.component.CenteredPill
 import top.jursin.hyperschedule.ui.component.DAY_NAMES
 import top.jursin.hyperschedule.ui.component.markOrNull
 import top.jursin.hyperschedule.ui.navigation.navBarBottomMargin
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 import java.time.LocalDate
 import java.time.LocalDateTime
-import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 /** 课表的一页（一周） */
 @Composable
@@ -75,12 +75,11 @@ internal fun ScheduleWeekPage(
     // 开学日期所在周算第 1 周，它之前的那几天没有课
     val beforeStartDays =
         remember(startDate, week) {
-            val start = startDate
-            if (start == null) {
+            if (startDate == null) {
                 emptySet()
             } else {
-                weekDatesOf(start, week)
-                    .mapIndexedNotNull { index, date -> (index + 1).takeIf { date.isBefore(start) } }
+                weekDatesOf(startDate, week)
+                    .mapIndexedNotNull { index, date -> (index + 1).takeIf { date.isBefore(startDate) } }
                     .toSet()
             }
         }

@@ -44,12 +44,12 @@ import top.jursin.hyperschedule.data.remote.fetchSponsors
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.CardItemPadding
 import top.jursin.hyperschedule.theme.ContainerTintAlpha
-import top.jursin.hyperschedule.theme.accentBlueColor
 import top.jursin.hyperschedule.theme.SectionSpacing
-import top.jursin.hyperschedule.ui.component.PreferenceScreen
-import top.jursin.hyperschedule.ui.component.PreferenceSection
+import top.jursin.hyperschedule.theme.accentBlueColor
 import top.jursin.hyperschedule.ui.component.RemoteAvatar
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
+import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
+import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.toast
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card

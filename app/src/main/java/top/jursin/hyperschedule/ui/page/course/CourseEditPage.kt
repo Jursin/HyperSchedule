@@ -40,6 +40,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
@@ -64,18 +66,16 @@ import top.jursin.hyperschedule.ui.component.toast
 import top.jursin.hyperschedule.ui.effect.LocalFabBackdrop
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
 import top.jursin.hyperschedule.ui.state.CourseTableData
-import java.util.UUID
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.ColorPalette
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import java.util.UUID
 
 /** 课程编辑页，改动只在保存时写入，[initialName] 为空表示新建 */
 @Composable

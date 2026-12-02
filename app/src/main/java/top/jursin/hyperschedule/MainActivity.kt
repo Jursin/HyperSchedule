@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.delay
 import top.jursin.hyperschedule.data.backup.BackupAuto
 import top.jursin.hyperschedule.data.local.WallpaperStore
 import top.jursin.hyperschedule.reminder.ReminderScheduler
@@ -31,7 +32,6 @@ import top.jursin.hyperschedule.update.AppForeground
 import top.jursin.hyperschedule.update.proxyPrefix
 import java.time.LocalDate
 import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)

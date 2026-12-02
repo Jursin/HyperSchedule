@@ -6,16 +6,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import top.jursin.hyperschedule.data.repository.TableSummary
-import top.jursin.hyperschedule.ui.component.ConfirmDialog
-import top.jursin.hyperschedule.ui.component.PreferenceItemSection
 import top.jursin.hyperschedule.ui.component.GlassFab
-import top.jursin.hyperschedule.ui.component.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.SelectableEditRow
 import top.jursin.hyperschedule.ui.component.TableNameDialog
+import top.jursin.hyperschedule.ui.component.pref.PreferenceItemSection
+import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 课表管理，课表平铺，单选切换使用，右侧编辑/删除，最后一张不可删 */
@@ -93,12 +92,10 @@ fun CourseTableManagePage(
     }
 
     pendingDelete?.let { summary ->
-        ConfirmDialog(
+        DeleteConfirmDialog(
             title = "删除课表",
-            message = "「${summary.table.name}」删除后无法恢复，确定删除？",
+            name = summary.table.name,
             appBlur = appBlur,
-            destructive = true,
-            confirmText = "删除",
             onDismiss = { pendingDelete = null },
             onConfirm = {
                 pendingDelete = null

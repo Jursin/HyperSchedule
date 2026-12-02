@@ -40,7 +40,7 @@ internal fun JoinedGlassTabs(
     modifier: Modifier = Modifier,
 ) {
     if (tabs.isEmpty()) return
-    val wallpaper = LocalWallpaper.current?.glassSample
+    val wallpaper = LocalWallpaper.current?.glassBackdrop
     val materialStyle = glassStyle()
     // 关掉模糊就没有玻璃可采，交给内置的描边 Tab
     val blurOn = wallpaper != null || LocalPageGlassBackdrop.current != null
@@ -84,7 +84,7 @@ internal fun GlassTabs(
     modifier: Modifier = Modifier,
 ) {
     if (tabs.isEmpty()) return
-    val wallpaper = LocalWallpaper.current?.glassSample
+    val wallpaper = LocalWallpaper.current?.glassBackdrop
     val materialStyle = glassStyle()
     val blurOn = wallpaper != null || LocalPageGlassBackdrop.current != null
     when {

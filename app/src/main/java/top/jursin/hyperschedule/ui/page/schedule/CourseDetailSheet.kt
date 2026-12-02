@@ -32,18 +32,6 @@ import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.theme.SheetMaxHeight
 import top.jursin.hyperschedule.theme.sheetCardColor
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TooltipBox
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.CardDefaults
-import top.yukonga.miuix.kmp.glass.glassPress
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
-import top.yukonga.miuix.kmp.icon.symbol.Add
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.jursin.hyperschedule.ui.component.CourseInfoFields
 import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
 import top.jursin.hyperschedule.ui.component.InfoField
@@ -51,8 +39,20 @@ import top.jursin.hyperschedule.ui.component.InfoIconId
 import top.jursin.hyperschedule.ui.component.SheetScaffold
 import top.jursin.hyperschedule.ui.component.copyOnClick
 import top.jursin.hyperschedule.ui.component.formatWeeks
-import top.jursin.hyperschedule.ui.component.placeTeacherCredit
+import top.jursin.hyperschedule.ui.component.infoFields
 import top.jursin.hyperschedule.ui.component.sectionLabel
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TooltipBox
+import top.yukonga.miuix.kmp.glass.glassPress
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.PressFeedbackType
 
 /** 抽屉里的一门课，是否本周生效用于标题后缀 */
 data class CourseDetailItem(
@@ -178,8 +178,8 @@ private fun CourseDetailCard(item: CourseDetailItem, mark: String?, onEdit: () -
                             InfoField(InfoIconId.SECTION, "节次", course.sectionLabel()),
                         ),
                 )
-                val placeTeacherCredit = course.placeTeacherCredit()
-                if (placeTeacherCredit.isNotEmpty()) CourseInfoFields(fields = placeTeacherCredit)
+                val info = course.infoFields(showRemark = false)
+                if (info.isNotEmpty()) CourseInfoFields(fields = info)
                 course.remark?.takeIf { it.isNotBlank() }?.let { remark ->
                     Spacer(modifier = Modifier.height(2.dp))
                     CourseInfoFields(fields = listOf(InfoField(InfoIconId.REMARK, "备注", remark)))

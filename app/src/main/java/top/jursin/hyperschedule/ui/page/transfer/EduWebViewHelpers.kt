@@ -55,19 +55,20 @@ internal fun openExternal(context: Context, uri: Uri): Boolean {
 internal fun applyDesktopMode(webView: WebView, desktop: Boolean) {
     val context = webView.context
     webView.settings.apply {
-        userAgentString = if (desktop) desktopUserAgent(context) else WebSettings.getDefaultUserAgent(context)
+        userAgentString =
+            if (desktop) {
+                val real = WebSettings.getDefaultUserAgent(context)
+                val chrome = Regex("Chrome/(\\d+)").find(real)?.groupValues?.getOrNull(1) ?: "120"
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+                    "(KHTML, like Gecko) Chrome/$chrome.0.0.0 Safari/537.36"
+            } else {
+                WebSettings.getDefaultUserAgent(context)
+            }
         layoutAlgorithm = WebSettings.LayoutAlgorithm.NORMAL
         useWideViewPort = !desktop
         loadWithOverviewMode = !desktop
     }
     webView.setInitialScale(if (desktop) 100 else 0)
-}
-
-internal fun desktopUserAgent(context: Context): String {
-    val real = WebSettings.getDefaultUserAgent(context)
-    val chrome = Regex("Chrome/(\\d+)").find(real)?.groupValues?.getOrNull(1) ?: "120"
-    return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
-        "(KHTML, like Gecko) Chrome/$chrome.0.0.0 Safari/537.36"
 }
 
 /** 跑脚本给的校验函数，返回非空文本表示不通过 */

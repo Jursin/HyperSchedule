@@ -5,12 +5,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.edit
-import top.jursin.hyperschedule.AppMessages
-import top.jursin.hyperschedule.data.local.AppLog
-import top.jursin.hyperschedule.data.local.ReminderSettings
-import java.time.LocalDate
-import java.time.LocalDateTime
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -21,6 +15,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.AppMessages
+import top.jursin.hyperschedule.data.local.AppLog
+import top.jursin.hyperschedule.data.local.ReminderSettings
+import java.time.LocalDate
+import java.time.LocalDateTime
+import kotlin.time.Duration.Companion.milliseconds
 
 internal object ReminderScheduler {
 
@@ -115,7 +115,7 @@ internal object ReminderScheduler {
         ReminderRuntime.sync(context, data.reminder, today, now)
     }
 
-    /** 拆出来给测试断言闹钟时刻，正式路径走 [resyncNow] */
+    /** 按天排课前、上课、下课三类闹钟，并登记请求码 */
     internal fun scheduleDay(
         context: Context,
         alarmManager: AlarmManager?,

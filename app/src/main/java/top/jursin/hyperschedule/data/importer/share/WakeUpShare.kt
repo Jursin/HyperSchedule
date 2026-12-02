@@ -1,10 +1,5 @@
 package top.jursin.hyperschedule.data.importer.share
 
-import top.jursin.hyperschedule.data.importer.CourseJson
-import top.jursin.hyperschedule.data.importer.CourseTableConfigJson
-import top.jursin.hyperschedule.data.importer.CourseTableJson
-import top.jursin.hyperschedule.data.importer.TimeSlotJson
-import java.security.SecureRandom
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -15,6 +10,11 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import top.jursin.hyperschedule.data.importer.CourseJson
+import top.jursin.hyperschedule.data.importer.CourseTableConfigJson
+import top.jursin.hyperschedule.data.importer.CourseTableJson
+import top.jursin.hyperschedule.data.importer.TimeSlotJson
+import java.security.SecureRandom
 
 internal object WakeUpShare {
     private const val HOST = "https://api.wakeup.fun"

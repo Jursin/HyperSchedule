@@ -20,6 +20,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import top.jursin.hyperschedule.data.local.ReminderSettings
 import top.jursin.hyperschedule.data.local.SettingsStore
 import top.jursin.hyperschedule.reminder.PrivilegedService
@@ -29,14 +31,12 @@ import top.jursin.hyperschedule.reminder.ShizukuAccess
 import top.jursin.hyperschedule.reminder.SuperIsland
 import top.jursin.hyperschedule.theme.successColor
 import top.jursin.hyperschedule.ui.component.NumberPickerDialog
-import top.jursin.hyperschedule.ui.component.PreferenceScreen
-import top.jursin.hyperschedule.ui.component.PreferenceSection
 import top.jursin.hyperschedule.ui.component.ValueLabel
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
+import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
+import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -168,59 +168,54 @@ fun CourseReminderPage(
         }
 
         PreferenceSection("通知与权限") {
-            ArrowPreference(
+            PermissionRow(
                 title = "允许通知",
                 summary = "用于推送课程提醒通知",
-                endActions = { GrantedLabel(perms.notifications) },
+                granted = perms.notifications,
                 onClick = { requestNotification() },
             )
             if (ReminderPermissions.supportsPromotedNotifications) {
-                ArrowPreference(
+                PermissionRow(
                     title = "实时动态",
                     summary = "用于通知栏置顶显示实时通知",
-                    endActions = { GrantedLabel(perms.promoted) },
-                    onClick = {
-                        if (!perms.promoted) ReminderPermissions.openPromotedNotificationSettings(context)
-                    },
+                    granted = perms.promoted,
+                    onClick = { if (!perms.promoted) ReminderPermissions.openPromotedNotificationSettings(context) },
                 )
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                ArrowPreference(
+                PermissionRow(
                     title = "精确闹钟权限",
                     summary = "确保提醒准时触发，不受省电策略影响",
-                    endActions = { GrantedLabel(perms.exactAlarm) },
-                    onClick = {
-                        if (!perms.exactAlarm) ReminderPermissions.openExactAlarmSettings(context)
-                    },
+                    granted = perms.exactAlarm,
+                    onClick = { if (!perms.exactAlarm) ReminderPermissions.openExactAlarmSettings(context) },
                 )
             }
-            ArrowPreference(
+            PermissionRow(
                 title = "电池优化",
                 summary = "关闭电池优化以确保提醒准时送达",
-                endActions = { GrantedLabel(perms.batteryUnrestricted, grantedText = "无限制", deniedText = "受限制") },
-                onClick = {
-                    if (!perms.batteryUnrestricted) ReminderPermissions.openBatteryOptimizationSettings(context)
-                },
+                granted = perms.batteryUnrestricted,
+                grantedText = "无限制",
+                deniedText = "受限制",
+                onClick = { if (!perms.batteryUnrestricted) ReminderPermissions.openBatteryOptimizationSettings(context) },
             )
-            ArrowPreference(
+            PermissionRow(
                 title = "勿扰权限",
                 summary = "用于上课时自动开启勿扰",
-                endActions = { GrantedLabel(perms.dnd) },
-                onClick = {
-                    if (!perms.dnd) ReminderPermissions.openDndAccessSettings(context)
-                },
+                granted = perms.dnd,
+                onClick = { if (!perms.dnd) ReminderPermissions.openDndAccessSettings(context) },
             )
-            ArrowPreference(
+            PermissionRow(
                 title = "自启动",
                 summary = "在应用被系统清理后台后及时重启",
-                endActions = { ValueLabel("前往检查") },
+                granted = false,
                 onClick = { ReminderPermissions.openAppDetailsSettings(context) },
+                valueText = "前往检查",
             )
             if (islandSupported) {
-                ArrowPreference(
+                PermissionRow(
                     title = "${ShizukuAccess.managerName} 授权",
                     summary = "将通知样式提升为小米超级岛",
-                    endActions = { GrantedLabel(shizukuGranted) },
+                    granted = shizukuGranted,
                     onClick = { if (!shizukuGranted) requestShizuku() },
                 )
             }
@@ -242,6 +237,27 @@ fun CourseReminderPage(
             },
         )
     }
+}
+
+/** 权限条目 */
+@Composable
+private fun PermissionRow(
+    title: String,
+    summary: String,
+    granted: Boolean,
+    onClick: () -> Unit,
+    grantedText: String = "已授权",
+    deniedText: String = "未授权",
+    valueText: String? = null,
+) {
+    ArrowPreference(
+        title = title,
+        summary = summary,
+        endActions = {
+            if (valueText == null) GrantedLabel(granted, grantedText, deniedText) else ValueLabel(valueText)
+        },
+        onClick = onClick,
+    )
 }
 
 @Composable

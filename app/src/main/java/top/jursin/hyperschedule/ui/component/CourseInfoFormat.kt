@@ -27,16 +27,16 @@ import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.TimeSlot
 import top.jursin.hyperschedule.schedule.timeRangeText
-import java.time.LocalTime
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.icon.symbol.Waiting
 import top.yukonga.miuix.kmp.icon.symbol.Contacts
 import top.yukonga.miuix.kmp.icon.symbol.File
+import top.yukonga.miuix.kmp.icon.symbol.Waiting
 import top.yukonga.miuix.kmp.icon.symbol.Years
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import java.time.LocalTime
 
 /** 课程信息行的字段图标 id */
 internal object InfoIconId {
@@ -69,7 +69,7 @@ private fun Context.copyToClipboard(alt: String, value: String) {
     toast("已复制$alt")
 }
 
-/** 点击复制该段文字，按压高亮与信息行字段一致 */
+/** 点击复制该段文字 */
 @Composable
 internal fun Modifier.copyOnClick(alt: String, value: String): Modifier {
     val context = LocalContext.current
@@ -176,6 +176,20 @@ internal fun Course.placeTeacherCredit(
         if (showTeacher && teacher.isNotBlank()) add(InfoField(InfoIconId.TEACHER, "教师", teacher))
         credit?.takeIf { showCredit }?.let {
             add(InfoField(InfoIconId.CREDIT, "学分", "${formatCredit(it)}学分"))
+        }
+    }
+
+/** 地点、教师、学分、备注字段，各页按需开关，空值不占位 */
+internal fun Course.infoFields(
+    showPosition: Boolean = true,
+    showTeacher: Boolean = true,
+    showCredit: Boolean = true,
+    showRemark: Boolean = true,
+): List<InfoField> =
+    buildList {
+        addAll(placeTeacherCredit(showPosition, showTeacher, showCredit))
+        if (showRemark) {
+            remark?.takeIf { it.isNotBlank() }?.let { add(InfoField(InfoIconId.REMARK, "备注", it)) }
         }
     }
 

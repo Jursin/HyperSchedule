@@ -15,15 +15,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -33,10 +33,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toIntSize
-import java.io.File
-import java.util.WeakHashMap
-import kotlin.math.max
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
@@ -44,6 +40,10 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import java.io.File
+import java.util.WeakHashMap
+import kotlin.math.max
+import kotlin.math.roundToInt
 
 /** 解码后的壁纸长边上限 */
 private const val MaxWallpaperSide = 1920
@@ -54,7 +54,6 @@ private const val WallpaperScrimAlpha = 0.35f
 /** 同一张壁纸只解码一次 */
 private val WallpaperCache = LruCache<String, ImageBitmap>(2)
 
-/** 壁纸状态 */
 @Stable
 class WallpaperState internal constructor(
     private val layer: LayerBackdrop?,
@@ -68,9 +67,6 @@ class WallpaperState internal constructor(
 
     val glassBackdrop: LayerBackdrop?
         get() = if (glassEnabled && bitmap != null) layer else null
-
-    val glassSample: LayerBackdrop?
-        get() = glassBackdrop
 }
 
 /** 当前页面上的壁纸状态 */
@@ -135,7 +131,7 @@ fun rememberPageBackdrop(
     val origin = remember { mutableStateOf(Offset.Zero) }
     val layer =
         rememberLayerBackdrop {
-            val wallpaperLayer = state?.glassSample
+            val wallpaperLayer = state?.glassBackdrop
             if (wallpaperLayer == null) {
                 drawRect(surface)
             } else {
@@ -164,9 +160,8 @@ fun WallpaperBackground(
             modifier
                 .fillMaxSize()
                 // 挂在最外层：录进去的是屏幕上真正显示的样子（含壁纸自身那档模糊）
-                .then(state.glassSample?.let { Modifier.layerBackdrop(it) } ?: Modifier)
+                .then(state.glassBackdrop?.let { Modifier.layerBackdrop(it) } ?: Modifier)
                 .then(
-                    // 半径为 0 不挂效果
                     if (blurRadius > 0) {
                         Modifier.blur(blurRadius.dp, edgeTreatment = BlurredEdgeTreatment.Rectangle)
                     } else {

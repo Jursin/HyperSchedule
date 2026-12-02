@@ -39,13 +39,15 @@ internal class RemoteList {
     }
 }
 
+/** 路径为空时直接显示默认名 */
+private fun defaultFolder(saved: String): String = saved.ifBlank { BACKUP_FOLDER }
+
 internal class WebDavDraft(private val store: SettingsStore) : RemoteDraft {
     var serverUrl by mutableStateOf(store.state.webDav.serverUrl.trimEnd('/'))
     var username by mutableStateOf(store.state.webDav.username)
     var password by mutableStateOf(store.state.webDav.password)
 
-    /** 路径为空时直接显示默认名，输入框不出现空白态 */
-    var folder by mutableStateOf(store.state.webDav.folder.ifBlank { BACKUP_FOLDER })
+    var folder by mutableStateOf(defaultFolder(store.state.webDav.folder))
 
     override val error: String?
         get() = serverUrlError(serverUrl) ?: backupFolderError(folder)
@@ -78,7 +80,7 @@ internal class WebDavDraft(private val store: SettingsStore) : RemoteDraft {
         serverUrl = saved.serverUrl.trimEnd('/')
         username = saved.username
         password = saved.password
-        folder = saved.folder.ifBlank { BACKUP_FOLDER }
+        folder = defaultFolder(saved.folder)
     }
 }
 
@@ -89,8 +91,7 @@ internal class S3Draft(private val store: SettingsStore) : RemoteDraft {
     var bucket by mutableStateOf(store.state.s3.bucket)
     var region by mutableStateOf(store.state.s3.region.ifBlank { S3_DEFAULT_REGION })
 
-    /** 路径为空时直接显示默认名，输入框不出现空白态 */
-    var folder by mutableStateOf(store.state.s3.folder.ifBlank { BACKUP_FOLDER })
+    var folder by mutableStateOf(defaultFolder(store.state.s3.folder))
 
     override val error: String?
         get() = serverUrlError(endpoint) ?: backupFolderError(folder)
@@ -135,7 +136,7 @@ internal class S3Draft(private val store: SettingsStore) : RemoteDraft {
         secretAccessKey = saved.secretAccessKey
         bucket = saved.bucket
         region = saved.region.ifBlank { S3_DEFAULT_REGION }
-        folder = saved.folder.ifBlank { BACKUP_FOLDER }
+        folder = defaultFolder(saved.folder)
     }
 }
 

@@ -1,6 +1,7 @@
 package top.jursin.hyperschedule.data.backup
 
 import android.content.SharedPreferences
+import kotlinx.serialization.Serializable
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseTable
 import top.jursin.hyperschedule.data.db.entity.CourseTableConfig
@@ -12,7 +13,6 @@ import top.jursin.hyperschedule.data.db.entity.TimeTable
 import top.jursin.hyperschedule.data.db.entity.TimeTableCombo
 import top.jursin.hyperschedule.data.db.entity.TimeTableComboRule
 import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
-import kotlinx.serialization.Serializable
 
 const val BACKUP_FORMAT = "hyperschedule-backup"
 

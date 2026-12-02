@@ -6,7 +6,6 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
@@ -18,6 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import java.time.LocalDateTime
 
 /** 常驻通知的构建，倒计时对齐下课、正文分行、重复内容不重发，以及通道得能穿过上课勿扰 */
 @RunWith(RobolectricTestRunner::class)

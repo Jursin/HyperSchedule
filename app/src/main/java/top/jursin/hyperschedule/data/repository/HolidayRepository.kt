@@ -2,10 +2,6 @@ package top.jursin.hyperschedule.data.repository
 
 import android.content.Context
 import androidx.core.content.edit
-import top.jursin.hyperschedule.data.model.HolidayEntry
-import top.jursin.hyperschedule.data.remote.httpGet
-import top.jursin.hyperschedule.schedule.parseDateOrNull
-import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +11,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import top.jursin.hyperschedule.data.model.HolidayEntry
+import top.jursin.hyperschedule.data.remote.httpGet
+import top.jursin.hyperschedule.schedule.parseDateOrNull
+import java.time.LocalDate
 
 /** 节假日与调休，按年份存 SharedPreferences，远端数据源为 holiday-calendar */
 class HolidayRepository private constructor(context: Context) {

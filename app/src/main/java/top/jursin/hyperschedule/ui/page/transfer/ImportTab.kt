@@ -9,6 +9,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import top.jursin.hyperschedule.data.importer.share.ShareCodeImport
 import top.jursin.hyperschedule.data.importer.share.ShareCodePayload
 import top.jursin.hyperschedule.data.importer.share.ShareCodeSource
@@ -21,14 +24,11 @@ import top.jursin.hyperschedule.data.repository.importIcs
 import top.jursin.hyperschedule.data.repository.importShareCode
 import top.jursin.hyperschedule.ui.component.CreateTableDialog
 import top.jursin.hyperschedule.ui.component.ImportTablePickerDialog
-import top.jursin.hyperschedule.ui.component.PreferenceSection
 import top.jursin.hyperschedule.ui.component.ShareCodeDialog
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
+import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.toast
 import top.jursin.hyperschedule.ui.state.CourseTableData
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /** 文件导入来源，决定用哪个解析器 */
 private enum class ImportSource {

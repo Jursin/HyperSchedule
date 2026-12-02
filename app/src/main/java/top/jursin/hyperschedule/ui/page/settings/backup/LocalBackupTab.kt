@@ -3,8 +3,8 @@ package top.jursin.hyperschedule.ui.page.settings.backup
 import androidx.compose.runtime.Composable
 import top.jursin.hyperschedule.data.backup.BackupFile
 import top.jursin.hyperschedule.data.local.BackupSettings
-import top.jursin.hyperschedule.ui.component.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.MultilineArrowPreference
+import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 
 @Composable
 internal fun LocalBackupTab(

@@ -5,9 +5,9 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
 import top.jursin.hyperschedule.data.db.entity.TimeTableCombo
 import top.jursin.hyperschedule.data.db.entity.TimeTableComboRule
-import kotlinx.coroutines.flow.Flow
 
 private const val SQL_COMBO = "SELECT * FROM time_table_combos WHERE id = :id"
 private const val SQL_RULES = "SELECT * FROM time_table_combo_rules WHERE comboId = :comboId ORDER BY startDate ASC"

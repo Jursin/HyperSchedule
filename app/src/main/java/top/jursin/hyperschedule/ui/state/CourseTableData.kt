@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import top.jursin.hyperschedule.data.db.entity.CourseTableConfig
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock
@@ -18,8 +20,6 @@ import top.jursin.hyperschedule.data.repository.ScheduleOverview
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
 import top.jursin.hyperschedule.data.repository.TableSummary
 import top.jursin.hyperschedule.schedule.DEFAULT_SECTION_TIMES
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOf
 
 /** 课表级数据，当前课表、配置与生效作息，今日页与课表页共用 */
 @Immutable

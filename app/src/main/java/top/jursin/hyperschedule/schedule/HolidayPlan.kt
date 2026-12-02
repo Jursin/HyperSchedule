@@ -1,6 +1,7 @@
 package top.jursin.hyperschedule.schedule
 
 import androidx.compose.runtime.Immutable
+import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock.Companion.DAY_COUNT
 import top.jursin.hyperschedule.data.model.HolidayEntry
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -66,7 +67,7 @@ class HolidayPlan private constructor(private val days: Map<Int, HolidayDay>) {
                     val followWeek = follow?.let { currentWeekOf(startDate, it) } ?: 0
                     val followDay = follow?.dayOfWeek?.value ?: 0
                     // 映射落在学期外时不换列，只标「调」，课还是本列的
-                    val remap = followWeek in 1..totalWeeks && followDay in 1..7
+                    val remap = followWeek in 1..totalWeeks && followDay in 1..DAY_COUNT
                     val flags =
                         HolidayDay(
                             holiday = date in holidays,

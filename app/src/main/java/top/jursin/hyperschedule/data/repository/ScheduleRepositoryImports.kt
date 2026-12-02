@@ -1,11 +1,14 @@
 package top.jursin.hyperschedule.data.repository
 
 import androidx.room.withTransaction
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseTableConfig
 import top.jursin.hyperschedule.data.db.entity.CourseTimeBinding
 import top.jursin.hyperschedule.data.db.entity.CourseWeek
 import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock
+import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock.Companion.DAY_COUNT
 import top.jursin.hyperschedule.data.db.entity.TimeSlot
 import top.jursin.hyperschedule.data.db.entity.TimeTable
 import top.jursin.hyperschedule.data.db.entity.TimeTableCombo
@@ -23,8 +26,7 @@ import top.jursin.hyperschedule.data.importer.requireValidForImport
 import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+
 
 /** 导入单表 JSON 并覆盖指定课表，返回课程数，结构不合法则抛异常 */
 suspend fun ScheduleRepository.importCourseTableJson(
@@ -159,7 +161,7 @@ private fun SpecialJson.toEntity(timeTableId: String) =
         // 归一成标准逗号串，全周写空串
         days =
             SpecialTimeBlock.encodeDays(
-                days.split(',').mapNotNull { it.trim().toIntOrNull() }.filter { it in 1..7 }.toSet()
+                days.split(',').mapNotNull { it.trim().toIntOrNull() }.filter { it in 1..DAY_COUNT }.toSet()
             ),
     )
 

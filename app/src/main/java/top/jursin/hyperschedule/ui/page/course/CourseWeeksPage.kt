@@ -32,36 +32,34 @@ import top.jursin.hyperschedule.schedule.weekDatesOf
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
-import top.jursin.hyperschedule.ui.component.collapseTopBarAfterJump
 import top.jursin.hyperschedule.ui.component.CenteredPill
 import top.jursin.hyperschedule.ui.component.CourseInfoFields
 import top.jursin.hyperschedule.ui.component.DAY_NAMES
-import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
 import top.jursin.hyperschedule.ui.component.HintText
-import top.jursin.hyperschedule.ui.component.InfoField
-import top.jursin.hyperschedule.ui.component.InfoIconId
-import top.jursin.hyperschedule.ui.component.SectionTitle
+import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
+import top.jursin.hyperschedule.ui.component.collapseTopBarAfterJump
 import top.jursin.hyperschedule.ui.component.copyOnClick
 import top.jursin.hyperschedule.ui.component.dayLabel
 import top.jursin.hyperschedule.ui.component.endTimeOf
+import top.jursin.hyperschedule.ui.component.infoFields
 import top.jursin.hyperschedule.ui.component.markOrNull
 import top.jursin.hyperschedule.ui.component.pageContentPadding
 import top.jursin.hyperschedule.ui.component.pageScroll
 import top.jursin.hyperschedule.ui.component.parseTime
-import top.jursin.hyperschedule.ui.component.placeTeacherCredit
+import top.jursin.hyperschedule.ui.component.pref.SectionTitle
 import top.jursin.hyperschedule.ui.component.sectionLabel
 import top.jursin.hyperschedule.ui.component.startTimeOf
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
 import top.jursin.hyperschedule.ui.state.CourseTableData
 import top.jursin.hyperschedule.ui.state.rememberHolidayPlan
 import top.jursin.hyperschedule.ui.state.rememberSystemTimeChanges
-import java.time.LocalDate
-import java.time.LocalDateTime
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 /** 同名课程的全部周次，每周一张卡，直接以进入时浏览的那一周作为初始位置 */
 @Composable
@@ -86,7 +84,7 @@ fun CourseWeeksPage(
         }
     val totalWeeks = (table?.config?.semesterTotalWeeks ?: DEFAULT_TOTAL_WEEKS).coerceAtLeast(1)
 
-    // 放假/调休，与课表页共用同一张（周次, 星期）表，每行按自己的那一天标注
+    // 放假/调休，每行按自己的那一天标注
     val holidayPlan = rememberHolidayPlan(holidayRepository, startDate, totalWeeks)
 
     // 本课程每次出现落在哪一周的哪一天（同一天可能有多个节次）
@@ -228,7 +226,7 @@ private fun WeekRow(course: Course, date: LocalDate?, slotMap: Map<Int, TimeSlot
     val start = startTimeOf(course, slotMap)
     val end = endTimeOf(course, slotMap)
     val timeRange = if (start != null && end != null) timeRangeText(start, end) else ""
-    val info = infoFields(course)
+    val info = course.infoFields(showCredit = false)
     val header =
         listOfNotNull(
             date?.let { "${it.monthValue}/${it.dayOfMonth}" },
@@ -280,10 +278,3 @@ private fun WeekRow(course: Course, date: LocalDate?, slotMap: Map<Int, TimeSlot
         }
     }
 }
-
-/** 地点 + 教师 + 备注 */
-private fun infoFields(course: Course): List<InfoField> =
-    course.placeTeacherCredit(showCredit = false) +
-        listOfNotNull(
-            course.remark?.takeIf { it.isNotBlank() }?.let { InfoField(InfoIconId.REMARK, "备注", it) },
-        )

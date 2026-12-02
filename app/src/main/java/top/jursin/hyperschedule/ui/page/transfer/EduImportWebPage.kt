@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import kotlinx.coroutines.launch
+import org.json.JSONObject
 import top.jursin.hyperschedule.data.importer.edu.EduScriptRepository
 import top.jursin.hyperschedule.data.importer.edu.SchoolRepository
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
@@ -51,19 +53,18 @@ import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.ImportTablePickerDialog
 import top.jursin.hyperschedule.ui.component.TopBarIconButton
 import top.jursin.hyperschedule.ui.component.toast
-import kotlinx.coroutines.launch
-import org.json.JSONObject
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.icon.symbol.Download
 import top.yukonga.miuix.kmp.icon.symbol.PadDevice
 import top.yukonga.miuix.kmp.icon.symbol.PhoneBackupRestore
 import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+
 
 /** 教务系统网页导入，右下角切换电脑模式与导入 */
 @SuppressLint("MissingOnRenderProcessGone", "WebViewClientOnReceivedSslError")
@@ -167,8 +168,8 @@ fun EduImportWebPage(
         webView.attachBridges(bridge)
         // 能在文档开始前注入就尽早接管请求，否则退到 onPageFinished
         val documentStartSupported = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
-        // lint 只认紧贴调用的特性检查
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+        @Suppress("RequiresFeature")
+        if (documentStartSupported) {
             WebViewCompat.addDocumentStartJavaScript(webView, EduPostInterceptScript, setOf("*"))
         }
         webView.webChromeClient =
@@ -256,7 +257,6 @@ fun EduImportWebPage(
     // 脚本名缺省时用适配器 id 兜底
     val scriptName = adapter.scriptPath.ifBlank { "${adapter.id}.js" }
 
-    /** 点导入先选课表，选完才下载并执行脚本 */
     fun askTargetTable() {
         if (!pageReady) {
             context.toast("页面正在加载，请稍候重试")

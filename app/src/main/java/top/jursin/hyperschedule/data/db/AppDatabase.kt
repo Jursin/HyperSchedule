@@ -4,9 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.room.migration.Migration
-import top.jursin.hyperschedule.data.local.AppLog
-import top.jursin.hyperschedule.data.db.dao.BackupDao
+import top.jursin.hyperschedule.data.backup.BackupDao
 import top.jursin.hyperschedule.data.db.dao.CourseDao
 import top.jursin.hyperschedule.data.db.dao.CourseTableDao
 import top.jursin.hyperschedule.data.db.dao.TimeTableComboDao
@@ -21,6 +19,7 @@ import top.jursin.hyperschedule.data.db.entity.TimeSlot
 import top.jursin.hyperschedule.data.db.entity.TimeTable
 import top.jursin.hyperschedule.data.db.entity.TimeTableCombo
 import top.jursin.hyperschedule.data.db.entity.TimeTableComboRule
+import top.jursin.hyperschedule.data.local.AppLog
 
 private const val DB_VERSION = 1
 
@@ -60,7 +59,6 @@ abstract class AppDatabase : RoomDatabase() {
             instance ?: synchronized(this) {
                 instance
                     ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME)
-                        .addMigrations(*ALL_MIGRATIONS)
                         .build()
                         .also {
                             instance = it
@@ -69,5 +67,3 @@ abstract class AppDatabase : RoomDatabase() {
             }
     }
 }
-
-private val ALL_MIGRATIONS: Array<Migration> = arrayOf()

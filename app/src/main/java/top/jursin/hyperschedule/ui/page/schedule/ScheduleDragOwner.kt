@@ -17,9 +17,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
-import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
-import kotlin.math.roundToInt
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -28,6 +25,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
+import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val EdgeDwellMs = 500L
 

@@ -3,17 +3,15 @@ package top.jursin.hyperschedule.reminder
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.widget.WidgetRefresh
 import top.jursin.hyperschedule.widget.WidgetTickScheduler
 import java.time.LocalDateTime
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
-
-private const val TAG = "CourseReminder"
 
 /** 闹钟被系统拖后仍照发，超过这个窗口就只当它过期了（可能已经在课中通知里体现） */
 private const val LATE_GRACE_MINUTES = 10L
@@ -106,7 +104,7 @@ private fun BroadcastReceiver.receiveAsync(block: suspend () -> Unit) {
         try {
             block()
         } catch (error: Throwable) {
-            AppLog.e(TAG, "处理课程提醒失败", error)
+            AppLog.e("CourseReminder", "处理课程提醒失败", error)
         } finally {
             pending.finish()
         }

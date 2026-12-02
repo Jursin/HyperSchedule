@@ -3,15 +3,15 @@ package top.jursin.hyperschedule.reminder
 import android.app.AlarmManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import top.jursin.hyperschedule.data.local.ReminderSettings
-import java.time.LocalDate
-import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import top.jursin.hyperschedule.data.local.ReminderSettings
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 /** 闹钟排点，只排还没到点的时刻，课前提醒按设置的提前量前移，每节课三个点各一个闹钟 */
 @RunWith(RobolectricTestRunner::class)

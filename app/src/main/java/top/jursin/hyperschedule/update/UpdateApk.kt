@@ -10,6 +10,10 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.net.toUri
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.Request
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.remote.AppHttp
 import top.jursin.hyperschedule.data.remote.AppUserAgent
@@ -20,10 +24,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
 import kotlin.concurrent.thread
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import okhttp3.Request
+
 
 internal object UpdateApk {
     private const val NAME = "hyperschedule.apk"
@@ -106,7 +107,7 @@ internal object UpdateApk {
             verify(context, partFile, null, asset.size)?.let { error(it) }
             val expected = asset.sha256
             if (!expected.isNullOrBlank()) {
-                check(digest.hex().equals(expected, ignoreCase = true)) { "安装包校验失败" }
+                check(digest.digest().toHex().equals(expected, ignoreCase = true)) { "安装包校验失败" }
             }
             check(partFile.renameTo(file)) { "安装包保存失败" }
             onProgress(1f)
@@ -245,7 +246,7 @@ internal object UpdateApk {
             .orEmpty()
 
     private fun sha256(file: File): String? =
-        runCatching { file.inputStream().use { it.digest().hex() } }.getOrNull()
+        runCatching { file.inputStream().use { it.digest().digest().toHex() } }.getOrNull()
 
     private fun InputStream.digest(): MessageDigest {
         val digest = MessageDigest.getInstance("SHA-256")
@@ -258,6 +259,5 @@ internal object UpdateApk {
         return digest
     }
 
-    private fun MessageDigest.hex(): String =
-        digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
+    private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
 }

@@ -90,7 +90,11 @@ internal fun parseMarkdown(source: String): List<MarkdownBlock> {
         val bullet = BulletPattern.find(line)
         if (bullet != null) {
             flushParagraph()
-            blocks += MarkdownBlock.Bullet(listDepth(bullet.groupValues[1]), bullet.groupValues[2].trim())
+            blocks +=
+                MarkdownBlock.Bullet(
+                    (bullet.groupValues[1].length / 2).coerceIn(0, MaxListDepth),
+                    bullet.groupValues[2].trim(),
+                )
             continue
         }
 
@@ -108,8 +112,6 @@ private fun alertKindOf(name: String): AlertKind =
         "caution" -> AlertKind.Caution
         else -> AlertKind.Important
     }
-
-private fun listDepth(indent: String): Int = (indent.length / 2).coerceIn(0, MaxListDepth)
 
 private fun appendSoftLine(current: String, next: String): String =
     when {

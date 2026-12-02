@@ -11,15 +11,15 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.CalendarContract
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import top.jursin.hyperschedule.data.db.AppDatabase
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.local.SettingsStore
 import top.jursin.hyperschedule.data.repository.HolidayRepository
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
 import java.time.ZoneId
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /** 把当前课表写进系统日历，写入的账户与日历都是本应用独占的 */
 object CalendarSync {

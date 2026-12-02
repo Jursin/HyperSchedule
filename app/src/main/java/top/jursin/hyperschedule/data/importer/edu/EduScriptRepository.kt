@@ -1,16 +1,16 @@
 package top.jursin.hyperschedule.data.importer.edu
 
 import android.content.Context
-import top.jursin.hyperschedule.data.importer.ComboScheduleJson
-import top.jursin.hyperschedule.data.importer.CourseJson
-import top.jursin.hyperschedule.data.importer.CourseTableConfigJson
-import top.jursin.hyperschedule.data.local.AppLog
-import top.jursin.hyperschedule.data.importer.TimeSlotJson
-import top.jursin.hyperschedule.data.remote.httpGetGiteeRaw
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import top.jursin.hyperschedule.data.importer.ComboScheduleJson
+import top.jursin.hyperschedule.data.importer.CourseJson
+import top.jursin.hyperschedule.data.importer.CourseTableConfigJson
+import top.jursin.hyperschedule.data.importer.TimeSlotJson
+import top.jursin.hyperschedule.data.local.AppLog
+import top.jursin.hyperschedule.data.remote.httpGetGiteeRaw
+import java.io.File
 
 /** 脚本缓存目录，换仓库时整目录清掉 */
 internal const val EduScriptsPath = "$EduRepoRoot/schools/resources"

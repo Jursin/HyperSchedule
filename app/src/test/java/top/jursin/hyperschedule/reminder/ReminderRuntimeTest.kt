@@ -1,10 +1,10 @@
 package top.jursin.hyperschedule.reminder
 
-import java.time.LocalDate
-import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 /** 什么时候该提醒，课前窗口的边界，以及冲突课程里挑哪一门 */
 class ReminderRuntimeTest {

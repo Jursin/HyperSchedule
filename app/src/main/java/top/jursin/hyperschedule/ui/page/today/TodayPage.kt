@@ -23,6 +23,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.data.local.ReminderSettings
 import top.jursin.hyperschedule.data.local.TodayStyle
 import top.jursin.hyperschedule.data.repository.HolidayRepository
@@ -34,6 +36,7 @@ import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.theme.ContainerTintAlpha
 import top.jursin.hyperschedule.theme.PageBottomInset
 import top.jursin.hyperschedule.theme.PageTextStart
+import top.jursin.hyperschedule.theme.sheetCardColor
 import top.jursin.hyperschedule.theme.subtleFillColor
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
 import top.jursin.hyperschedule.ui.component.CenteredPill
@@ -42,11 +45,16 @@ import top.jursin.hyperschedule.ui.component.MarkHoliday
 import top.jursin.hyperschedule.ui.component.MarkWorkSwap
 import top.jursin.hyperschedule.ui.component.PageScrollColumn
 import top.jursin.hyperschedule.ui.component.ProvideBackToNow
+import top.jursin.hyperschedule.ui.component.SheetScaffold
+import top.jursin.hyperschedule.ui.component.SheetScrollColumn
 import top.jursin.hyperschedule.ui.component.SmallBadge
 import top.jursin.hyperschedule.ui.component.TopBarIconButton
 import top.jursin.hyperschedule.ui.component.TopBarLeadingLabel
+import top.jursin.hyperschedule.ui.component.WallpaperPreferences
 import top.jursin.hyperschedule.ui.component.dayLabel
 import top.jursin.hyperschedule.ui.component.markOrNull
+import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
+import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
 import top.jursin.hyperschedule.ui.effect.captureForBlur
 import top.jursin.hyperschedule.ui.effect.pageContainerColor
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
@@ -60,18 +68,16 @@ import top.jursin.hyperschedule.ui.state.CourseTableData
 import top.jursin.hyperschedule.ui.state.DatePager
 import top.jursin.hyperschedule.ui.state.rememberDatePagerState
 import top.jursin.hyperschedule.ui.state.rememberHolidayPlan
-import java.time.LocalDate
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.icon.symbol.Background
 import top.yukonga.miuix.kmp.icon.symbol.JumpPrevious
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import java.time.LocalDate
 
 @Composable
 fun TodayPage(
@@ -107,7 +113,7 @@ fun TodayPage(
     val preClassMinutes =
         if (reminder.enabled) reminder.preMinutes else ReminderSettings.Default.preMinutes
 
-    // 放假/调休，与课表页共用同一张（周次, 星期）表，翻日期只查表
+    // 放假/调休，翻日期只查表
     val holidayPlan = rememberHolidayPlan(holidayRepository, startDate, totalWeeks)
 
     var dateDraft by remember { mutableStateOf(dateState.today) }
@@ -118,7 +124,6 @@ fun TodayPage(
 
     val pageDate = dateState.date
     val pageWeek = startDate?.let { currentWeekOf(it, pageDate) }
-    // 与本周课程页同一套文案
     val weekLabel =
         when {
             startDate == null -> ""
@@ -203,7 +208,7 @@ fun TodayPage(
         val topInset = paddingValues.calculateTopPadding()
         // 采样点包住整个翻页容器，否则每页各自往同一层采样会采到被换走的邻页
         BoxWithConstraints(modifier = Modifier.fillMaxSize().captureForBlur(blurBackdrop)) {
-            // 栏下真正露出来的内容区高度：空状态要正好铺满它，居中的文案才和以前一样在正中
+            // 栏下真正露出来的内容区高度：空状态要正好铺满它
             val contentHeight = (maxHeight - topInset - PageBottomInset).coerceAtLeast(0.dp)
             DatePager(
                 dateState = dateState,
@@ -372,4 +377,77 @@ private fun EmptyCourseHint(
         pillModifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
         textAlign = TextAlign.Center,
     )
+}
+
+@Composable
+fun TodayAppearanceSheet(
+    show: Boolean,
+    style: TodayStyle,
+    onStyleChange: (TodayStyle) -> Unit,
+    onDismiss: () -> Unit,
+    onDismissFinished: () -> Unit,
+    wallpaper: String = "",
+    wallpaperBlur: Int = 0,
+    onWallpaperPick: (Uri) -> Unit = {},
+    onWallpaperClear: () -> Unit = {},
+    onWallpaperBlurChange: (Int) -> Unit = {},
+    onWallpaperBlurCommit: () -> Unit = {},
+) {
+    SheetScaffold(
+        title = "今日课程外观",
+        show = show,
+        onDismiss = onDismiss,
+        onDismissFinished = onDismissFinished,
+    ) { innerPadding ->
+        SheetScrollColumn(contentPadding = innerPadding) {
+            PreferenceSection(cardColor = sheetCardColor(), title = "视图") {
+                StyleSwitch(
+                    title = "显示时段分隔",
+                    checked = style.showPeriods,
+                    onChange = { onStyleChange(style.copy(showPeriods = it)) },
+                )
+                WallpaperPreferences(
+                    wallpaper = wallpaper,
+                    blur = wallpaperBlur,
+                    onPick = onWallpaperPick,
+                    onClear = onWallpaperClear,
+                    onBlurChange = onWallpaperBlurChange,
+                    onBlurCommit = onWallpaperBlurCommit,
+                )
+            }
+
+            PreferenceSection(cardColor = sheetCardColor(), title = "课程卡片") {
+                StyleSwitch(
+                    title = "显示地点",
+                    checked = style.showPosition,
+                    onChange = { onStyleChange(style.copy(showPosition = it)) },
+                )
+                StyleSwitch(
+                    title = "显示教师",
+                    checked = style.showTeacher,
+                    onChange = { onStyleChange(style.copy(showTeacher = it)) },
+                )
+                StyleSwitch(
+                    title = "显示学分",
+                    checked = style.showCredit,
+                    onChange = { onStyleChange(style.copy(showCredit = it)) },
+                )
+                StyleSwitch(
+                    title = "显示备注",
+                    checked = style.showRemark,
+                    onChange = { onStyleChange(style.copy(showRemark = it)) },
+                )
+            }
+        }
+    }
+}
+
+/** 外观开关，统一标题在前、状态与回调在后 */
+@Composable
+private fun StyleSwitch(
+    title: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    SwitchPreference(checked = checked, onCheckedChange = onChange, title = title)
 }

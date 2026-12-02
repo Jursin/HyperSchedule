@@ -1,21 +1,23 @@
 package top.jursin.hyperschedule.data.importer.share
 
-import top.jursin.hyperschedule.data.local.AppLog
-import top.jursin.hyperschedule.data.importer.CourseJson
-import top.jursin.hyperschedule.data.importer.CourseTableJson
-import top.jursin.hyperschedule.data.importer.TimeSlotJson
-import top.jursin.hyperschedule.data.importer.normalizePosition
-import top.jursin.hyperschedule.data.importer.requireValidForImport
-import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
-import top.jursin.hyperschedule.schedule.MAX_TOTAL_WEEKS
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
+import top.jursin.hyperschedule.data.importer.CourseJson
+import top.jursin.hyperschedule.data.importer.CourseTableJson
+import top.jursin.hyperschedule.data.importer.TimeSlotJson
+import top.jursin.hyperschedule.data.importer.normalizePosition
+import top.jursin.hyperschedule.data.importer.requireValidForImport
+import top.jursin.hyperschedule.data.local.AppLog
+import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
+import top.jursin.hyperschedule.schedule.MAX_TOTAL_WEEKS
+import top.jursin.hyperschedule.schedule.normalizeClock
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlin.time.Duration.Companion.milliseconds
+
 
 /** 分享码来源，三种第三方课表的口令导入 */
 enum class ShareCodeSource(
@@ -121,14 +123,7 @@ internal fun normalizeDate(raw: String?): String? {
 }
 
 /** 统一成两段补零写法 */
-internal fun normalizeTime(raw: String?): String? {
-    val parts = raw?.trim()?.split(':') ?: return null
-    if (parts.size < 2) return null
-    val hour = parts[0].toIntOrNull() ?: return null
-    val minute = parts[1].toIntOrNull() ?: return null
-    if (hour !in 0..23 || minute !in 0..59) return null
-    return "%02d:%02d".format(hour, minute)
-}
+internal fun normalizeTime(raw: String?): String? = normalizeClock(raw)
 
 /** 节次编号必须从 1 连续，不连续时宁可不带作息导入课程，也不让整个文件被拒 */
 internal fun continuousSlots(slots: List<TimeSlotJson>): List<TimeSlotJson> {

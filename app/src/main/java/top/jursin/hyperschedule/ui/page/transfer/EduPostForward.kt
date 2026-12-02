@@ -5,16 +5,14 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import androidx.annotation.Keep
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import top.jursin.hyperschedule.data.remote.AppHttp
 import top.jursin.hyperschedule.data.remote.AppHttpNoRedirect
 import java.net.URI
 import java.util.zip.GZIPInputStream
 import java.util.zip.InflaterInputStream
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-
-// 桌面 UA 绕过 WAF，body 由原生登记后重放
 
 /** 请求体登记表，id 由页面 JS 生成，重放时取走 */
 internal object EduPostBodyRegistry {

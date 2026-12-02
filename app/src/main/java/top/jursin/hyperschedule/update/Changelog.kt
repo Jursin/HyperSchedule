@@ -1,16 +1,14 @@
 package top.jursin.hyperschedule.update
 
 import android.content.Context
-import top.jursin.hyperschedule.data.remote.httpGet
 import org.json.JSONArray
+import top.jursin.hyperschedule.data.remote.httpGet
 
-/** 更新日志 */
 data class ChangelogEntry(
     val version: String,
     val body: String,
 )
 
-/** 发行版的发布日期与预发布标记 */
 data class ReleaseMeta(val date: String, val prerelease: Boolean)
 
 /** 版本标题 */
@@ -34,7 +32,6 @@ fun loadChangelog(context: Context): List<ChangelogEntry> {
     return parseChangelog(markdown)
 }
 
-/** 发布日期与预发布标记 */
 fun fetchReleaseMeta(): Map<String, ReleaseMeta> {
     val body = httpGet(releasesUrl(perPage = 100), accept = "application/vnd.github+json")
     val array = JSONArray(body.trimStart())

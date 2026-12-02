@@ -45,12 +45,12 @@ import top.jursin.hyperschedule.theme.BadgeFontSize
 import top.jursin.hyperschedule.theme.CourseTintAlpha
 import top.jursin.hyperschedule.theme.isDarkTheme
 import top.jursin.hyperschedule.theme.rememberCourseColor
+import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
+import top.jursin.hyperschedule.ui.component.markOf
 import top.jursin.hyperschedule.ui.effect.cardSurface
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.glassPress
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
-import top.jursin.hyperschedule.ui.component.markOf
 
 /** 非本周（该格本周不上）的灰，底色与文字的透明度，深色主题另给一组 */
 private const val InactiveCardAlpha = 0.105f

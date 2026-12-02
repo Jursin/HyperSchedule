@@ -7,11 +7,11 @@ import androidx.room.Query
 import androidx.room.RoomWarnings
 import androidx.room.Transaction
 import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseTableCourseCount
 import top.jursin.hyperschedule.data.db.entity.CourseWeek
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
-import kotlinx.coroutines.flow.Flow
 
 /** 课程与周次访问，按星期 → 节次 → 自定义时间 → 最早周次排序 */
 @Dao

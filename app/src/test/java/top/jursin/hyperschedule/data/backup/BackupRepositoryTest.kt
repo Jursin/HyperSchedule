@@ -3,9 +3,6 @@ package top.jursin.hyperschedule.data.backup
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import top.jursin.hyperschedule.data.db.AppDatabase
-import top.jursin.hyperschedule.data.db.entity.CourseTable
-import top.jursin.hyperschedule.data.local.SettingsStore
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -15,6 +12,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import top.jursin.hyperschedule.data.db.AppDatabase
+import top.jursin.hyperschedule.data.db.entity.CourseTable
+import top.jursin.hyperschedule.data.local.SettingsStore
 
 /** 备份格式的读写与恢复：块版本门禁、老格式兼容、只恢复设置时不动课表 */
 @RunWith(RobolectricTestRunner::class)

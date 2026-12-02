@@ -109,7 +109,7 @@ private fun TimeSlot.toJson() =
         alias = alias?.takeIf { it.isNotBlank() },
     )
 
-/** 与编辑页一致的先后 */
+/** 按星期、开始时刻、最早周次排序 */
 internal fun List<CourseWithWeeks>.sortedBySchedule(slots: List<TimeSlot>): List<CourseWithWeeks> {
     val sectionStart = slots.associate { slot -> slot.number to (parseMinutes(slot.startTime) ?: (slot.number * 60)) }
     return sortedWith(

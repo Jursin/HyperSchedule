@@ -5,12 +5,12 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
 import top.jursin.hyperschedule.data.db.entity.CourseTimeBinding
 import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock
 import top.jursin.hyperschedule.data.db.entity.TimeSlot
 import top.jursin.hyperschedule.data.db.entity.TimeTable
 import top.jursin.hyperschedule.data.db.entity.TimeTableSlotCount
-import kotlinx.coroutines.flow.Flow
 
 private const val SQL_TIME_TABLE = "SELECT * FROM time_tables WHERE id = :id"
 private const val SQL_PUBLIC_TIME_TABLES = "SELECT * FROM time_tables WHERE name IS NOT NULL ORDER BY createdAt ASC"

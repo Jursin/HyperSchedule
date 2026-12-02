@@ -1,9 +1,9 @@
 package top.jursin.hyperschedule.update
 
-import top.jursin.hyperschedule.data.remote.httpGet
-import top.jursin.hyperschedule.data.remote.proxiedUrl
 import org.json.JSONArray
 import org.json.JSONObject
+import top.jursin.hyperschedule.data.remote.httpGet
+import top.jursin.hyperschedule.data.remote.proxiedUrl
 
 private const val GITHUB_API = "https://api.github.com"
 private const val GITHUB_REPO = "Jursin/HyperSchedule"

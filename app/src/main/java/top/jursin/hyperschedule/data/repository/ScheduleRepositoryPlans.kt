@@ -1,6 +1,8 @@
 package top.jursin.hyperschedule.data.repository
 
 import androidx.room.withTransaction
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import top.jursin.hyperschedule.data.db.entity.CourseTimeBinding
 import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock
 import top.jursin.hyperschedule.data.db.entity.TimeSlot
@@ -8,8 +10,6 @@ import top.jursin.hyperschedule.data.db.entity.TimeTable
 import top.jursin.hyperschedule.data.db.entity.TimeTableCombo
 import top.jursin.hyperschedule.data.db.entity.TimeTableComboRule
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 suspend fun ScheduleRepository.loadPlan(planId: String): PlanDetail? =
     withContext(Dispatchers.IO) {

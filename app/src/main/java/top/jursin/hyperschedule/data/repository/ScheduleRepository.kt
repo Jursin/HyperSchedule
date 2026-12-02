@@ -1,6 +1,14 @@
 package top.jursin.hyperschedule.data.repository
 
 import androidx.room.withTransaction
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.withContext
 import top.jursin.hyperschedule.data.db.AppDatabase
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseTable
@@ -19,14 +27,6 @@ import top.jursin.hyperschedule.schedule.DEFAULT_SECTION_TIMES
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import java.time.LocalDate
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.withContext
 
 /** 课表/课程/作息的数据入口，首启自动建默认课表与专属作息 */
 class ScheduleRepository(

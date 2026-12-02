@@ -2,6 +2,12 @@ package top.jursin.hyperschedule.data.backup
 
 import android.util.Base64
 import android.util.Xml
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.xmlpull.v1.XmlPullParser
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.remote.AppHttpNoRedirect
 import top.jursin.hyperschedule.data.remote.AppUserAgent
@@ -10,12 +16,6 @@ import java.io.StringReader
 import java.net.URL
 import java.net.URLDecoder
 import java.net.URLEncoder
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import org.xmlpull.v1.XmlPullParser
 
 private const val MAX_REDIRECTS = 2
 
@@ -200,7 +200,7 @@ internal fun parseBackupList(xml: String): List<BackupFile> {
         while (parser.eventType != XmlPullParser.END_DOCUMENT) {
             when (parser.eventType) {
                 XmlPullParser.START_TAG ->
-                    when (parser.localTag()) {
+                    when (parser.name.orEmpty().substringAfter(':')) {
                         "response" -> {
                             inside = true
                             href = null
@@ -211,7 +211,7 @@ internal fun parseBackupList(xml: String): List<BackupFile> {
                             if (inside) size = parser.nextText().trim().toLongOrNull() ?: 0L
                     }
                 XmlPullParser.END_TAG ->
-                    if (inside && parser.localTag() == "response") {
+                    if (inside && parser.name.orEmpty().substringAfter(':') == "response") {
                         inside = false
                         // href 可能写成绝对地址，取最后一段就是文件名
                         val name = href?.substringAfterLast('/', "")?.let(::decodeSegment).orEmpty()
@@ -223,9 +223,6 @@ internal fun parseBackupList(xml: String): List<BackupFile> {
     }.onFailure { AppLog.w("Backup", "WebDav 备份列表解析失败：${xml.take(200)}", it) }
     return files.sortedByDescending { it.time }
 }
-
-/** 带命名空间的标签取本地名，前缀可有可无 */
-private fun XmlPullParser.localTag(): String = name.orEmpty().substringAfter(':')
 
 /** 路径段编码，中文与空格都要转义，+ 在路径里不是空格也不能留 */
 internal fun encodeSegment(segment: String): String =

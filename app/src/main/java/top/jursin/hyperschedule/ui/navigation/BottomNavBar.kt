@@ -22,12 +22,14 @@ import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassNavigationBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationBarDefaults
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
+import top.yukonga.miuix.kmp.glass.GlassNavigationRail
+import top.yukonga.miuix.kmp.glass.GlassNavigationRailState
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.icon.symbol.Months
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.material.GlassShadows
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal data class Tab(val label: String, val icon: ImageVector)
@@ -112,4 +114,26 @@ internal fun BottomNavBar(
             },
         )
     }
+}
+
+/** 宽屏侧栏 */
+@Composable
+internal fun SideNavBar(
+    selectedPage: Int,
+    onSelect: (Int) -> Unit,
+    onOpenSettings: () -> Unit,
+    blurBackdrop: Backdrop?,
+    state: GlassNavigationRailState,
+    modifier: Modifier = Modifier,
+) {
+    GlassNavigationRail(
+        items = tabs.map { GlassNavigationItem(it.icon, it.label) },
+        secondaryItems = listOf(GlassNavigationItem(settingsTab.icon, settingsTab.label)),
+        selectedIndex = selectedPage,
+        onSelect = { index -> if (index >= tabs.size) onOpenSettings() else onSelect(index) },
+        backdrop = blurBackdrop,
+        state = state,
+        modifier = modifier,
+        style = glassStyle(),
+    )
 }

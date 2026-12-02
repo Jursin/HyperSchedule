@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -35,28 +37,38 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import top.jursin.hyperschedule.data.importer.edu.Adapter
-import top.jursin.hyperschedule.data.importer.edu.EduRepo
 import top.jursin.hyperschedule.data.importer.edu.EduFavoriteStore
+import top.jursin.hyperschedule.data.importer.edu.EduRepo
+import top.jursin.hyperschedule.data.importer.edu.EduRepoConfig
 import top.jursin.hyperschedule.data.importer.edu.EduRepoStore
 import top.jursin.hyperschedule.data.importer.edu.GLOBAL_TOOL_SCHOOL_ID
-import top.jursin.hyperschedule.data.importer.edu.School as EduSchool
 import top.jursin.hyperschedule.data.importer.edu.SchoolRepository
+import top.jursin.hyperschedule.theme.SheetMaxHeight
+import top.jursin.hyperschedule.theme.sheetCardColor
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
 import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.GlassTabs
 import top.jursin.hyperschedule.ui.component.HintText
+import top.jursin.hyperschedule.ui.component.SheetScaffold
+import top.jursin.hyperschedule.ui.component.SheetScrollColumn
 import top.jursin.hyperschedule.ui.component.TopBarIconButton
 import top.jursin.hyperschedule.ui.component.bouncyScroll
+import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
+import top.jursin.hyperschedule.ui.component.pref.PreferenceItemSection
+import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
+import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
+import top.jursin.hyperschedule.ui.component.rememberSyncedInput
 import top.jursin.hyperschedule.ui.component.toast
 import top.jursin.hyperschedule.ui.effect.LocalFabBackdrop
 import top.jursin.hyperschedule.ui.effect.captureForBlur
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
@@ -69,13 +81,15 @@ import top.yukonga.miuix.kmp.basic.SearchBar
 import top.yukonga.miuix.kmp.basic.SearchBarDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TooltipBox
+import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Favorites
 import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.jursin.hyperschedule.data.importer.edu.School as EduSchool
 
 /** 分享码入口已覆盖这两个通用工具 */
 internal val ShareToolIds = setOf("WakeUp", "StarLink")
@@ -108,6 +122,30 @@ private sealed interface SchoolRow {
 
     data object Divider : SchoolRow
 }
+
+/** 收藏区在前，其余按首字母分组，组间插入分隔线 */
+private fun buildSchoolRows(
+    favoriteSchools: List<EduSchool>,
+    shown: List<EduSchool>,
+): List<SchoolRow> =
+    buildList {
+        if (favoriteSchools.isNotEmpty()) {
+            add(SchoolRow.Favorite)
+            favoriteSchools.forEach { add(SchoolRow.Item(it)) }
+        }
+        shown.groupBy { it.initial.uppercase().ifBlank { "#" } }.forEach { (letter, group) ->
+            if (isNotEmpty()) add(SchoolRow.Divider)
+            add(SchoolRow.Header(letter))
+            group.forEach { add(SchoolRow.Item(it)) }
+        }
+    }
+
+/** 字母到行下标的映射，供索引条跳转 */
+private fun buildLetterIndex(rows: List<SchoolRow>): Map<String, Int> =
+    rows.withIndex()
+        .mapNotNull { (index, row) ->
+            (row as? SchoolRow.Header)?.letter?.takeIf { it in IndexLetters }?.let { it to index }
+        }.toMap()
 
 /** 教务系统导入第一步，选择学校，更新入口在右下角 */
 @Composable
@@ -199,20 +237,7 @@ fun EduImportPage(
                 .sortedBy { it.initial.uppercase() + it.name }
         }
 
-    val rows =
-        remember(shown, favoriteSchools) {
-            buildList {
-                if (favoriteSchools.isNotEmpty()) {
-                    add(SchoolRow.Favorite)
-                    favoriteSchools.forEach { add(SchoolRow.Item(it)) }
-                }
-                shown.groupBy { it.initial.uppercase().ifBlank { "#" } }.forEach { (letter, group) ->
-                    if (isNotEmpty()) add(SchoolRow.Divider)
-                    add(SchoolRow.Header(letter))
-                    group.forEach { add(SchoolRow.Item(it)) }
-                }
-            }
-        }
+    val rows = remember(shown, favoriteSchools) { buildSchoolRows(favoriteSchools, shown) }
 
     val favoriteRowCount = if (favoriteSchools.isEmpty()) 0 else favoriteSchools.size + 1
 
@@ -227,13 +252,7 @@ fun EduImportPage(
             }
         }
 
-    val letterIndex =
-        remember(rows) {
-            rows.withIndex()
-                .mapNotNull { (index, row) ->
-                    (row as? SchoolRow.Header)?.letter?.takeIf { it in IndexLetters }?.let { it to index }
-                }.toMap()
-        }
+    val letterIndex = remember(rows) { buildLetterIndex(rows) }
 
     // 当前字母跟列表走，拖动时由索引条自己接管
     val scrollLetter by remember(rows) {
@@ -541,6 +560,67 @@ fun EduImportPage(
                     onOpenAdapter(school, adapter, url)
                 },
             )
+        }
+    }
+}
+
+/** 学校页的更多设置 */
+@Composable
+internal fun EduRepoSheet(
+    show: Boolean,
+    config: EduRepoConfig,
+    onApply: (EduRepoConfig) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    // 抽屉里改的是草稿，收起后才写入设置
+    var draft by remember { mutableStateOf(config) }
+    LaunchedEffect(show) { if (show) draft = config }
+
+    SheetScaffold(
+        title = "适配仓库设置",
+        show = show,
+        onDismiss = onDismiss,
+        onDismissFinished = { onApply(draft) },
+    ) { innerPadding ->
+        SheetScrollColumn(maxHeight = SheetMaxHeight, contentPadding = innerPadding) {
+            PreferenceSection(cardColor = sheetCardColor()) {
+                SwitchPreference(
+                    checked = draft.autoSync,
+                    onCheckedChange = { draft = draft.copy(autoSync = it) },
+                    title = "进入时自动同步",
+                )
+            }
+
+            PreferenceSection(cardColor = sheetCardColor()) {
+                DropdownPreference(
+                    title = "适配仓库",
+                    items = EduRepo.entries.map { it.label },
+                    selectedIndex = EduRepo.entries.indexOf(draft.repo),
+                    onSelectedIndexChange = { index ->
+                        draft = draft.copy(repo = EduRepo.entries[index])
+                    },
+                )
+            }
+
+            if (draft.repo == EduRepo.Custom) {
+                val urlInput = rememberSyncedInput(draft.customUrl) { draft = draft.copy(customUrl = it) }
+                val branchInput = rememberSyncedInput(draft.customBranch) { draft = draft.copy(customBranch = it) }
+                PreferenceItemSection {
+                    GlassTextField(
+                        state = urlInput,
+                        label = "仓库 URL",
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    GlassTextField(
+                        state = branchInput,
+                        label = "分支",
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
         }
     }
 }

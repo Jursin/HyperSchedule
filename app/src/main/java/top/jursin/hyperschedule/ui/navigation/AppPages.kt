@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.LocalAppGraph
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.data.local.WallpaperStore
@@ -39,7 +40,6 @@ import top.jursin.hyperschedule.ui.page.transfer.ScheduleTransferPage
 import top.jursin.hyperschedule.ui.state.CourseTableData
 import top.jursin.hyperschedule.ui.state.rememberScheduleOverview
 import top.jursin.hyperschedule.ui.state.rememberTableSummaries
-import kotlinx.coroutines.launch
 
 /** 两个 Tab 的页面内容，共用壁纸与外观设置 */
 @Composable

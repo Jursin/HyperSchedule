@@ -45,6 +45,10 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import top.jursin.hyperschedule.data.local.WallpaperStore
 import top.jursin.hyperschedule.theme.isDarkTheme
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
@@ -52,18 +56,14 @@ import top.jursin.hyperschedule.ui.component.SaveFab
 import top.jursin.hyperschedule.ui.effect.LocalFabBackdrop
 import top.jursin.hyperschedule.ui.effect.captureForBlur
 import top.jursin.hyperschedule.ui.effect.rememberPageBackdrop
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 /** 框外压暗的程度，框内保持原色 */
 private const val OUTSIDE_SCRIM_ALPHA = 0.62f

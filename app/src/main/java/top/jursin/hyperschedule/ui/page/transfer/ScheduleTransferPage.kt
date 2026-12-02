@@ -10,7 +10,7 @@ import top.jursin.hyperschedule.data.repository.HolidayRepository
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
 import top.jursin.hyperschedule.data.repository.TableSummary
 import top.jursin.hyperschedule.ui.component.JoinedGlassTabs
-import top.jursin.hyperschedule.ui.component.PreferenceScreen
+import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.state.CourseTableData
 
 private const val TAB_IMPORT = 0

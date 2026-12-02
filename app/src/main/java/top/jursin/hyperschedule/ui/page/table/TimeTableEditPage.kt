@@ -1,8 +1,5 @@
 package top.jursin.hyperschedule.ui.page.table
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -19,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock
 import top.jursin.hyperschedule.data.db.entity.TimeSlot
 import top.jursin.hyperschedule.data.repository.PlanDetail
@@ -29,20 +27,20 @@ import top.jursin.hyperschedule.data.repository.saveSingleSchedule
 import top.jursin.hyperschedule.schedule.SECTION_COUNT_RANGE
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.schedule.timeRangeText
+import top.jursin.hyperschedule.ui.component.LoadingPlaceholder
 import top.jursin.hyperschedule.ui.component.NumberPickerDialog
-import top.jursin.hyperschedule.ui.component.PreferenceScreen
-import top.jursin.hyperschedule.ui.component.PreferenceSection
 import top.jursin.hyperschedule.ui.component.SaveFab
 import top.jursin.hyperschedule.ui.component.TimeRangeDialog
 import top.jursin.hyperschedule.ui.component.ValueLabel
 import top.jursin.hyperschedule.ui.component.maxLengthInput
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
+import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
+import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.rememberEditBackGuard
 import top.jursin.hyperschedule.ui.component.toast
-import java.util.UUID
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import java.util.UUID
 
 /** 编辑作息，所有改动留在内存，点保存才写入，直接返回会丢弃 */
 @Composable
@@ -68,13 +66,7 @@ fun TimeTableEditPage(
 
     val loaded = detail
     if (loaded == null) {
-        // 加载态必须铺不透明底色，否则浮窗投影会透出一整块黑
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(MiuixTheme.colorScheme.surface),
-        )
+        LoadingPlaceholder()
     } else {
         PlanEditContent(loaded, planId.isBlank(), repository, appBlur, onBack)
     }

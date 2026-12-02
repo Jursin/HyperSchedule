@@ -14,6 +14,9 @@ import rikka.shizuku.ShizukuBinderWrapper
 import rikka.shizuku.SystemServiceHelper
 import top.jursin.hyperschedule.data.local.AppLog
 
+
+/** 防火墙链编号与规则值取自 ConnectivityManager 的内部常量 */
+
 class AppSheveryProvider : SheveryProvider() {
     override fun onCreate(): Boolean = true
 }
@@ -133,16 +136,39 @@ internal object ShizukuAccess {
     }
 }
 
+/** 反射拿 connectivity 的 Stub 并下发 uid 防火墙规则，[binder] 由调用方按运行身份取好 */
+@SuppressLint("PrivateApi")
+internal fun applyUidFirewallRule(
+    binder: Any,
+    uid: Int,
+    enabled: Boolean,
+): Boolean =
+    runCatching {
+        val manager =
+            Class.forName(CONNECTIVITY_STUB_CLASS)
+                .getMethod("asInterface", IBinder::class.java)
+                .invoke(null, binder) ?: return@runCatching false
+        manager.javaClass
+            .getMethod("setFirewallChainEnabled", Int::class.javaPrimitiveType, Boolean::class.javaPrimitiveType)
+            .invoke(manager, 9, true)
+        manager.javaClass
+            .getMethod(
+                "setUidFirewallRule",
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+            )
+            .invoke(manager, 9, uid, if (enabled) 0 else 2)
+        true
+    }.getOrElse {
+        AppLog.w("CourseReminder", "切换 uid=$uid 网络失败", it)
+        false
+    }
+
 /** 发岛绕行，临时切断「小米服务框架」的网络，让系统侧校验连不上网 */
 internal object ShizukuBypass {
 
-    private const val TAG = "CourseReminder"
     private const val XMSF_PACKAGE = "com.xiaomi.xmsf"
-
-    /** 防火墙链编号与规则值取自 ConnectivityManager 的内部常量 */
-    private const val CHAIN_OEM_DENY = 9
-    private const val RULE_ALLOW = 0
-    private const val RULE_DENY = 2
     private const val RESTORE_DELAY_MILLIS = 100L
 
     /** 断网 → [block] → 恢复，返回是否真的断过网 */
@@ -166,40 +192,20 @@ internal object ShizukuBypass {
     private fun setXmsfNetwork(context: Context, enabled: Boolean): Boolean {
         val uid =
             runCatching { context.packageManager.getPackageUid(XMSF_PACKAGE, 0) }
-                .onFailure { AppLog.w(TAG, "取不到 $XMSF_PACKAGE 的 uid", it) }
+                .onFailure { AppLog.w("CourseReminder", "取不到 $XMSF_PACKAGE 的 uid", it) }
                 .getOrNull() ?: return false
         val service = PrivilegedService.get(context)
         if (service != null) {
             val viaService = runCatching { service.setPackageNetworkingEnabled(uid, enabled) }
             if (viaService.getOrNull() == true) return true
-            AppLog.w(TAG, "服务内切换 uid=$uid 网络失败", viaService.exceptionOrNull())
+            AppLog.w("CourseReminder", "服务内切换 uid=$uid 网络失败", viaService.exceptionOrNull())
         }
         return setXmsfNetworkInProcess(uid, enabled)
     }
 
     /** 应用内直连，用 Shizuku 的 binder 包装换成 shell 身份再发出去 */
-    @SuppressLint("PrivateApi")
-    private fun setXmsfNetworkInProcess(uid: Int, enabled: Boolean): Boolean =
-        runCatching {
-            val service = SystemServiceHelper.getSystemService("connectivity") ?: return@runCatching false
-            val manager =
-                Class.forName(CONNECTIVITY_STUB_CLASS)
-                    .getMethod("asInterface", IBinder::class.java)
-                    .invoke(null, ShizukuBinderWrapper(service))
-            manager.javaClass
-                .getMethod("setFirewallChainEnabled", Int::class.javaPrimitiveType, Boolean::class.javaPrimitiveType)
-                .invoke(manager, CHAIN_OEM_DENY, true)
-            manager.javaClass
-                .getMethod(
-                    "setUidFirewallRule",
-                    Int::class.javaPrimitiveType,
-                    Int::class.javaPrimitiveType,
-                    Int::class.javaPrimitiveType,
-                )
-                .invoke(manager, CHAIN_OEM_DENY, uid, if (enabled) RULE_ALLOW else RULE_DENY)
-            true
-        }.getOrElse {
-            AppLog.w(TAG, "切换 uid=$uid 网络失败", it)
-            false
-        }
+    private fun setXmsfNetworkInProcess(uid: Int, enabled: Boolean): Boolean {
+        val service = SystemServiceHelper.getSystemService("connectivity") ?: return false
+        return applyUidFirewallRule(ShizukuBinderWrapper(service), uid, enabled)
+    }
 }

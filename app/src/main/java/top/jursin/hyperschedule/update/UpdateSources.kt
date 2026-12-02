@@ -5,11 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import top.jursin.hyperschedule.data.local.AppLog
-import top.jursin.hyperschedule.data.remote.AppHttp
-import top.jursin.hyperschedule.data.remote.AppUserAgent
-import top.jursin.hyperschedule.data.remote.proxiedUrl
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,6 +13,11 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import okhttp3.Request
+import top.jursin.hyperschedule.data.local.AppLog
+import top.jursin.hyperschedule.data.remote.AppHttp
+import top.jursin.hyperschedule.data.remote.AppUserAgent
+import top.jursin.hyperschedule.data.remote.proxiedUrl
+import java.util.concurrent.TimeUnit
 
 data class UpdateSource(
     val host: String,

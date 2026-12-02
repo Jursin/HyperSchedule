@@ -1,13 +1,13 @@
 package top.jursin.hyperschedule.data.importer.share
 
-import top.jursin.hyperschedule.data.local.AppLog
+import kotlinx.serialization.Serializable
 import top.jursin.hyperschedule.data.importer.CourseJson
 import top.jursin.hyperschedule.data.importer.CourseTableConfigJson
 import top.jursin.hyperschedule.data.importer.CourseTableJson
 import top.jursin.hyperschedule.data.importer.TimeSlotJson
 import top.jursin.hyperschedule.data.importer.normalizePosition
+import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.schedule.formatMinutes
-import kotlinx.serialization.Serializable
 
 internal object StarLinkShare {
     private const val BASE_URL = "https://api.starlinkkb.cn/share/curriculum/"
@@ -99,7 +99,6 @@ private data class StarLinkData(
 @Serializable
 private data class StarLinkTimetable(
     val classDuration: Int? = null,
-    val breakDuration: Int? = null,
 )
 
 @Serializable

@@ -185,7 +185,6 @@ data class TodayStyle(
     }
 }
 
-/** 日志级别 */
 enum class LogLevel(val title: String, val priority: Int) {
     Off("不记录", Int.MAX_VALUE),
     Error("Error", Log.ERROR),

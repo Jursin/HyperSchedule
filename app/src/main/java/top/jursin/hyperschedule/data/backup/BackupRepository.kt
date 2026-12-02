@@ -3,6 +3,9 @@ package top.jursin.hyperschedule.data.backup
 import android.content.Context
 import androidx.core.content.edit
 import androidx.room.withTransaction
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import top.jursin.hyperschedule.data.db.AppDatabase
 import top.jursin.hyperschedule.data.db.entity.CourseTimeBinding
 import top.jursin.hyperschedule.data.importer.edu.EduFavoritePrefsName
@@ -18,9 +21,7 @@ import java.security.MessageDigest
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
+
 
 private const val BACKUP_EXTENSION = ".json"
 
@@ -46,13 +47,11 @@ data class BackupFile(
     val size: Long,
 )
 
-/** 恢复结果 */
 data class RestoreResult(
     val tableCount: Int,
     val courseCount: Int,
 )
 
-/** 换目录搬运结果 */
 data class MigrateResult(
     val moved: Int,
     val failed: Int,
@@ -159,7 +158,10 @@ class BackupRepository(
     }
 
     /** 内容指纹，用于「内容没变就不重复备份」 */
-    fun fingerprint(payload: BackupPayload): String = sha256(encode(payload.contentKey()))
+    fun fingerprint(payload: BackupPayload): String =
+        MessageDigest.getInstance("SHA-256")
+            .digest(encode(payload.contentKey()).toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
 
     /** 由快照自身的时间生成文件名，本地与云端同名 */
     fun fileName(payload: BackupPayload): String {
@@ -237,15 +239,11 @@ class BackupRepository(
         val name = fileName(payload)
         client.upload(name, encode(payload))
         if (keep != BackupSettings.KEEP_UNLIMITED) {
-            val failures =
-                existing
-                    .drop((keep - 1).coerceAtLeast(0))
-                    .mapNotNull { file ->
-                        runCatching { client.delete(file.name) }.exceptionOrNull()?.let { file.name to it }
-                    }
-            if (failures.isNotEmpty()) {
-                throw BackupCleanupException("备份已上传，但清理旧备份失败：${failures.joinToString { it.first }}")
-            }
+            deleteOldBackups(
+                existing.drop((keep - 1).coerceAtLeast(0)).map { it.name },
+                delete = { client.delete(it) },
+                hint = "备份已上传，但清理旧备份失败",
+            )
         }
         return name
     }
@@ -363,25 +361,33 @@ class BackupRepository(
         appContext.getSharedPreferences(name, Context.MODE_PRIVATE).edit { putAll(snapshot) }
     }
 
-    /** 只删本应用命名的文件，目录里的其它东西一概不碰 */
-    private fun prune(dir: BackupDir, keep: Int) {
-        if (keep == BackupSettings.KEEP_UNLIMITED) return
+    /** 逐个删除旧备份，失败汇总后抛 [BackupCleanupException] */
+    private suspend fun deleteOldBackups(
+        names: List<String>,
+        delete: suspend (String) -> Unit,
+        hint: String,
+    ) {
         val failures =
-            dir.list()
-            .filter { BACKUP_FILE_NAME.matches(it.name) }
-            .sortedByDescending { it.name }
-            .drop(keep.coerceAtLeast(1))
-            .mapNotNull { entry ->
-                runCatching { dir.delete(entry.name) }.exceptionOrNull()?.let { entry.name to it }
+            names.mapNotNull { name ->
+                runCatching { delete(name) }.exceptionOrNull()?.let { name to it }
             }
         if (failures.isNotEmpty()) {
-            throw BackupCleanupException("备份已保存，但清理旧备份失败：${failures.joinToString { it.first }}")
+            throw BackupCleanupException("$hint：${failures.joinToString { it.first }}")
         }
     }
 
-    private fun sha256(text: String): String {
-        val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
-        return digest.joinToString("") { "%02x".format(it) }
+    /** 只删本应用命名的文件，目录里的其它东西一概不碰 */
+    private suspend fun prune(dir: BackupDir, keep: Int) {
+        if (keep == BackupSettings.KEEP_UNLIMITED) return
+        deleteOldBackups(
+            dir.list()
+                .filter { BACKUP_FILE_NAME.matches(it.name) }
+                .sortedByDescending { it.name }
+                .drop(keep.coerceAtLeast(1))
+                .map { it.name },
+            delete = { dir.delete(it) },
+            hint = "备份已保存，但清理旧备份失败",
+        )
     }
 
     private companion object {
@@ -397,11 +403,8 @@ internal fun backupFileOf(name: String, size: Long): BackupFile? {
     return BackupFile(name = name, time = time, size = size)
 }
 
-/** 备份时间的展示格式，设置里也直接存这个字符串 */
-val backupTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT)
-
 /** 记备份状态用的当前时间 */
-internal fun stampNow(): String = LocalDateTime.now().format(backupTimeFormatter)
+internal fun stampNow(): String = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT))
 
 /** 列表标题就是文件名去掉扩展名 */
 fun BackupFile.title(): String = name.removeSuffix(BACKUP_EXTENSION)

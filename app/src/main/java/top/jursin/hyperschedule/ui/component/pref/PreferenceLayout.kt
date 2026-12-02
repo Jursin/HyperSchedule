@@ -1,4 +1,4 @@
-package top.jursin.hyperschedule.ui.component
+package top.jursin.hyperschedule.ui.component.pref
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +17,9 @@ import top.jursin.hyperschedule.theme.CardInsidePadding
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.theme.SectionTitleVerticalPadding
 import top.jursin.hyperschedule.theme.useLargeScreenWindow
+import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
+import top.jursin.hyperschedule.ui.component.PageScrollColumn
+import top.jursin.hyperschedule.ui.component.clearFocusOnPress
 import top.jursin.hyperschedule.ui.effect.LocalFabBackdrop
 import top.jursin.hyperschedule.ui.effect.LocalPageGlassBackdrop
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop

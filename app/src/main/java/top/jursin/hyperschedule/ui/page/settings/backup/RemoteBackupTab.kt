@@ -35,8 +35,8 @@ import top.jursin.hyperschedule.data.local.S3Settings
 import top.jursin.hyperschedule.data.local.WebDavSettings
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.component.PasswordMask
-import top.jursin.hyperschedule.ui.component.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
+import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
 import top.jursin.hyperschedule.ui.component.rememberSyncedInput
 import top.yukonga.miuix.kmp.basic.Icon
@@ -45,14 +45,14 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.icon.symbol.Contacts
 import top.yukonga.miuix.kmp.icon.symbol.Folder
 import top.yukonga.miuix.kmp.icon.symbol.Hide
 import top.yukonga.miuix.kmp.icon.symbol.Lock
 import top.yukonga.miuix.kmp.icon.symbol.MapAlbum
 import top.yukonga.miuix.kmp.icon.symbol.Show
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 远端备份页的输入项，WebDAV 与 S3 只有字段不同 */
@@ -261,7 +261,15 @@ private fun RemoteFieldRow(field: RemoteField) {
     }
     val icon = field.icon
     val leadingIcon: (@Composable () -> Unit)? =
-        icon?.let { vector -> { FieldLeadingIcon(vector, field.label, field.iconSize) } }
+        icon?.let { vector ->
+            {
+                Icon(
+                    imageVector = vector,
+                    contentDescription = field.label,
+                    modifier = Modifier.padding(horizontal = 12.dp).size(field.iconSize),
+                )
+            }
+        }
     val trailingIcon: (@Composable () -> Unit)? =
         if (field.secret) {
             {
@@ -304,13 +312,4 @@ private fun RemoteFieldRow(field: RemoteField) {
             )
         }
     }
-}
-
-@Composable
-private fun FieldLeadingIcon(icon: ImageVector, description: String, iconSize: Dp) {
-    Icon(
-        imageVector = icon,
-        contentDescription = description,
-        modifier = Modifier.padding(horizontal = 12.dp).size(iconSize),
-    )
 }

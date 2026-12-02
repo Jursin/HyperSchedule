@@ -14,7 +14,6 @@ import top.yukonga.miuix.kmp.material.GlassColorLayer
 import top.yukonga.miuix.kmp.material.GlassMaterial
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-/** 玻璃浮动按钮 */
 @Composable
 fun GlassFab(
     onClick: () -> Unit,
@@ -34,7 +33,7 @@ fun GlassFab(
     )
 }
 
-/** 与库内默认材质同构，只把底色换成给定主题色 */
+/** 取按钮默认材质，首层填入给定颜色 */
 @Composable
 private fun glassFabMaterial(color: Color): GlassMaterial {
     val base = GlassTopAppBarDefaults.buttonMaterial()

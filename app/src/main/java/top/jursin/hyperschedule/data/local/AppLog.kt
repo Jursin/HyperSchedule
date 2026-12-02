@@ -70,8 +70,6 @@ object AppLog {
 
     fun e(tag: String, message: String, throwable: Throwable?) = emit(Log.ERROR, tag, message, throwable)
 
-    fun dForce(tag: String, message: String) = emit(Log.DEBUG, tag, message, null, force = true)
-
     fun iForce(tag: String, message: String) = emit(Log.INFO, tag, message, null, force = true)
 
     fun onSettingsChanged() {
@@ -138,7 +136,6 @@ object AppLog {
 
     private fun priorityName(priority: Int) =
         when (priority) {
-            Log.VERBOSE -> "VERBOSE"
             Log.DEBUG -> "DEBUG"
             Log.INFO -> "INFO"
             Log.WARN -> "WARN"

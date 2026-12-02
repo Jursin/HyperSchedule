@@ -1,7 +1,9 @@
 package top.jursin.hyperschedule.ui.page.schedule
 
 import android.net.Uri
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.animation.core.animateOffsetAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,9 +11,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -26,19 +30,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.data.local.ScheduleStyle
@@ -48,9 +54,10 @@ import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.MAX_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.currentWeekOf
 import top.jursin.hyperschedule.schedule.parseDateOrNull
-import top.jursin.hyperschedule.schedule.parseMinutes
+import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.component.CheckLabel
 import top.jursin.hyperschedule.ui.component.ConflictDialog
+import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.NumberPickerDialog
 import top.jursin.hyperschedule.ui.component.ProvideBackToNow
 import top.jursin.hyperschedule.ui.component.rememberStretchFling
@@ -69,32 +76,25 @@ import top.jursin.hyperschedule.ui.state.CourseTableData
 import top.jursin.hyperschedule.ui.state.millisToNextTick
 import top.jursin.hyperschedule.ui.state.rememberHolidayPlan
 import top.jursin.hyperschedule.ui.state.rememberSystemTimeChanges
-import java.time.LocalDateTime
-import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
-import top.yukonga.miuix.kmp.glass.GlassFloatingToolbar
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Redo
+import top.yukonga.miuix.kmp.icon.symbol.Undo
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
-import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import java.time.LocalDateTime
+import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 /** 空格「+」出现后自动收起的时长 */
 private const val PendingCellLifeMs = 3_000L
-
-/** 长按课程卡后工具栏的目标 */
-private data class CourseActionTarget(val course: Course, val week: Int, val anchor: Rect)
 
 @Composable
 fun SchedulePage(
@@ -218,7 +218,6 @@ fun SchedulePage(
     var deleteTarget by remember { mutableStateOf<CourseActionTarget?>(null) }
     var deleteAllSlots by remember { mutableStateOf(false) }
     var pageWindowBounds by remember { mutableStateOf(Rect.Zero) }
-    var toolbarSize by remember { mutableStateOf(IntSize.Zero) }
     var topPaddingDp by remember { mutableStateOf(0.dp) }
 
     LaunchedEffect(viewingPage) {
@@ -539,104 +538,21 @@ fun SchedulePage(
         )
         val action = courseAction
         if (action != null) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .pointerInput(Unit) { detectTapGestures { courseAction = null } },
+            CourseActionToolbar(
+                action = action,
+                allCourses = allCourses,
+                sectionTimes = sectionTimes,
+                pageWindowBounds = pageWindowBounds,
+                topPaddingDp = topPaddingDp,
+                blurBackdrop = blurBackdrop,
+                onDismiss = { courseAction = null },
+                onEdit = onEditCourse,
+                onDelete = {
+                    deleteAllSlots = false
+                    deleteTarget = it
+                    courseAction = null
+                },
             )
-            val density = LocalDensity.current
-            val gapPx = with(density) { 8.dp.toPx() }
-            val insetX = with(density) { 12.dp.toPx() }
-            val topLimitPx = with(density) { topPaddingDp.toPx() + gapPx }
-            val (gapAbove, gapBelow) =
-                remember(action, allCourses, sectionTimes) {
-                    fun minutesOf(course: Course): Pair<Int, Int>? {
-                        if (course.isCustomTime) {
-                            val start = parseMinutes(course.customStartTime) ?: return null
-                            val end = parseMinutes(course.customEndTime) ?: return null
-                            return (start to end).takeIf { end > start }
-                        }
-                        val first = sectionTimes.getOrNull((course.startSection ?: 1) - 1) ?: return null
-                        val last = sectionTimes.getOrNull((course.endSection ?: course.startSection ?: 1) - 1) ?: return null
-                        val start = parseMinutes(first.first) ?: return null
-                        val end = parseMinutes(last.second) ?: return null
-                        return (start to end).takeIf { end > start }
-                    }
-                    val self = minutesOf(action.course) ?: return@remember true to true
-                    val peers =
-                        allCourses.map { it.course }.filter {
-                            it.day == action.course.day && it.id != action.course.id
-                        }
-                    val blockedAbove =
-                        peers.any { c ->
-                            val r = minutesOf(c) ?: return@any false
-                            r.second <= self.first && self.first - r.second < 55
-                        }
-                    val blockedBelow =
-                        peers.any { c ->
-                            val r = minutesOf(c) ?: return@any false
-                            r.first >= self.second && r.first - self.second < 55
-                        }
-                    !blockedAbove to !blockedBelow
-                }
-            GlassFloatingToolbar(
-                modifier =
-                    Modifier
-                        .onSizeChanged { toolbarSize = it }
-                        .offset {
-                            val w = toolbarSize.width.toFloat()
-                            val h = toolbarSize.height.toFloat()
-                            val cardLeft = action.anchor.left - pageWindowBounds.left
-                            val cardRight = action.anchor.right - pageWindowBounds.left
-                            val cardTop = action.anchor.top - pageWindowBounds.top
-                            val cardBottom = action.anchor.bottom - pageWindowBounds.top
-                            val maxX = (pageWindowBounds.width - gapPx - w).coerceAtLeast(gapPx)
-                            val maxY = (pageWindowBounds.height - gapPx - h).coerceAtLeast(gapPx)
-                            val left = cardLeft - insetX
-                            val right = cardRight - w + insetX
-                            val x =
-                                when {
-                                    left in gapPx..maxX -> left
-                                    right in gapPx..maxX -> right
-                                    else -> left.coerceIn(gapPx, maxX)
-                                }
-                            val above = cardTop - h
-                            val fitsAbove = above in topLimitPx..maxY
-                            val fitsBelow = cardBottom in topLimitPx..maxY
-                            val hasAbove = fitsAbove && (gapAbove || !fitsBelow)
-                            val hasBelow = fitsBelow && (gapBelow || !fitsAbove)
-                            val y =
-                                (if (hasBelow && !hasAbove) cardBottom else above)
-                                    .coerceIn(topLimitPx.coerceAtMost(maxY), maxY)
-                            IntOffset(x.toInt(), y.toInt())
-                        },
-                backdrop = blurBackdrop,
-                cornerRadius = 20.dp,
-            ) {
-                Row(
-                    modifier = Modifier.padding(8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    IconButton(
-                        onClick = {
-                            onEditCourse(action.course)
-                            courseAction = null
-                        },
-                    ) {
-                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit), contentDescription = "编辑课程")
-                    }
-                    IconButton(
-                        onClick = {
-                            deleteAllSlots = false
-                            deleteTarget = action
-                            courseAction = null
-                        },
-                    ) {
-                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete), contentDescription = "删除时段")
-                    }
-                }
-            }
         }
     }
 
@@ -736,3 +652,102 @@ fun SchedulePage(
         )
     }
 }
+
+/** 撤销/重做按钮，栈为空时对应按钮不出现 */
+@Composable
+internal fun HistoryFabColumn(
+    canUndo: Boolean,
+    canRedo: Boolean,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(SectionSpacing),
+    ) {
+        if (canUndo) {
+            GlassFab(
+                onClick = onUndo,
+                color = MiuixTheme.colorScheme.secondaryVariant,
+            ) {
+                Icon(
+                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Undo),
+                    contentDescription = "撤销",
+                    tint = MiuixTheme.colorScheme.onSecondaryVariant,
+                )
+            }
+        }
+        if (canRedo) {
+            GlassFab(
+                onClick = onRedo,
+                color = MiuixTheme.colorScheme.secondaryVariant,
+            ) {
+                Icon(
+                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Redo),
+                    contentDescription = "重做",
+                    tint = MiuixTheme.colorScheme.onSecondaryVariant,
+                )
+            }
+        }
+    }
+}
+
+/** 拖动浮层里只有跨格才变的部分 */
+internal data class DragVisual(
+    val course: Course,
+    // 落点预览左上角，null 表示无效
+    val previewOrigin: Offset?,
+    val width: Dp,
+    val height: Dp,
+)
+
+@Composable
+internal fun ScheduleDragLayer(
+    visualProvider: () -> DragVisual?,
+    // 跟手位移在布局/绘制阶段求值
+    cardOrigin: () -> Offset,
+    style: ScheduleStyle,
+) {
+    val visual = visualProvider() ?: return
+    // 预览用短动画跟随
+    val preview by
+        animateOffsetAsState(
+            targetValue = visual.previewOrigin ?: Offset.Zero,
+            animationSpec = tween(durationMillis = 110),
+            label = "dragPreview",
+        )
+    if (visual.previewOrigin != null) {
+        // 只有落到卡片后面还没跟上时才看得见
+        Box(
+            modifier =
+                Modifier
+                    .offset { preview.toIntOffset() }
+                    .size(width = visual.width, height = visual.height)
+                    .padding(2.dp)
+                    .clip(RoundedCornerShape(style.cardCorner.dp))
+                    .graphicsLayer {
+                        val lag = (preview - cardOrigin()).getDistance()
+                        alpha = (lag / 48f).coerceIn(0f, 1f) * 0.12f
+                    }
+                    .background(MiuixTheme.colorScheme.onSurface),
+        )
+    }
+    Box(
+        modifier =
+            Modifier
+                .offset { cardOrigin().toIntOffset() }
+                .size(width = visual.width, height = visual.height),
+    ) {
+        ScheduleCourseCard(
+            course = visual.course,
+            style = style,
+            isCurrentWeek = true,
+            heightOverride = visual.height,
+            modifier = Modifier.matchParentSize(),
+        )
+    }
+}
+
+private fun Offset.toIntOffset(): IntOffset = IntOffset(x.roundToInt(), y.roundToInt())

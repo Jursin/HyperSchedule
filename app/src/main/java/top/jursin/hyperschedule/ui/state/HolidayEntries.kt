@@ -3,14 +3,14 @@ package top.jursin.hyperschedule.ui.state
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import top.jursin.hyperschedule.data.model.HolidayEntry
 import top.jursin.hyperschedule.data.repository.HolidayRepository
 import top.jursin.hyperschedule.schedule.HolidayPlan
 import top.jursin.hyperschedule.schedule.MAX_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.weekDatesOf
 import java.time.LocalDate
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 
 /** 订阅学期覆盖到的年份的节假日，没设开学日期就没有日期可比，返回空 */
 @Composable

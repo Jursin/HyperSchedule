@@ -6,14 +6,14 @@ import android.app.NotificationManager
 import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Bundle
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import top.jursin.hyperschedule.MainActivity
 import top.jursin.hyperschedule.R
 import java.time.LocalDateTime
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 
 internal object SuperIsland {
 
@@ -46,7 +46,6 @@ internal object SuperIsland {
 
     fun isSupported(): Boolean = supported
 
-    /** 设备支持且 Shizuku 授权在手才能发岛 */
     fun canPost(): Boolean = isSupported() && ShizukuAccess.hasPermission
 
     fun notifyPreClass(context: Context, course: DayCourse, now: LocalDateTime): Boolean {

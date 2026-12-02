@@ -22,14 +22,12 @@ import top.jursin.hyperschedule.theme.SelectCellFontSize
 import top.jursin.hyperschedule.theme.SelectCellHeight
 import top.jursin.hyperschedule.theme.SelectCellSpacing
 import top.jursin.hyperschedule.theme.subtleFillColor
-import kotlin.math.max
-import kotlin.math.min
+import top.jursin.hyperschedule.ui.component.DAY_NAMES
+import top.jursin.hyperschedule.ui.component.cellDragSelect
+import top.jursin.hyperschedule.ui.component.dayLabel
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.jursin.hyperschedule.ui.component.DAY_NAMES
-import top.jursin.hyperschedule.ui.component.dayLabel
-import top.jursin.hyperschedule.ui.component.cellDragSelect
 
 /** 星期的单字写法，格子窄，只放得下一个字 */
 private val WeekdayShortNames = listOf("一", "二", "三", "四", "五", "六", "日")
@@ -64,8 +62,6 @@ fun WeekdaySelectGrid(
         return if (col in WeekdayShortNames.indices) col + 1 else null
     }
 
-    fun rangeSelection(anchor: Int, target: Int): Set<Int> = (min(anchor, target)..max(anchor, target)).toSet()
-
     Row(
         modifier =
             modifier
@@ -78,7 +74,7 @@ fun WeekdaySelectGrid(
                     selection = { selected },
                     onTap = onToggle,
                     onRange = { anchor, target, add, base ->
-                        val range = rangeSelection(anchor, target)
+                        val range = (minOf(anchor, target)..maxOf(anchor, target)).toSet()
                         onReplace(if (add) base + range else base - range)
                     },
                 ),

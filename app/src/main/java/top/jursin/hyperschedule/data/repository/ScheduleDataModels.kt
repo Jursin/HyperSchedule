@@ -1,5 +1,9 @@
 package top.jursin.hyperschedule.data.repository
 
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 import top.jursin.hyperschedule.data.db.entity.CourseTable
 import top.jursin.hyperschedule.data.db.entity.CourseTimeBinding
 import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock
@@ -11,10 +15,6 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
 
 /** 今天，跨零点发一次，让按日期生效的组合规则自动切换 */
 internal val todayFlow: Flow<LocalDate> =

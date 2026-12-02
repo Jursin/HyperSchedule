@@ -1,16 +1,6 @@
 package top.jursin.hyperschedule.data.push
 
 import android.content.Context
-import top.jursin.hyperschedule.data.db.entity.Course
-import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
-import top.jursin.hyperschedule.data.db.entity.TimeSlot
-import top.jursin.hyperschedule.data.db.entity.TimeTable
-import top.jursin.hyperschedule.data.importer.normalizePosition
-import top.jursin.hyperschedule.data.local.AppLog
-import top.jursin.hyperschedule.data.model.HolidayEntry
-import top.jursin.hyperschedule.schedule.HolidayPlan
-import top.jursin.hyperschedule.schedule.formatMinutes
-import top.jursin.hyperschedule.schedule.parseMinutes
 import com.xiaomi.xms.wearable.Wearable
 import com.xiaomi.xms.wearable.auth.Permission
 import com.xiaomi.xms.wearable.exception.AppNotInstalledException
@@ -20,9 +10,6 @@ import com.xiaomi.xms.wearable.exception.SignatureVerifyFailedException
 import com.xiaomi.xms.wearable.message.OnMessageReceivedListener
 import com.xiaomi.xms.wearable.node.Node
 import com.xiaomi.xms.wearable.tasks.Task
-import java.time.LocalDate
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -30,8 +17,20 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import top.jursin.hyperschedule.data.db.entity.Course
+import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
+import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock.Companion.DAY_COUNT
+import top.jursin.hyperschedule.data.db.entity.TimeSlot
+import top.jursin.hyperschedule.data.db.entity.TimeTable
+import top.jursin.hyperschedule.data.importer.normalizePosition
+import top.jursin.hyperschedule.data.local.AppLog
+import top.jursin.hyperschedule.data.model.HolidayEntry
+import top.jursin.hyperschedule.schedule.HolidayPlan
+import top.jursin.hyperschedule.schedule.normalizeClock
+import java.time.LocalDate
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
-private const val TAG = "WearPush"
 
 /** 设备可识别的课表结构，字段即发送白名单 */
 @Serializable
@@ -104,10 +103,7 @@ fun parseWearDeviceInfo(bytes: ByteArray): WearDeviceInfo? =
     }.getOrNull()
 
 /** 统一格式并把非法值当作未设置 */
-private fun String?.normalizedClock(): String? {
-    val minutes = parseMinutes(this?.trim()) ?: return null
-    return if (minutes in 0..23 * 60 + 59) formatMinutes(minutes) else null
-}
+private fun String?.normalizedClock(): String? = normalizeClock(this)
 
 fun buildWearSchedule(
     courses: List<CourseWithWeeks>,
@@ -176,7 +172,7 @@ private fun holidayTargets(
 ): Map<Int, List<Pair<Int, Int>>> {
     val targets = HashMap<Int, MutableList<Pair<Int, Int>>>()
     for (week in 1..lastWeek) {
-        for (day in 1..7) {
+        for (day in 1..DAY_COUNT) {
             val cell = plan.of(week, day)
             val key = week * 10 + day
             if (cell.holiday) {
@@ -197,7 +193,7 @@ private fun Course.toWearCourse(
     weeks: List<Int>,
 ): WearCourse? {
     val courseName = name.trim()
-    if (courseName.isEmpty() || day !in 1..7 || weeks.isEmpty()) return null
+    if (courseName.isEmpty() || day !in 1..DAY_COUNT || weeks.isEmpty()) return null
     val teacherText = teacher.trim().takeIf { it.isNotEmpty() }
     val positionText = position.normalizePosition().takeIf { it.isNotEmpty() }
     val remarkText = remark?.trim()?.takeIf { it.isNotEmpty() }
@@ -298,7 +294,7 @@ private suspend fun <T : Any> Task<T>.await(): T? =
 
 /** 把穿戴 SDK 抛出的异常翻译成可读原因，原始信息同时打到 logcat */
 fun describeWearError(error: Throwable): String {
-    AppLog.w(TAG, "穿戴接口失败：${error.javaClass.simpleName} ${error.message}", error)
+    AppLog.w("WearPush", "穿戴接口失败：${error.javaClass.simpleName} ${error.message}", error)
     return when (error) {
         is SignatureVerifyFailedException -> "快应用签名与本应用不一致"
         is AppNotInstalledException -> "未安装快应用"

@@ -75,6 +75,16 @@ fun parseMinutes(time: String?): Int? {
 /** 当天第几分钟 → "HH:mm" */
 fun formatMinutes(minutes: Int): String = "%02d:%02d".format(minutes / 60, minutes % 60)
 
+/** "H:mm"/"HH:mm" → 补零的 "HH:mm"，无法解析或越界返回 null */
+fun normalizeClock(raw: String?): String? {
+    val parts = raw?.trim()?.split(':') ?: return null
+    if (parts.size < 2) return null
+    val hour = parts[0].toIntOrNull() ?: return null
+    val minute = parts[1].toIntOrNull() ?: return null
+    if (hour !in 0..23 || minute !in 0..59) return null
+    return "%02d:%02d".format(hour, minute)
+}
+
 /** 时间区间 */
 fun timeRangeText(start: String, end: String): String = "$start – $end"
 

@@ -26,18 +26,18 @@ import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
 import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
-import top.yukonga.miuix.kmp.glass.glass as miuixGlass
 import top.yukonga.miuix.kmp.glass.glassShadow
 import top.yukonga.miuix.kmp.material.GlassColorBlendMode
 import top.yukonga.miuix.kmp.material.GlassColorLayer
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.material.GlassMaterial
-import top.yukonga.miuix.kmp.material.GlassStyle
 import top.yukonga.miuix.kmp.material.GlassMaterials
 import top.yukonga.miuix.kmp.material.GlassShadow
 import top.yukonga.miuix.kmp.material.GlassShape
+import top.yukonga.miuix.kmp.material.GlassStyle
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.glass.glass as miuixGlass
 
 /** 页面级玻璃采样层 */
 val LocalPageGlassBackdrop = staticCompositionLocalOf<Backdrop?> { null }
@@ -56,11 +56,6 @@ fun rememberAppBlurBackdrop(enabled: Boolean): LayerBackdrop? {
     val wallpaper = LocalWallpaper.current?.takeIf { !LocalInsideFloatingWindow.current }
     return rememberPageBackdrop(enabled, wallpaper)
 }
-
-
-/** 玻璃面的壁纸采样源 */
-@Composable
-private fun wallpaperGlass(): Backdrop? = LocalWallpaper.current?.glassBackdrop
 
 /** 顶栏糊带的模糊半径（dp） */
 internal const val AppBarBandBlurRadius = 20f
@@ -94,7 +89,7 @@ fun Modifier.navBarBlur(
 /** 卡片在壁纸上的底，没壁纸时不加 */
 @Composable
 fun Modifier.cardSurface(corner: CornerSize): Modifier {
-    val backdrop = wallpaperGlass() ?: return this
+    val backdrop = LocalWallpaper.current?.glassBackdrop ?: return this
     return glass(backdrop, corner, MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f))
 }
 

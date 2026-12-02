@@ -18,9 +18,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 import java.time.LocalTime
 import kotlin.math.abs
-import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 /** 前台核对墙钟的间隔 */

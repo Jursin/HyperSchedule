@@ -11,8 +11,8 @@ import androidx.compose.ui.Modifier
 import top.jursin.hyperschedule.data.local.MAX_WALLPAPER_BLUR
 import top.jursin.hyperschedule.data.local.WALLPAPER_BLUR_STEP
 import top.jursin.hyperschedule.theme.CardItemPadding
-import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.BasicComponent
+import kotlin.math.roundToInt
 
 /** 壁纸分组，两个外观抽屉共用 */
 @Composable

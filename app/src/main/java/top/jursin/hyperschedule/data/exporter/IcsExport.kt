@@ -2,6 +2,7 @@ package top.jursin.hyperschedule.data.exporter
 
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
+import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock.Companion.DAY_COUNT
 import top.jursin.hyperschedule.data.db.entity.TimeSlot
 import top.jursin.hyperschedule.data.model.HolidayEntry
 import top.jursin.hyperschedule.data.repository.HolidayRepository
@@ -29,7 +30,7 @@ internal data class ExportEvent(
     val description: String,
 )
 
-/** 逐周展开成日记事，放假不写，同一天按实际上课时刻排 */
+/** 逐周展开成日历事件，放假不写，同一天按实际上课时刻排 */
 internal fun TableExportData.expandEvents(entries: List<HolidayEntry>): List<ExportEvent> {
     val start = startDate ?: error("请先设置开学日期")
     val weeks = lastWeek
@@ -43,7 +44,7 @@ internal fun TableExportData.expandEvents(entries: List<HolidayEntry>): List<Exp
     val events = ArrayList<ExportEvent>()
     for (week in 1..weeks) {
         val dates = weekDatesOf(start, week)
-        for (day in 1..7) {
+        for (day in 1..DAY_COUNT) {
             val cell = plan.of(week, day)
             if (cell.holiday) continue
             val date = dates[day - 1]

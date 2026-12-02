@@ -5,6 +5,7 @@ import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.MAX_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.currentWeekOf
 import top.jursin.hyperschedule.schedule.formatMinutes
+import top.jursin.hyperschedule.schedule.normalizeClock
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.schedule.semesterStartMonday
 import java.time.LocalDate
@@ -217,7 +218,7 @@ object IcsImport {
         return teacher to remark
     }
 
-    private fun normalizeIcsTime(raw: String): String? = parseMinutes(raw)?.let(::formatMinutes)
+    private fun normalizeIcsTime(raw: String): String? = normalizeClock(raw)
 
     /** 展开每周重复规则 */
     private fun expandRepeat(base: IcsEvent, rule: String?, excluded: Set<LocalDate>): List<IcsEvent> {

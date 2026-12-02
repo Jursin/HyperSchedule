@@ -1,6 +1,9 @@
 package top.jursin.hyperschedule.data.importer.share
 
-import top.jursin.hyperschedule.data.local.AppLog
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock
+import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock.Companion.DAY_COUNT
 import top.jursin.hyperschedule.data.importer.ComboScheduleJson
 import top.jursin.hyperschedule.data.importer.CourseJson
 import top.jursin.hyperschedule.data.importer.CourseTableConfigJson
@@ -8,11 +11,11 @@ import top.jursin.hyperschedule.data.importer.CourseTableJson
 import top.jursin.hyperschedule.data.importer.PublicScheduleJson
 import top.jursin.hyperschedule.data.importer.SpecialJson
 import top.jursin.hyperschedule.data.importer.TimeSlotJson
+import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import java.net.URLEncoder
 import java.time.LocalDate
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
+
 
 internal object NexioShare {
     private const val BASE_URL = "https://nexioschedule.icu/api/share"
@@ -67,9 +70,6 @@ internal object NexioShare {
         )
     }
 }
-
-/** 课程备注上限 */
-private const val REMARK_MAX = 300
 
 /** 公共作息缺单节时长时的兜底 */
 private const val FALLBACK_DURATION = 90
@@ -178,7 +178,7 @@ private fun NexioCourse.resolveRemark(): String? {
                     )
             }
         }
-    return parts.joinToString("；").take(REMARK_MAX).takeIf { it.isNotEmpty() }
+    return parts.joinToString("；").take(300).takeIf { it.isNotEmpty() }
 }
 
 /** 上午/下午节数，决定各时段在全局节次里的起点 */
@@ -246,11 +246,9 @@ private fun NexioTimes?.rawSlots(counts: PeriodCounts): List<ShareSlot> {
 
 /** 节次骨架：空节次不落库，其余重排成 1..n，并记下原始编号到新编号的映射 */
 private class SlotLayout private constructor(
-    private val mapping: Map<Int, Int>,
+    val mapping: Map<Int, Int>,
     val timeSlots: List<TimeSlotJson>,
 ) {
-    fun remap(number: Int): Int? = if (mapping.isEmpty()) number else mapping[number]
-
     fun remapRuns(
         start: Int,
         end: Int,
@@ -302,8 +300,9 @@ private fun NexioRoutine.slots(
             val period = key.substringBefore('_')
             if (period !in PeriodNames) return@mapNotNull null
             val index = key.substringAfter('_', "").toIntOrNull() ?: return@mapNotNull null
-            val number = layout.remap((offsetOf(period, counts) ?: return@mapNotNull null) + index)
-                ?: return@mapNotNull null
+            val rawNumber = (offsetOf(period, counts) ?: return@mapNotNull null) + index
+            val number =
+                (if (layout.mapping.isEmpty()) rawNumber else layout.mapping[rawNumber]) ?: return@mapNotNull null
             val start = normalizeTime(value.substringBefore('-')) ?: return@mapNotNull null
             val end = normalizeTime(value.substringAfter('-', "")) ?: return@mapNotNull null
             TimeSlotJson(number = number, startTime = start, endTime = end, alias = sectionNames[key]?.takeIf { it.isNotBlank() })
@@ -337,22 +336,14 @@ private fun List<NexioSpecialBlock>?.toSpecials(): List<SpecialJson>? {
             if (blockName.isEmpty()) emptyList() else listOf(SpecialJson(blockName, start, end, ""))
         } else {
             items.mapNotNull { item ->
-                val days = encodeDays(item.startDay, item.endDay) ?: return@mapNotNull null
+                if (item.startDay !in 1..DAY_COUNT || item.endDay !in item.startDay..DAY_COUNT) return@mapNotNull null
+                val days = SpecialTimeBlock.encodeDays((item.startDay..item.endDay).toSet())
                 val name = item.name.trim().ifBlank { blockName }
                 if (name.isEmpty()) return@mapNotNull null
                 SpecialJson(name, start, end, days)
             }
         }
     }
-}
-
-private fun encodeDays(
-    startDay: Int,
-    endDay: Int,
-): String? {
-    if (startDay !in 1..7 || endDay !in startDay..7) return null
-    val days = (startDay..endDay).toSet()
-    return if (days.size >= 7) "" else days.sorted().joinToString(",")
 }
 
 /** 该作息在指定年份的生效日 */
@@ -362,7 +353,7 @@ private fun NexioRoutine.startDateIn(year: Int): LocalDate? {
     return LocalDate.of(year, month, day)
 }
 
-/** 多套作息展开成本项目的组合作息 */
+/** 多套作息展开成 ComboScheduleJson */
 private fun List<NexioRoutine>.toCombo(
     layout: SlotLayout,
     counts: PeriodCounts,

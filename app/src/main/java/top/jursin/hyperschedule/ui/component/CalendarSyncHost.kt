@@ -10,8 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import top.jursin.hyperschedule.data.exporter.CalendarSync
 import kotlinx.coroutines.launch
+import top.jursin.hyperschedule.data.exporter.CalendarSync
 
 /** 长按 ICS 导出条目触发，[request] 打开确认弹窗 */
 @Stable

@@ -28,13 +28,13 @@ import top.yukonga.miuix.kmp.basic.SwitchDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.preference.ArrowPreference as MiuixArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference as MiuixSwitchPreference
 
-/** 设置条目，参数与上游同名组件一致，只把默认 insideMargin 换成 [CardItemPadding] */
+/** 设置条目，支持可选长按，默认内边距为 [CardItemPadding] */
 @Composable
 fun ArrowPreference(
     title: String,
@@ -68,7 +68,7 @@ fun ArrowPreference(
         )
         return
     }
-    // 长按只在外面旁听，点击仍交给条目本身，按下效果与其它条目一致
+    // 长按只在外层旁听，点击仍交给条目本身
     val held = remember { booleanArrayOf(false) }
     val onHold = rememberUpdatedState {
         held[0] = true
@@ -190,7 +190,6 @@ fun SwitchPreference(
     )
 }
 
-/** 下拉选择 */
 @Composable
 fun DropdownPreference(
     title: String,

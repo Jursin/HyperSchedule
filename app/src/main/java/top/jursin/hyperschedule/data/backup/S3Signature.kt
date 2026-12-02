@@ -94,8 +94,8 @@ internal object S3Signature {
         return mac.doFinal(data.toByteArray(Charsets.UTF_8))
     }
 
-    internal fun sha256Hex(bytes: ByteArray): String =
-        MessageDigest.getInstance("SHA-256").digest(bytes).toHex()
+    private fun sha256Hex(data: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(data).joinToString("") { "%02x".format(it) }
 
     private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
 

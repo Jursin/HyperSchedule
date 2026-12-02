@@ -7,10 +7,6 @@ import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import top.jursin.hyperschedule.data.local.AppLog
-import top.jursin.hyperschedule.getAppVersion
-import top.jursin.hyperschedule.reminder.ShizukuAccess
-import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +14,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.data.local.AppLog
+import top.jursin.hyperschedule.getAppVersion
+import top.jursin.hyperschedule.reminder.ShizukuAccess
+import java.io.File
 
 sealed interface UpdateDialogState {
     data object None : UpdateDialogState
