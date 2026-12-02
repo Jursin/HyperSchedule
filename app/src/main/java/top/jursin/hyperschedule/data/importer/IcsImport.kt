@@ -5,10 +5,12 @@ import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.MAX_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.currentWeekOf
 import top.jursin.hyperschedule.schedule.formatMinutes
+import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.schedule.semesterStartMonday
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 
 /** 把 ICS 日历反解成本应用的课表结构 */
 object IcsImport {
@@ -36,9 +38,12 @@ object IcsImport {
                 LessonKey(
                     name = event.name,
                     location = event.location,
+                    teacher = event.teacher,
                     day = event.date.dayOfWeek.value,
                     startMinutes = event.startMinutes,
                     endMinutes = event.endMinutes,
+                    customStart = event.customStart,
+                    customEnd = event.customEnd,
                 )
             grouped.getOrPut(key) { mutableListOf() } += event.copy(week = week)
         }
@@ -48,17 +53,33 @@ object IcsImport {
             grouped.map { (key, list) ->
                 // 时间正好对得上目标课表的节次时还原成节次课程，对不上才留自定义时间
                 val sections = matchSections(slots, key.startMinutes, key.endMinutes)
+                val customStart =
+                    list.firstNotNullOfOrNull { it.customStart }
+                        ?: if (sections == null) formatMinutes(key.startMinutes) else null
+                val rawEnd =
+                    list.firstNotNullOfOrNull { it.customEnd }
+                        ?: if (sections == null) formatMinutes(key.endMinutes.coerceAtMost(1439)) else null
+                // 跨午夜事件没有可落库的「次日时刻」，夹到当天末尾，避免导入时被校验拒绝
+                val customEnd =
+                    if (customStart != null && rawEnd != null &&
+                        parseMinutes(rawEnd)?.let { end -> parseMinutes(customStart)?.let { end <= it } } == true
+                    ) {
+                        "23:59"
+                    } else {
+                        rawEnd
+                    }
                 CourseJson(
                     name = key.name,
+                    teacher = key.teacher,
                     position = key.location,
                     day = key.day,
                     startSection = sections?.first,
                     endSection = sections?.second,
                     weeks = list.mapNotNull { it.week }.toSortedSet().toList(),
-                    isCustomTime = sections == null,
-                    customStartTime = if (sections == null) formatMinutes(key.startMinutes) else null,
-                    customEndTime = if (sections == null) formatMinutes(key.endMinutes) else null,
-                    remark = list.firstNotNullOfOrNull { it.remark() },
+                    isCustomTime = (customStart != null && customEnd != null) || sections == null,
+                    customStartTime = customStart,
+                    customEndTime = customEnd,
+                    remark = list.firstNotNullOfOrNull { it.detail?.takeIf { value -> value.isNotBlank() } },
                 )
             }
         val totalWeeks = courses.flatMap { it.weeks }.max()
@@ -127,25 +148,76 @@ object IcsImport {
         val endProperty = properties.getName("DTEND") ?: return emptyList()
         val start = parseDateTime(startProperty.first, startProperty.second) ?: return emptyList()
         val end = parseDateTime(endProperty.first, endProperty.second) ?: return emptyList()
-        // 跨天与全天事件不是正常一节课，直接跳过
-        if (end.toLocalDate() != start.toLocalDate()) return emptyList()
+
         val startMinutes = start.hour * 60 + start.minute
-        val endMinutes = end.hour * 60 + end.minute
-        if (endMinutes <= startMinutes) return emptyList()
+        var endMinutes = end.hour * 60 + end.minute
+        val days = ChronoUnit.DAYS.between(start.toLocalDate(), end.toLocalDate())
+        when (days) {
+            0L if endMinutes > startMinutes -> Unit
+            0L -> endMinutes += 1440
+            1L if endMinutes <= startMinutes -> endMinutes += 1440
+            else -> return emptyList()
+        }
+
         val detail = properties.firstValue("DESCRIPTION")?.let(::unescape).orEmpty().trim()
+        val rawLocation = properties.firstValue("LOCATION")?.let(::unescape).orEmpty()
+        val explicitClassroom = properties.firstValue("X-NEXIO-CLASSROOM")?.let(::unescape)?.trim()
+        val explicitTeacher = properties.firstValue("X-NEXIO-TEACHER")?.let(::unescape)?.trim()
+        val customStart = properties.firstValue("X-NEXIO-CUSTOM-START")?.let(::unescape)?.trim()
+        val customEnd = properties.firstValue("X-NEXIO-CUSTOM-END")?.let(::unescape)?.trim()
+        val hasNexioMeta =
+            explicitClassroom != null || explicitTeacher != null || customStart != null || customEnd != null
+
+        val locationParts = if (hasNexioMeta) splitLocation(rawLocation) else rawLocation.trim() to ""
+        val detailParts = splitDetail(detail)
+        val classroom = explicitClassroom?.takeIf { it.isNotBlank() } ?: locationParts.first
+        val teacher =
+            explicitTeacher?.takeIf { it.isNotBlank() }
+                ?: locationParts.second.takeIf { it.isNotBlank() }
+                ?: detailParts.first.orEmpty()
 
         val base =
             IcsEvent(
                 name = name,
-                location = properties.firstValue("LOCATION")?.let(::unescape).orEmpty().normalizePosition(),
-                detail = detail,
+                location = classroom.normalizePosition(),
+                teacher = teacher.trim(),
+                detail = detailParts.second.orEmpty(),
                 date = start.toLocalDate(),
                 startMinutes = startMinutes,
                 endMinutes = endMinutes,
                 week = WeekPattern.find(detail)?.groupValues?.get(1)?.toIntOrNull(),
+                customStart = customStart?.let(::normalizeIcsTime),
+                customEnd = customEnd?.let(::normalizeIcsTime),
             )
         return expandRepeat(base, properties.firstValue("RRULE"), excludedDates(properties))
     }
+
+    private fun splitLocation(raw: String): Pair<String, String> {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return "" to ""
+        return when {
+            raw.startsWith(" ") -> "" to trimmed
+            raw.trimEnd().endsWith(" ") || !raw.contains(" ") -> trimmed to ""
+            else -> {
+                val at = raw.indexOf(' ')
+                raw.substring(0, at).trim() to raw.substring(at + 1).trim()
+            }
+        }
+    }
+
+    private fun splitDetail(detail: String): Pair<String?, String?> {
+        val teacherPrefix = Regex("""老师\s*[:：]\s*(.+)""").find(detail)?.groupValues?.get(1)?.trim()
+        if (!teacherPrefix.isNullOrBlank()) return teacherPrefix to null
+        val parts = detail.split('·').map { it.trim() }
+        if (parts.isEmpty()) return null to null
+        val hasWeek = parts.firstOrNull()?.let { WeekPattern.matches(it) } == true
+        val teacher = if (hasWeek && parts.size >= 2) parts[1].takeIf { it.isNotBlank() } else null
+        val start = if (hasWeek && parts.size >= 2) 2 else if (hasWeek) 1 else 0
+        val remark = parts.drop(start).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { null }
+        return teacher to remark
+    }
+
+    private fun normalizeIcsTime(raw: String): String? = parseMinutes(raw)?.let(::formatMinutes)
 
     /** 展开每周重复规则 */
     private fun expandRepeat(base: IcsEvent, rule: String?, excluded: Set<LocalDate>): List<IcsEvent> {
@@ -231,16 +303,6 @@ object IcsImport {
         return if (first.number <= last.number) first.number to last.number else null
     }
 
-    /** 描述里去掉「第N周」剩下的部分（我们导出的格式是「第N周 · 教师 · 备注」） */
-    private fun IcsEvent.remark(): String? =
-        detail
-            .replace(WeekPattern, "")
-            .split('·')
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .joinToString(" · ")
-            .ifBlank { null }
-
     /** ICS 文本转义，\, \; \\ \n */
     private fun unescape(text: String): String {
         val builder = StringBuilder(text.length)
@@ -270,17 +332,23 @@ object IcsImport {
 private data class LessonKey(
     val name: String,
     val location: String,
+    val teacher: String,
     val day: Int,
     val startMinutes: Int,
     val endMinutes: Int,
+    val customStart: String? = null,
+    val customEnd: String? = null,
 )
 
 private data class IcsEvent(
     val name: String,
     val location: String,
-    val detail: String,
+    val teacher: String = "",
+    val detail: String? = null,
     val date: LocalDate,
     val startMinutes: Int,
     val endMinutes: Int,
     val week: Int? = null,
+    val customStart: String? = null,
+    val customEnd: String? = null,
 )

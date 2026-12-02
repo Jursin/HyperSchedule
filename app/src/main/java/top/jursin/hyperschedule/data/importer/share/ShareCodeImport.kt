@@ -11,8 +11,11 @@ import top.jursin.hyperschedule.schedule.MAX_TOTAL_WEEKS
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
+import kotlin.time.Duration.Companion.milliseconds
 
 /** 分享码来源，三种第三方课表的口令导入 */
 enum class ShareCodeSource(
@@ -54,18 +57,24 @@ object ShareCodeImport {
         source: ShareCodeSource,
         input: String,
     ): ShareCodePayload =
-        withContext(Dispatchers.IO) {
-            val code = extractCode(source, input)
-            require(code.isNotBlank()) { "没有识别到${source.label}的${source.codeName}" }
-            val payload =
-                when (source) {
-                    ShareCodeSource.WakeUp -> ShareCodePayload(WakeUpShare.fetch(code))
-                    ShareCodeSource.StarLink -> ShareCodePayload(StarLinkShare.fetch(code))
-                    ShareCodeSource.Nexio -> NexioShare.fetch(code)
+        try {
+            withTimeout(45_000L.milliseconds) {
+                withContext(Dispatchers.IO) {
+                    val code = extractCode(source, input)
+                    require(code.isNotBlank()) { "没有识别到${source.label}的${source.codeName}" }
+                    val payload =
+                        when (source) {
+                            ShareCodeSource.WakeUp -> ShareCodePayload(WakeUpShare.fetch(code))
+                            ShareCodeSource.StarLink -> ShareCodePayload(StarLinkShare.fetch(code))
+                            ShareCodeSource.Nexio -> NexioShare.fetch(code)
+                        }
+                    payload.table.requireValidForImport()
+                    AppLog.i("ShareImport", "${source.label} 分享码解析成功，${payload.table.courses.size} 门课程")
+                    payload
                 }
-            payload.table.requireValidForImport()
-            AppLog.i("ShareImport", "${source.label} 分享码解析成功，${payload.table.courses.size} 门课程")
-            payload
+            }
+        } catch (_: TimeoutCancellationException) {
+            throw IllegalStateException("导入超时，请重试")
         }
 
     /** 从整段分享文本里挑出口令本体，识别不出时按原文处理 */

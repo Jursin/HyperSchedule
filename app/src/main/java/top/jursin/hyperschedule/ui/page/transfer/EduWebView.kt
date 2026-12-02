@@ -81,7 +81,15 @@ internal fun validatePromptInput(
         onResult(null)
         return
     }
-    webView.evaluateJavascript("$validatorJs(${JSONObject.quote(input)})") { raw ->
+    // 兼容函数名与内联函数表达式两种写法
+    val trimmed = validatorJs.trim()
+    val expression =
+        if (trimmed.startsWith("function") || trimmed.contains("=>")) {
+            "($trimmed)(${JSONObject.quote(input)})"
+        } else {
+            "$trimmed(${JSONObject.quote(input)})"
+        }
+    webView.evaluateJavascript(expression) { raw ->
         val value = runCatching { JSONObject("{\"v\":$raw}").opt("v") }.getOrNull()
         val text = if (value == null || value == JSONObject.NULL) "" else value.toString()
         onResult(if (text.isBlank() || text.equals("false", true)) null else text)

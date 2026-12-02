@@ -34,11 +34,23 @@ internal val EduPromiseBridgeScript =
                 });
             },
             showPrompt: function(title, tip, defaultText, validatorJsFunction) {
+                var validator = validatorJsFunction || '';
+                // 适配脚本可能传的是校验函数名，解析后挂到 window 上供原生回调执行
+                if (typeof validator === 'string' && /^[A-Za-z_$][\w$]*$/.test(validator)) {
+                    var fn = null;
+                    try { fn = eval(validator); }
+                    catch (e) { console.warn("[EduBridge] validator '" + validator + "' not found", e); }
+                    if (typeof fn === 'function') {
+                        window[validator] = fn;
+                    } else {
+                        try { AndroidBridge.showToast("校验器 '" + validator + "' 未找到或不是函数"); } catch (_) {}
+                    }
+                }
                 return new Promise((resolve, reject) => {
                     const promiseId = 'prompt_' + Date.now() + Math.random().toString(36).substring(2);
                     window._androidPromiseResolvers[promiseId] = resolve;
                     window._androidPromiseRejectors[promiseId] = reject;
-                    AndroidBridge.showPrompt(title || '', tip || '', defaultText || '', validatorJsFunction || '', promiseId);
+                    AndroidBridge.showPrompt(title || '', tip || '', defaultText || '', validator, promiseId);
                 });
             },
             showSingleSelection: function(title, items, defaultSelectedIndex) {
