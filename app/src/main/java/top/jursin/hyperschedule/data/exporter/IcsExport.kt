@@ -20,6 +20,17 @@ private const val IcsTimeZone = "Asia/Shanghai"
 private val IcsLocalFormatter = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss")
 private val IcsStampFormatter = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'")
 private val IcsDayFormatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+private val IcsTimeZoneBlock =
+    listOf(
+        "BEGIN:VTIMEZONE",
+        "TZID:$IcsTimeZone",
+        "BEGIN:STANDARD",
+        "DTSTART:19700101T000000Z",
+        "TZOFFSETFROM:+0800",
+        "TZOFFSETTO:+0800",
+        "END:STANDARD",
+        "END:VTIMEZONE",
+    ).joinToString("\r\n", postfix = "\r\n")
 
 internal data class ExportEvent(
     val uid: String,
@@ -123,16 +134,7 @@ private fun minutesToTime(minutes: Int): LocalTime {
     return LocalTime.of(safe / 60, safe % 60)
 }
 
-private fun StringBuilder.appendTimeZone() {
-    append("BEGIN:VTIMEZONE\r\n")
-    append("TZID:").append(IcsTimeZone).append("\r\n")
-    append("BEGIN:STANDARD\r\n")
-    append("DTSTART:19700101T000000Z\r\n")
-    append("TZOFFSETFROM:+0800\r\n")
-    append("TZOFFSETTO:+0800\r\n")
-    append("END:STANDARD\r\n")
-    append("END:VTIMEZONE\r\n")
-}
+private fun StringBuilder.appendTimeZone() = append(IcsTimeZoneBlock)
 
 private fun StringBuilder.appendEvent(
     event: ExportEvent,
@@ -158,4 +160,8 @@ private fun StringBuilder.appendEvent(
 }
 
 private fun escapeIcs(text: String): String =
-    text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+    text
+        .replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\n", "\\n")

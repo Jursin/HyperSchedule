@@ -6,9 +6,9 @@ import android.app.NotificationManager
 import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Bundle
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import top.jursin.hyperschedule.MainActivity
 import top.jursin.hyperschedule.R
 import java.time.LocalDateTime
@@ -34,6 +34,13 @@ internal object SuperIsland {
     /** 上次发过的岛内容，岛自己会走字，同样的内容不必重发 */
     private val lastPosted = ConcurrentHashMap<Int, String>()
     private val supported: Boolean by lazy { readIslandFeature() }
+
+    // 协议字段逐个写出，仅 null 的可选字段省略
+    private val islandJson =
+        Json {
+            encodeDefaults = true
+            explicitNulls = false
+        }
 
     /** 系统属性只能靠隐藏 API 读，读不到就当作不支持 */
     @SuppressLint("PrivateApi")
@@ -114,141 +121,58 @@ internal object SuperIsland {
         collapsedRight: String,
         islandTimeout: Int,
     ): String =
-        buildJsonObject {
-            put(
-                "param_v2",
-                buildJsonObject {
-                    put("business", BUSINESS_TAG)
-                    put("protocol", 1)
-                    // 课中不弹悬浮窗
-                    if (!enableFloat) put("islandFirstFloat", true)
-                    put("enableFloat", enableFloat)
-                    put("updatable", true)
-                    // 岛展开时的呼吸光效
-                    put("outEffectSrc", "outer_glow")
-                    put("reopen", "reopen")
-                    put("sequence", sequence.incrementAndGet())
-                    put("aodTitle", course.name)
-                    put("baseInfo", baseInfo(course.name, course.position))
-                    put(
-                        "picInfo",
-                        buildJsonObject {
-                            put("type", 1)
-                            put("pic", "")
-                        },
-                    )
-                    put("hintInfo", hintInfo(hintContent, timerTarget, nowMillis, course.teacher, dndAction(component)))
-                    put(
-                        "param_island",
-                        buildJsonObject {
-                            put("islandProperty", 1)
-                            put("islandTimeout", islandTimeout)
-                            put(
-                                "bigIslandArea",
-                                buildJsonObject {
-                                    put("templateNo", 2)
-                                    put(
-                                        "imageTextInfoLeft",
-                                        buildJsonObject {
-                                            put("type", 1)
-                                            put("textInfo", textInfo(course.name))
-                                        },
-                                    )
-                                    put("textInfo", textInfo(collapsedRight))
-                                },
-                            )
-                            put(
-                                "smallIslandArea",
-                                buildJsonObject {
-                                    put(
-                                        "picInfo",
-                                        buildJsonObject {
-                                            put("type", 1)
-                                            put("pic", "miui.focus.pic_small")
-                                            put("picDark", "miui.focus.pic_small_dark")
-                                        },
-                                    )
-                                },
-                            )
-                        },
-                    )
-                },
-            )
-        }.toString()
+        islandJson.encodeToString(
+            IslandParams(
+                paramV2 =
+                    IslandContent(
+                        business = BUSINESS_TAG,
+                        islandFirstFloat = if (enableFloat) null else true,
+                        enableFloat = enableFloat,
+                        sequence = sequence.incrementAndGet(),
+                        aodTitle = course.name,
+                        baseInfo = baseInfo(course.name, course.position),
+                        picInfo = ImageInfo(pic = ""),
+                        hintInfo = hintInfo(hintContent, timerTarget, nowMillis, course.teacher, dndAction(component)),
+                        paramIsland =
+                            IslandLayout(
+                                islandTimeout = islandTimeout,
+                                bigIslandArea =
+                                    BigIslandArea(
+                                        imageTextInfoLeft = TextImageInfo(textInfo = textInfo(course.name)),
+                                        textInfo = textInfo(collapsedRight),
+                                    ),
+                                smallIslandArea = SmallIslandArea(),
+                            ),
+                    ),
+            ),
+        )
 
-    private fun baseInfo(title: String, content: String) =
-        buildJsonObject {
-            put("type", 2)
-            put("title", title)
-            put("content", content)
-            put("subTitle", "")
-            put("extraTitle", "")
-            put("specialTitle", "")
-            put("subContent", "")
-            put("picFunction", "")
-            put("showDivider", true)
-            put("showContentDivider", false)
-            put("colorTitle", "#111111")
-            put("colorTitleDark", "#ffffff")
-            put("colorContent", "#333333")
-            put("colorContentDark", "#cccccc")
-        }
+    private fun baseInfo(title: String, content: String) = BaseInfo(title = title, content = content)
 
     private fun hintInfo(
         content: String,
         timerTarget: Long,
         nowMillis: Long,
         teacher: String,
-        action: JsonObject,
+        action: ActionInfo,
     ) =
-        buildJsonObject {
-            put("type", 2)
-            put("title", "")
-            put("content", content)
-            put(
-                "timerInfo",
-                buildJsonObject {
-                    // -1 = 倒计时到 timerWhen
-                    put("timerType", -1)
-                    put("timerWhen", timerTarget)
-                    put("timerTotal", 0L)
-                    put("timerSystemCurrent", nowMillis)
-                },
-            )
-            put("subContent", if (teacher.isBlank()) "" else "教师")
-            put("subTitle", teacher)
-            put("colorTitle", "#222222")
-            put("colorTitleDark", "#eeeeee")
-            put("colorContent", "#666666")
-            put("colorContentDark", "#aaaaaa")
-            put("colorSubTitle", "#222222")
-            put("colorSubTitleDark", "#eeeeee")
-            put("colorSubContent", "#666666")
-            put("colorSubContentDark", "#aaaaaa")
-            put("actionInfo", action)
-        }
+        HintInfo(
+            content = content,
+            timerInfo = TimerInfo(timerWhen = timerTarget, timerSystemCurrent = nowMillis),
+            subContent = if (teacher.isBlank()) "" else "教师",
+            subTitle = teacher,
+            actionInfo = action,
+        )
 
-    private fun textInfo(title: String) =
-        buildJsonObject {
-            put("frontTitle", "")
-            put("title", title)
-            put("content", "")
-            put("showHighlightColor", false)
-            put("narrowFont", false)
-        }
+    private fun textInfo(title: String) = TextInfo(title = title)
 
     /** 按钮组件，发广播落到 [ClassDndReceiver]，课前课中都是同一个勿扰开关 */
     private fun dndAction(appComponent: String) =
-        buildJsonObject {
-            put("actionTitle", "上课勿扰")
-            // 2 = 发广播
-            put("actionIntentType", 2)
-            put(
-                "actionIntent",
+        ActionInfo(
+            actionIntent =
                 "intent:#Intent;action=${ClassDndReceiver.ACTION_TOGGLE};" +
                     "component=${appComponent.substringBefore('/')}/${ClassDndReceiver::class.java.name};end",
-            )
-        }
+        )
 
     /** 岛存活时长贴着倒计时目标算 */
     private fun islandSeconds(expiresAtMillis: Long): Int =
@@ -326,3 +250,120 @@ internal object SuperIsland {
         )
     }
 }
+
+@Serializable
+private data class IslandParams(@SerialName("param_v2") val paramV2: IslandContent)
+
+@Serializable
+private data class IslandContent(
+    val business: String,
+    val protocol: Int = 1,
+    val islandFirstFloat: Boolean? = null,
+    val enableFloat: Boolean,
+    val updatable: Boolean = true,
+    val outEffectSrc: String = "outer_glow",
+    val reopen: String = "reopen",
+    val sequence: Long,
+    val aodTitle: String,
+    val baseInfo: BaseInfo,
+    val picInfo: ImageInfo,
+    val hintInfo: HintInfo,
+    @SerialName("param_island") val paramIsland: IslandLayout,
+)
+
+@Serializable
+private data class BaseInfo(
+    val type: Int = 2,
+    val title: String,
+    val content: String,
+    val subTitle: String = "",
+    val extraTitle: String = "",
+    val specialTitle: String = "",
+    val subContent: String = "",
+    val picFunction: String = "",
+    val showDivider: Boolean = true,
+    val showContentDivider: Boolean = false,
+    val colorTitle: String = "#111111",
+    val colorTitleDark: String = "#ffffff",
+    val colorContent: String = "#333333",
+    val colorContentDark: String = "#cccccc",
+)
+
+@Serializable
+private data class ImageInfo(
+    val type: Int = 1,
+    val pic: String,
+    val picDark: String? = null,
+)
+
+/** timerType = -1 时倒计时到 timerWhen */
+@Serializable
+private data class TimerInfo(
+    val timerType: Int = -1,
+    val timerWhen: Long,
+    val timerTotal: Long = 0L,
+    val timerSystemCurrent: Long,
+)
+
+/** actionIntentType = 2 表示发广播 */
+@Serializable
+private data class ActionInfo(
+    val actionTitle: String = "上课勿扰",
+    val actionIntentType: Int = 2,
+    val actionIntent: String,
+)
+
+@Serializable
+private data class HintInfo(
+    val type: Int = 2,
+    val title: String = "",
+    val content: String,
+    val timerInfo: TimerInfo,
+    val subContent: String,
+    val subTitle: String,
+    val colorTitle: String = "#222222",
+    val colorTitleDark: String = "#eeeeee",
+    val colorContent: String = "#666666",
+    val colorContentDark: String = "#aaaaaa",
+    val colorSubTitle: String = "#222222",
+    val colorSubTitleDark: String = "#eeeeee",
+    val colorSubContent: String = "#666666",
+    val colorSubContentDark: String = "#aaaaaa",
+    val actionInfo: ActionInfo,
+)
+
+@Serializable
+private data class TextInfo(
+    val frontTitle: String = "",
+    val title: String,
+    val content: String = "",
+    val showHighlightColor: Boolean = false,
+    val narrowFont: Boolean = false,
+)
+
+@Serializable
+private data class IslandLayout(
+    val islandProperty: Int = 1,
+    val islandTimeout: Int,
+    val bigIslandArea: BigIslandArea,
+    val smallIslandArea: SmallIslandArea,
+)
+
+@Serializable
+private data class BigIslandArea(
+    val templateNo: Int = 2,
+    val imageTextInfoLeft: TextImageInfo,
+    val textInfo: TextInfo,
+)
+
+@Serializable
+private data class TextImageInfo(
+    val type: Int = 1,
+    val textInfo: TextInfo,
+)
+
+@Serializable
+private data class SmallIslandArea(
+    val picInfo: ImageInfo =
+        ImageInfo(pic = "miui.focus.pic_small", picDark = "miui.focus.pic_small_dark"),
+)

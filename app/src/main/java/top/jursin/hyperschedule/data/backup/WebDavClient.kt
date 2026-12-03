@@ -50,7 +50,7 @@ class WebDavClient(
     /** 拼接时展示的路径 */
     private val folderPath = segments.joinToString("/")
 
-    /** 集合地址按规范以 / 结尾，少了会被部分服务器当成文件而返回 301 或 409 */
+    /** 集合地址统一带尾斜杠 */
     private val dirUrl = "$baseUrl/" + segments.joinToString("/") { encodeSegment(it) } + "/"
 
     private fun fileUrl(name: String): String = "$dirUrl$name"
@@ -63,17 +63,19 @@ class WebDavClient(
             when {
                 response.isSuccessful -> "连接成功"
                 response.code == 401 || response.code == 403 -> throw BackupException(authMessage(response))
-                response.code == 404 -> {
-                    // 先确认服务器地址本身可达，否则地址填错也会报「连接成功」
-                    val root = request("PROPFIND", "$baseUrl/", depth = "0")
-                    if (root.code == 401 || root.code == 403) throw BackupException(authMessage(root))
-                    if (!root.isSuccessful) throw BackupException("服务器返回 ${root.code}")
-                    if (!ensureDir()) throw BackupException("无法创建备份路径 $folderPath")
-                    "连接成功，已创建备份路径 /$folderPath"
-                }
+                response.code == 404 -> probeAndCreateFolder()
                 else -> throw BackupException("服务器返回 ${response.code}")
             }
         }
+
+    /** 目标路径不存在时先探根地址，再逐层补建 */
+    private suspend fun probeAndCreateFolder(): String {
+        val root = request("PROPFIND", "$baseUrl/", depth = "0")
+        if (root.code == 401 || root.code == 403) throw BackupException(authMessage(root))
+        if (!root.isSuccessful) throw BackupException("服务器返回 ${root.code}")
+        if (!ensureDir()) throw BackupException("无法创建备份路径 $folderPath")
+        return "连接成功，已创建备份路径 /$folderPath"
+    }
 
     /** 逐层建出备份路径，返回是否可用 */
     private suspend fun ensureDir(): Boolean =
@@ -148,7 +150,7 @@ class WebDavClient(
         }
     }
 
-    /** 各动作统一走这里，重定向自己处理，好让非标准方法原样重发 */
+    /** 统一请求入口，自行处理重定向以保留非标准方法 */
     private fun request(
         method: String,
         url: String,

@@ -165,13 +165,13 @@ private fun SpecialJson.toEntity(timeTableId: String) =
             ),
     )
 
-/** 覆盖课程与周次，颜色按课程名首次出现顺序分配，超出色板循环取色 */
+/** 覆盖课程与周次，同名课程同色，不同课程依次取色，超出色板循环 */
 private suspend fun ScheduleRepository.importCourses(tableId: String, courses: List<CourseJson>) {
     courseDao.deleteCoursesByTableId(tableId)
-    val colorIndexByName = mutableMapOf<String, Int>()
+    val assigned = mutableMapOf<String, Int>()
     val entities =
         courses.map { json ->
-            val index = colorIndexByName.getOrPut(json.name) { colorIndexByName.size } % Course.COLOR_COUNT
+            val index = assigned.getOrPut(json.name) { assigned.size } % Course.COLOR_COUNT
             json.toEntity(tableId, index)
         }
     courseDao.insertAll(entities)

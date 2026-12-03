@@ -115,7 +115,7 @@ object ReminderPermissions {
     fun openDndAccessSettings(context: Context) =
         start(context, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
 
-    /** 自启动没有统一的系统页，只能落到应用详情让用户自己找 */
+    /** 其它设置页打不开时的兜底入口 */
     fun openAppDetailsSettings(context: Context) =
         start(context, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(packageUri(context)))
 

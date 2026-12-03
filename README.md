@@ -5,7 +5,7 @@
 ![GitHub Release](https://img.shields.io/github/v/release/Jursin/HyperSchedule?include_prereleases&logo=github)
 ![GitHub Downloads](https://img.shields.io/github/downloads/Jursin/HyperSchedule/total?logo=github)
 ![License](https://img.shields.io/github/license/Jursin/HyperSchedule?logo=github)
-[![wechat](https://img.shields.io/badge/微信赞赏码-grey?logo=wechat)](./app/src/main/res/drawable-nodpi/mm_reward_qrcode.png)
+[![wechat](https://img.shields.io/badge/微信赞赏码-grey?logo=wechat)](./app/src/main/res/drawable-nodpi/mm_reward_qrcode.webp)
 [![afdian](https://img.shields.io/badge/爱发电-赞助我-946CE6?logo=afdian)](https://afdian.com/a/jursin)
 
 HyperSchedule 是一个使用了 [Miuix](https://github.com/compose-miuix-ui/miuix) 库的 Android 课程表应用，还原 HyperOS 设计美感与交互体验。
@@ -89,7 +89,7 @@ HyperSchedule 是一个使用了 [Miuix](https://github.com/compose-miuix-ui/miu
 - [Shevery-API](https://github.com/HmnDev-Tech/Shevery-API)：兼容 Shizuku API 的 Shevery 的官方低延迟权限 API
 - [holiday-calendar](https://github.com/cg-zhou/holiday-calendar)：节假日与调休数据
 - [shiguang_warehouse](https://github.com/ShiGuangSchedule/shiguang_warehouse)：教务系统导入的适配脚本
-- [shiguangschedule](https://github.com/ShiGuangSchedule/shiguangschedule)：数据结构参考
+- [shiguangschedule](https://github.com/ShiGuangSchedule/shiguangschedule)：数据模型参考
 - [NexioSchedule](https://github.com/HaoZai000/NexioSchedule)：部分 UI 参考
 
 ## 📜 许可证

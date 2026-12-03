@@ -145,11 +145,11 @@ object AppLog {
     private fun installCrashHandler() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            runCatching { e("Crash", "Uncaught on ${thread.name}", error) }
+            runCatching { e("Crash", "未捕获异常 ${thread.name}", error) }
             if (previous != null) {
                 previous.uncaughtException(thread, error)
             } else {
-                Log.e("AppLog", "Uncaught exception on ${thread.name}", error)
+                Log.e("AppLog", "未捕获异常 ${thread.name}", error)
                 android.os.Process.killProcess(android.os.Process.myPid())
                 kotlin.system.exitProcess(2)
             }

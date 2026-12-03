@@ -101,7 +101,7 @@ object CourseTableJsonParser {
 }
 
 /** 严格 HH:mm */
-private val TimePattern = Regex("(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]")
+private val TimePattern = Regex("^([01][0-9]|2[0-3]):[0-5][0-9]$")
 
 internal fun String.normalizePosition(): String = trim().trimStart('@').trim()
 
@@ -141,9 +141,8 @@ private fun CourseJson.requireValidCustomTime() {
 
 /** 节次必须从 1 连续编号、时间格式合法、开始早于结束、相邻不重叠 */
 private fun List<TimeSlotJson>.requireValidSlots() {
-    if (isEmpty()) return
-    var lastEnd = -1
-    sortedBy { it.number }.forEachIndexed { index, slot ->
+    val ordered = sortedBy { it.number }
+    ordered.forEachIndexed { index, slot ->
         require(slot.number == index + 1) { "节次编号不连续，必须从 1 开始依次递增" }
         require(TimePattern.matches(slot.startTime) && TimePattern.matches(slot.endTime)) {
             "第${slot.number}节的时间格式不正确，应为 HH:mm"
@@ -151,8 +150,13 @@ private fun List<TimeSlotJson>.requireValidSlots() {
         val start = parseMinutes(slot.startTime)
         val end = parseMinutes(slot.endTime)
         require(start != null && end != null && start < end) { "第${slot.number}节的开始时间必须早于结束时间" }
-        require(lastEnd < 0 || start >= lastEnd) { "第${slot.number}节与上一节的时间重叠" }
-        lastEnd = end
+    }
+    ordered.zipWithNext().forEach { (previous, next) ->
+        val previousEnd = parseMinutes(previous.endTime)
+        val nextStart = parseMinutes(next.startTime)
+        require(previousEnd != null && nextStart != null && nextStart >= previousEnd) {
+            "第${next.number}节与上一节的时间重叠"
+        }
     }
 }
 

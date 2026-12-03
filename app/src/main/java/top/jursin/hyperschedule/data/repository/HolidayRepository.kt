@@ -16,7 +16,7 @@ import top.jursin.hyperschedule.data.remote.httpGet
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import java.time.LocalDate
 
-/** 节假日与调休，按年份存 SharedPreferences，远端数据源为 holiday-calendar */
+/** 节假日与调休，按年份缓存在本机 */
 class HolidayRepository private constructor(context: Context) {
     private val preferences = context.getSharedPreferences("holiday_settings", Context.MODE_PRIVATE)
 
@@ -179,7 +179,7 @@ private fun HolidayEntry.dateKeys(): List<String> {
         .toList()
 }
 
-/** holiday-calendar 的响应体，形如 {"dates":[{"date","name","name_cn","type"}]} */
+/** 远端响应体 */
 private fun parseRemote(text: String): List<HolidayEntry> {
     val dates = runCatching { JSONObject(text).optJSONArray("dates") }.getOrNull() ?: return emptyList()
     val parsed =
@@ -201,20 +201,26 @@ private fun parseRemote(text: String): List<HolidayEntry> {
 
 /** 连续的同名假期合并成一个区间 */
 private fun mergeConsecutive(entries: List<HolidayEntry>): List<HolidayEntry> {
-    val result = mutableListOf<HolidayEntry>()
-    for (entry in entries.sortedBy { it.date }) {
-        val previous = result.lastOrNull()
-        val previousEnd = previous?.let { runCatching { LocalDate.parse(it.endDate.ifBlank { it.date }) }.getOrNull() }
-        val start = runCatching { LocalDate.parse(entry.date) }.getOrNull()
-        val continues =
-            previous != null && previousEnd != null && start != null &&
-                entry.type == HolidayEntry.TYPE_HOLIDAY && previous.type == HolidayEntry.TYPE_HOLIDAY &&
-                previous.name == entry.name && previousEnd.plusDays(1) == start
-        if (continues) {
-            result[result.lastIndex] = previous.copy(endDate = entry.date)
-        } else {
-            result += entry
+    val sorted = entries.sortedBy { it.date }
+    val merged = mutableListOf<HolidayEntry>()
+    var cursor = 0
+    while (cursor < sorted.size) {
+        val head = sorted[cursor]
+        var tail = head
+        var end = parseDateOrNull(head.endDate.ifBlank { head.date })
+        var next = cursor + 1
+        while (end != null && next < sorted.size) {
+            val item = sorted[next]
+            val start = parseDateOrNull(item.date)
+            val joins = head.type == HolidayEntry.TYPE_HOLIDAY && item.type == HolidayEntry.TYPE_HOLIDAY &&
+                head.name == item.name && start != null && start == end.plusDays(1)
+            if (!joins) break
+            tail = item
+            end = start
+            next++
         }
+        merged += if (tail === head) head else head.copy(endDate = tail.date)
+        cursor = next
     }
-    return result
+    return merged
 }
