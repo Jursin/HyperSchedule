@@ -43,6 +43,7 @@ import top.yukonga.miuix.kmp.symbol.SymbolWeights
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.SinkFeedback
 
 private val InfoIconSize = 22.dp
 
@@ -99,6 +100,7 @@ internal fun ColorCard(
                                     color = courseColorAt(index, palette),
                                     selected = colorArgb == null && colorInt == index,
                                     isDark = isDark,
+                                    tooltipText = "${index + 1}",
                                     inset = inset,
                                     onClick = { onPick(index, null) },
                                     modifier = Modifier.weight(1f),
@@ -108,6 +110,7 @@ internal fun ColorCard(
                                     color = if (colorArgb != null) Color(colorArgb) else null,
                                     selected = colorArgb != null,
                                     isDark = isDark,
+                                    tooltipText = "自定义",
                                     inset = inset,
                                     onClick = onPickCustom,
                                     modifier = Modifier.weight(1f),
@@ -142,13 +145,14 @@ internal fun ColorCell(
     color: Color?,
     selected: Boolean,
     isDark: Boolean,
+    tooltipText: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     inset: Dp = CellInset,
 ) {
     val borderAlpha = if (selected) 1f else 0f
     val ringSpace = BorderWidth + 2.dp
-    TooltipBox(text = "自定义", modifier = modifier) {
+    TooltipBox(text = tooltipText, modifier = modifier) {
         Box(
             modifier =
                 Modifier
@@ -156,7 +160,7 @@ internal fun ColorCell(
                     .aspectRatio(1f)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
+                        indication = remember { SinkFeedback() },
                         onClick = onClick,
                     ),
             contentAlignment = Alignment.Center,
