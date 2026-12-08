@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.schedule.parseMinutes
+import top.jursin.hyperschedule.ui.navigation.Page
+import top.jursin.hyperschedule.ui.navigation.courseNavSource
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.TooltipBox
@@ -131,6 +133,7 @@ internal fun CourseActionToolbar(
         ) {
             TooltipBox(text = "编辑") {
                 IconButton(
+                    modifier = Modifier.courseNavSource(Page.CourseEdit(action.course.name, focusId = action.course.id)),
                     onClick = {
                         onEdit(action.course)
                         onDismiss()

@@ -42,6 +42,8 @@ import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.theme.CourseTintAlpha
 import top.jursin.hyperschedule.ui.effect.cardSurface
 import top.jursin.hyperschedule.ui.effect.wallpaperVisible
+import top.jursin.hyperschedule.ui.navigation.Page
+import top.jursin.hyperschedule.ui.navigation.courseNavSource
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
@@ -58,6 +60,7 @@ internal fun DayGridColumn(
     sectionTimes: List<Pair<String, String>>,
     style: ScheduleStyle,
     pendingSection: Int,
+    day: Int,
     onCellTap: ((Int) -> Unit)?,
     onCourseClick: (Course) -> Unit,
     touchState: ScheduleTouchState,
@@ -290,7 +293,14 @@ internal fun DayGridColumn(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
                             onClick = { onPendingTap?.invoke(pendingSection) },
-                        ),
+                        )
+                        .let { mod ->
+                            if (onPendingTap != null) {
+                                mod.courseNavSource(Page.CourseEdit("", day, pendingSection, pendingSection))
+                            } else {
+                                mod
+                            }
+                        },
             ) {
                 val pendingShape = RoundedCornerShape(style.cardCorner.dp)
                 // 有壁纸时「+」也铺一层 Card 同浓度的底，课程色压在最上面当色调

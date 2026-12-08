@@ -99,6 +99,7 @@ internal fun BottomNavBar(
                 TooltipBox(text = settingsTab.label) {
                     GlassIconButton(
                         onClick = onOpenSettings,
+                        modifier = Modifier.settingsNavSource(),
                         backdrop = blurBackdrop,
                         material = GlassNavigationBarDefaults.material(),
                         style = materialStyle,

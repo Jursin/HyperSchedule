@@ -149,3 +149,10 @@ fun Modifier.courseNavSource(route: Page): Modifier {
     if (useLargeScreenWindow() || LocalInsideFloatingWindow.current) return this
     return navTransitionSource(route, containerColor = MiuixTheme.colorScheme.background)
 }
+
+/** 窄屏手机底栏的设置入口展开来源 */
+@Composable
+fun Modifier.settingsNavSource(): Modifier {
+    if (useLargeScreenWindow() || LocalInsideFloatingWindow.current) return this
+    return navTransitionSource(Page.Settings, containerColor = MiuixTheme.colorScheme.background)
+}

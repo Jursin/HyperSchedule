@@ -148,10 +148,10 @@ internal fun ColorCell(
 ) {
     val borderAlpha = if (selected) 1f else 0f
     val ringSpace = BorderWidth + 2.dp
-    TooltipBox(text = "自定义") {
+    TooltipBox(text = "自定义", modifier = modifier) {
         Box(
             modifier =
-                modifier
+                Modifier
                     .padding(inset)
                     .aspectRatio(1f)
                     .clickable(

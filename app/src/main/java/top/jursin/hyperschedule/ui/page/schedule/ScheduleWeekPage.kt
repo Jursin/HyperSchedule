@@ -107,11 +107,14 @@ internal fun ScheduleWeekPage(
     val weekCourseCount =
         remember(dayPlans, coursesByWeek, week, beforeStartDays) {
             dayPlans.withIndex().sumOf { [index, plan] ->
-                val day = plan.dayOr(index + 1)
-                if (!plan.remapped && index + 1 in beforeStartDays) {
-                    0
-                } else {
-                    coursesByWeek[plan.weekOr(week)].orEmpty().count { it.active && it.course.day == day }
+                val columnDay = index + 1
+                when {
+                    plan.holiday -> 0
+                    !plan.remapped && columnDay in beforeStartDays -> 0
+                    else -> {
+                        val shownDay = plan.dayOr(columnDay)
+                        coursesByWeek[plan.weekOr(week)].orEmpty().count { it.active && it.course.day == shownDay }
+                    }
                 }
             }
         }
@@ -188,6 +191,7 @@ internal fun ScheduleWeekPage(
                                         },
                                     sectionTimes = sectionTimes,
                                     style = style,
+                                    day = day,
                                     // 灰卡只认源周那一张
                                     draggingId = draggingSlot?.takeIf { it.second == shownWeek }?.first,
                                     isHoliday = plan.holiday,

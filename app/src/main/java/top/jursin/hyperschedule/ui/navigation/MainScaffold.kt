@@ -203,8 +203,8 @@ fun MainScaffold(
         val wide = maxWidth >= WideLayoutMinWidth
         // 浮窗页面按短边判断，平板横竖屏都是浮窗，手机始终铺满
         val windowed = useWindowedPages(maxWidth, maxHeight)
-        // 课程相关入口的卡片展开转场
-        val courseExpansion = if (windowed) null else NavTransitions.Expansion
+        // 手机上半屏入口卡片与底栏设置按钮的展开转场，宽屏浮窗沿用默认
+        val expansionTransition = if (windowed) null else NavTransitions.Expansion
         CompositionLocalProvider(
             LocalOverlayHost provides overlayHost,
             LocalWindowDismissState provides windowDismissState,
@@ -336,7 +336,7 @@ fun MainScaffold(
                         secondaryPage(Page.License)
                     }
                 }
-                entry<Page.Settings> {
+                entry<Page.Settings>(transition = expansionTransition) {
                     SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.Settings)
                     }
@@ -366,17 +366,17 @@ fun MainScaffold(
                         secondaryPage(Page.Sponsor)
                     }
                 }
-                entry<Page.CourseDetail>(transition = courseExpansion) { key ->
+                entry<Page.CourseDetail>(transition = expansionTransition) { key ->
                     SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(key)
                     }
                 }
-                entry<Page.CourseManage>(transition = courseExpansion) {
+                entry<Page.CourseManage>(transition = expansionTransition) {
                     SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.CourseManage)
                     }
                 }
-                entry<Page.CourseEdit> { key ->
+                entry<Page.CourseEdit>(transition = expansionTransition) { key ->
                     SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(key)
                     }
@@ -386,7 +386,7 @@ fun MainScaffold(
                         secondaryPage(Page.TimeTableManage)
                     }
                 }
-                entry<Page.CourseTableManage>(transition = courseExpansion) {
+                entry<Page.CourseTableManage>(transition = expansionTransition) {
                     SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.CourseTableManage)
                     }

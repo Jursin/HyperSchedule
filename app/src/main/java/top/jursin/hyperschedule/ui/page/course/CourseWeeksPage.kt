@@ -120,7 +120,7 @@ fun CourseWeeksPage(
                         } else {
                             placements[shownWeek * 10 + shownDay]
                                 .orEmpty()
-                                .map { course -> WeekRowData(date, course, mark) }
+                                .map { course -> WeekRowData(date, course, mark, plan.holiday) }
                         }
                     }
                 if (rows.isEmpty()) null else weekNumber to rows
@@ -143,8 +143,12 @@ fun CourseWeeksPage(
     // 剩下的次数按现在到期末算，时间被改或回到前台时重算
     val timeVersion = rememberSystemTimeChanges()
     val now = remember(timeVersion) { LocalDateTime.now() }
-    val totalCount = weekGroups.sumOf { it.second.size }
-    val leftCount = weekGroups.sumOf { [_, rows] -> rows.count { row -> row.endAt(slotMap)?.isAfter(now) ?: true } }
+    // 按实际上课统计
+    val totalCount = weekGroups.sumOf { entry -> entry.second.count { !it.holiday } }
+    val leftCount =
+        weekGroups.sumOf { entry ->
+            entry.second.count { row -> !row.holiday && (row.endAt(slotMap)?.isAfter(now) ?: true) }
+        }
 
     Scaffold(
         topBar = { BlurredTopAppBar(courseName, blurBackdrop, scrollBehavior, onBack = onBack) },
@@ -206,6 +210,7 @@ private data class WeekRowData(
     val date: LocalDate?,
     val course: Course,
     val mark: String?,
+    val holiday: Boolean = false,
 )
 
 /** 这一天这节课的下课时刻，缺日期或作息时间时为 null */
