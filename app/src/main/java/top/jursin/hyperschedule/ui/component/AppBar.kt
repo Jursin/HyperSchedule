@@ -89,6 +89,7 @@ fun BlurredTopAppBar(
     title: String,
     blurBackdrop: Backdrop?,
     scrollBehavior: ScrollBehavior,
+    modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
     leadingStart: Dp = 0.dp,
@@ -138,6 +139,7 @@ fun BlurredTopAppBar(
             titleAlpha = titleAlpha,
             navigationIcon = navigationIcon,
             actions = actions,
+            contentModifier = modifier,
             bottomContent = bottomContent,
         )
         return
@@ -145,7 +147,7 @@ fun BlurredTopAppBar(
 
     val barColor = color ?: if (wallpaperVisible()) Color.Transparent else MiuixTheme.colorScheme.surface
     val barTitleColor = if (rail != null && !rail.expanded) titleColor.copy(alpha = 0f) else titleColor
-    val barModifier = Modifier.windowTopBarTrim(barColor)
+    val barModifier = Modifier.windowTopBarTrim(barColor).then(modifier)
     TopAppBar(
         title = title,
         modifier = barModifier,
@@ -175,6 +177,7 @@ private fun GlassAppBar(
     titleAlpha: () -> Float,
     navigationIcon: @Composable () -> Unit,
     actions: @Composable RowScope.() -> Unit,
+    contentModifier: Modifier,
     bottomContent: @Composable () -> Unit,
 ) {
     val glassStyle = glassStyle()
@@ -200,7 +203,7 @@ private fun GlassAppBar(
     // 栏内按钮换成玻璃圆片
     CompositionLocalProvider(LocalTopBarGlass provides true) {
         Box(modifier = modifier.fillMaxWidth()) {
-            val contentModifier = Modifier.padding(top = topInset)
+            val insetModifier = Modifier.padding(top = topInset)
             // 没有着色器时的圆片底色
             val buttonFill = MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.68f)
             if (bandEnabled) {
@@ -217,7 +220,7 @@ private fun GlassAppBar(
                     title = title,
                     isContentScrolled = true,
                     modifier = Modifier.fillMaxWidth(),
-                    contentModifier = contentModifier,
+                    contentModifier = insetModifier.then(contentModifier),
                     expandable = !singleLine,
                     progressiveBlur = false,
                     backdrop = backdrop,
@@ -235,7 +238,7 @@ private fun GlassAppBar(
                 GlassTopAppBar(
                     title = title,
                     modifier = Modifier.fillMaxWidth(),
-                    contentModifier = contentModifier,
+                    contentModifier = insetModifier.then(contentModifier),
                     expandable = !singleLine,
                     progressiveBlur = false,
                     backdrop = backdrop,

@@ -1,20 +1,21 @@
 package top.jursin.hyperschedule.ui.page.transfer
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
@@ -30,13 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.changedToDown
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -73,22 +70,23 @@ import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.InputField
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SearchBar
-import top.yukonga.miuix.kmp.basic.SearchBarDefaults
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TooltipBox
+import top.yukonga.miuix.kmp.glass.GlassSearchOverlay
+import top.yukonga.miuix.kmp.glass.GlassSearchOverlayDefaults
 import top.yukonga.miuix.kmp.glass.GlassTextField
+import top.yukonga.miuix.kmp.glass.glassSearchBarTransition
+import top.yukonga.miuix.kmp.glass.rememberGlassSearchBarAlpha
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Favorites
 import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.jursin.hyperschedule.data.importer.edu.School as EduSchool
 
@@ -105,6 +103,17 @@ private val SchoolTabs =
 
 private fun EduSchool.inCategory(category: Int): Boolean =
     adapters.any { it.category == category && (category != Adapter.TOOL || it.id !in ShareToolIds) }
+
+/** 学校在分类页签中的归属，排除已被分享入口覆盖的通用工具 */
+private fun EduSchool.primaryCategory(): Int? =
+    adapters.firstOrNull { it.category != Adapter.TOOL || it.id !in ShareToolIds }?.category
+
+private data class SchoolScrollTarget(
+    val tab: Int,
+    val schoolId: String,
+    val id: Long,
+    val consumed: Boolean = false,
+)
 
 /** 校名、首字母或任一适配器名命中搜索词 */
 private fun EduSchool.matchesQuery(text: String): Boolean =
@@ -158,36 +167,23 @@ fun EduImportPage(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    val focusManager = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     val scrollBehavior = MiuixScrollBehavior()
     val blurBackdrop = rememberAppBlurBackdrop(appBlur)
     val listState = rememberLazyListState()
+    val searchListState = rememberLazyListState()
     val favoriteStore = remember { EduFavoriteStore.get(context) }
-    // 点搜索框以外的区域收起键盘
-    val dismissKeyboardOnTap =
-        Modifier.pointerInput(Unit) {
-            awaitPointerEventScope {
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    if (event.changes.any { it.changedToDown() }) {
-                        focusManager.clearFocus()
-                        keyboard?.hide()
-                    }
-                }
-            }
-        }
 
     // null 表示还在读取索引
     var schools by remember { mutableStateOf<List<EduSchool>?>(null) }
     var updating by remember { mutableStateOf(false) }
-    var query by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
     var searchExpanded by remember { mutableStateOf(false) }
+    val searchBarAlpha = rememberGlassSearchBarAlpha(searchExpanded)
     // 抽屉内容跟着学校走，收起动画期间不清空
     var sheetSchool by remember { mutableStateOf<EduSchool?>(null) }
     var sheetVisible by remember { mutableStateOf(false) }
+    var scrollTarget by remember { mutableStateOf<SchoolScrollTarget?>(null) }
     var moreVisible by remember { mutableStateOf(false) }
     // 通用工具没有固定网址，进页面前先问一次
     var urlDialog by remember { mutableStateOf<Pair<EduSchool, Adapter>?>(null) }
@@ -226,33 +222,20 @@ fun EduImportPage(
     val category = SchoolTabs[tab].second
 
     val shown =
-        remember(schools, category, query) {
-            val text = query.trim()
-            schools.orEmpty().filter { it.inCategory(category) && it.matchesQuery(text) }
+        remember(schools, category) {
+            schools.orEmpty().filter { it.inCategory(category) }
         }
 
     val favoriteSchools =
-        remember(schools, category, query, favoriteStore.ids) {
-            val text = query.trim()
+        remember(schools, category, favoriteStore.ids) {
             schools.orEmpty()
-                .filter { it.id in favoriteStore.ids && it.inCategory(category) && it.matchesQuery(text) }
+                .filter { it.id in favoriteStore.ids && it.inCategory(category) }
                 .sortedBy { it.initial.uppercase() + it.name }
         }
 
     val rows = remember(shown, favoriteSchools) { buildSchoolRows(favoriteSchools, shown) }
 
     val favoriteRowCount = if (favoriteSchools.isEmpty()) 0 else favoriteSchools.size + 1
-
-    // 搜索态跨分类匹配
-    val searchHits =
-        remember(schools, query) {
-            val text = query.trim()
-            if (text.isEmpty()) {
-                emptyList()
-            } else {
-                schools.orEmpty().filter { it.matchesQuery(text) }
-            }
-        }
 
     val letterIndex = remember(rows) { buildLetterIndex(rows) }
 
@@ -270,7 +253,20 @@ fun EduImportPage(
         derivedStateOf { favoriteRowCount > 0 && listState.firstVisibleItemIndex < favoriteRowCount }
     }
 
-    LaunchedEffect(tab, query) {
+    LaunchedEffect(tab, scrollTarget?.id) {
+        val target = scrollTarget
+        if (target != null && !target.consumed && target.tab == tab) {
+            val relativeIndex =
+                rows.subList(favoriteRowCount, rows.size)
+                    .indexOfFirst { it is SchoolRow.Item && it.school.id == target.schoolId }
+            val index = if (relativeIndex >= 0) favoriteRowCount + relativeIndex else -1
+            if (index >= 0) {
+                listState.scrollToItem(index)
+                scrollBehavior.state.contentOffset = if (index > 0) -2f else 0f
+                scrollTarget = target.copy(consumed = true)
+                return@LaunchedEffect
+            }
+        }
         if (rows.isNotEmpty()) {
             listState.scrollToItem(0)
             scrollBehavior.state.contentOffset = 0f
@@ -287,6 +283,7 @@ fun EduImportPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
+            modifier = Modifier.graphicsLayer { alpha = searchBarAlpha.value },
             topBar = {
                 BlurredTopAppBar(
                     title = "选择学校",
@@ -294,7 +291,11 @@ fun EduImportPage(
                     scrollBehavior = scrollBehavior,
                     onBack = onBack,
                     pinnedTitle = true,
+                    modifier = Modifier.glassSearchBarTransition(searchExpanded) { 1f },
                     actions = {
+                        TopBarIconButton(onClick = { searchExpanded = true }, tooltip = "搜索") {
+                            Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Search), contentDescription = "搜索")
+                        }
                         TopBarIconButton(onClick = { moreVisible = true }, tooltip = "更多") {
                             Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.More), contentDescription = "更多")
                         }
@@ -334,185 +335,182 @@ fun EduImportPage(
                         )
                         .captureForBlur(blurBackdrop),
             ) {
-                SearchBar(
-                    inputField = {
-                        InputField(
-                            query = query,
-                            onQueryChange = { query = it },
-                            onSearch = {
-                                searchExpanded = false
-                                focusManager.clearFocus()
-                            },
-                            expanded = searchExpanded,
-                            onExpandedChange = { searchExpanded = it },
-                            label = "搜索学校或教务系统",
-                        )
-                    },
-                    outsideEndAction = {
-                        TooltipBox(text = "取消") {
-                            IconButton(
-                                onClick = {
-                                    searchExpanded = false
-                                    query = ""
-                                    focusManager.clearFocus()
+                GlassTabs(
+                    tabs = SchoolTabs.map { it.first },
+                    selectedIndex = tab,
+                    onSelect = { tab = it },
+                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp),
+                )
+
+                Box(modifier = Modifier.fillMaxSize()) {
+                    when {
+                        schools == null -> LoadingHint("正在读取学校列表", showProgress = true)
+                        rows.isEmpty() ->
+                            LoadingHint(
+                                text = if (updating) "正在同步学校列表" else "暂无学校数据",
+                                showProgress = updating,
+                            )
+                        else -> {
+                            LazyColumn(
+                                state = listState,
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .nestedScroll(scrollBehavior.nestedScrollConnection)
+                                        .bouncyScroll(scrollBehavior),
+                                contentPadding = PaddingValues(bottom = 96.dp),
+                            ) {
+                                items(rows.size) { index ->
+                                    when (val row = rows[index]) {
+                                        is SchoolRow.Header ->
+                                            Text(
+                                                text = row.letter,
+                                                style = MiuixTheme.textStyles.body2,
+                                                color = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                                                modifier =
+                                                    Modifier.padding(start = 28.dp, top = 14.dp, bottom = 2.dp),
+                                            )
+
+                                        SchoolRow.Favorite ->
+                                            Icon(
+                                                painter = rememberSymbolPainter(MiuixIcons.Symbol.Favorites),
+                                                contentDescription = "收藏的学校",
+                                                modifier =
+                                                    Modifier
+                                                        .padding(start = 28.dp, top = 14.dp, bottom = 2.dp)
+                                                        .size(16.dp),
+                                                tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                                            )
+
+                                        is SchoolRow.Item ->
+                                            SchoolItem(
+                                                school = row.school,
+                                                onClick = {
+                                                    sheetSchool = row.school
+                                                    sheetVisible = true
+                                                },
+                                            )
+
+                                        SchoolRow.Divider ->
+                                            Box(
+                                                modifier = Modifier.fillMaxWidth().height(32.dp),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                HorizontalDivider(
+                                                    modifier = Modifier.padding(horizontal = 28.dp),
+                                                    thickness = 0.5.dp,
+                                                    color = MiuixTheme.colorScheme.outline,
+                                                )
+                                            }
+                                    }
+                                }
+                            }
+
+                            AlphabetBar(
+                                available = letterIndex.keys,
+                                active = if (inFavorites) null else scrollLetter,
+                                onJump = ::jumpTo,
+                                showFavorite = favoriteRowCount > 0,
+                                favoriteActive = inFavorites,
+                                onJumpFavorite = {
+                                    scope.launch {
+                                        listState.scrollToItem(0)
+                                        scrollBehavior.state.contentOffset = 0f
+                                    }
                                 },
                                 modifier =
                                     Modifier
-                                        .padding(start = 8.dp)
-                                        .size(44.dp)
-                                        .background(MiuixTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                            ) {
-                                Icon(
-                                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Close1),
-                                    contentDescription = "取消搜索",
-                                    modifier = Modifier.size(28.dp),
-                                    tint = MiuixTheme.colorScheme.onSurface,
-                                )
-                            }
+                                        .align(Alignment.CenterEnd)
+                                        .padding(top = 4.dp, bottom = 72.dp)
+                                        .width(AlphabetBarWidth)
+                                        .fillMaxHeight(),
+                            )
                         }
-                    },
-                    expanded = searchExpanded,
-                    onExpandedChange = { searchExpanded = it },
-                    insideMargin = SearchBarDefaults.InsideMargin.copy(width = 0.dp),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
-                ) {
-                    when {
-                        schools == null ->
-                            HintText(
-                                text = "正在读取学校列表",
-                                style = MiuixTheme.textStyles.body1,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
-                            )
-                        searchHits.isEmpty() ->
-                            HintText(
-                                text = if (query.isBlank()) "输入关键词搜索学校或教务系统" else "没有匹配的学校或教务系统",
-                                style = MiuixTheme.textStyles.body1,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
-                            )
-                        else ->
-                            LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
-                                items(searchHits.size) { index ->
-                                    val school = searchHits[index]
-                                    SchoolItem(
-                                        school = school,
-                                        onClick = {
-                                            searchExpanded = false
-                                            focusManager.clearFocus()
-                                            sheetSchool = school
-                                            sheetVisible = true
-                                        },
-                                    )
-                                }
-                            }
                     }
                 }
+            }
+        }
 
-                if (!searchExpanded) {
-                    GlassTabs(
-                        tabs = SchoolTabs.map { it.first },
-                        selectedIndex = tab,
-                        onSelect = { tab = it },
-                        modifier = Modifier.padding(horizontal = 20.dp).then(dismissKeyboardOnTap),
-                    )
-
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .then(dismissKeyboardOnTap),
-                    ) {
-                        when {
-                            schools == null -> LoadingHint("正在读取学校列表", showProgress = true)
-                            rows.isEmpty() ->
-                                LoadingHint(
-                                    text =
-                                        when {
-                                            query.isNotBlank() -> "没有匹配的学校"
-                                            updating -> "正在同步学校列表"
-                                            else -> "暂无学校数据"
-                                        },
-                                    showProgress = query.isBlank() && updating,
-                                )
-                            else -> {
-                                LazyColumn(
-                                    state = listState,
-                                    modifier =
-                                        Modifier
-                                            .fillMaxSize()
-                                            .nestedScroll(scrollBehavior.nestedScrollConnection)
-                                            .bouncyScroll(scrollBehavior),
-                                    contentPadding = PaddingValues(bottom = 96.dp),
-                                ) {
-                                    items(rows.size) { index ->
-                                        when (val row = rows[index]) {
-                                            is SchoolRow.Header ->
-                                                Text(
-                                                    text = row.letter,
-                                                    style = MiuixTheme.textStyles.body2,
-                                                    color = MiuixTheme.colorScheme.onSurfaceVariantActions,
-                                                    modifier =
-                                                        Modifier.padding(start = 28.dp, top = 14.dp, bottom = 2.dp),
-                                                )
-
-                                            SchoolRow.Favorite ->
-                                                Icon(
-                                                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Favorites),
-                                                    contentDescription = "收藏的学校",
-                                                    modifier =
-                                                        Modifier
-                                                            .padding(start = 28.dp, top = 14.dp, bottom = 2.dp)
-                                                            .size(16.dp),
-                                                    tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
-                                                )
-
-                                            is SchoolRow.Item ->
-                                                SchoolItem(
-                                                    school = row.school,
-                                                    onClick = {
-                                                        sheetSchool = row.school
-                                                        sheetVisible = true
-                                                    },
-                                                )
-
-                                            SchoolRow.Divider ->
-                                                Box(
-                                                    modifier = Modifier.fillMaxWidth().height(32.dp),
-                                                    contentAlignment = Alignment.Center,
-                                                ) {
-                                                    HorizontalDivider(
-                                                        modifier = Modifier.padding(horizontal = 28.dp),
-                                                        thickness = 0.5.dp,
-                                                        color = MiuixTheme.colorScheme.outline,
+        GlassSearchOverlay(
+            expanded = searchExpanded,
+            onDismissRequest = { searchExpanded = false },
+            scrollMaterialThreshold = GlassSearchOverlayDefaults.VerticalPadding * 2 + 12.dp,
+            label = "搜索学校或教务系统",
+            searchIcon = MiuixIcons.Symbol.Search.toImageVector(),
+            closeIcon = MiuixIcons.Symbol.Close1.toImageVector(),
+            scrollOffset = {
+                when {
+                    searchListState.layoutInfo.totalItemsCount == 0 -> 0f
+                    searchListState.firstVisibleItemIndex > 0 -> Float.MAX_VALUE
+                    else -> searchListState.firstVisibleItemScrollOffset.toFloat()
+                }
+            },
+        ) { query ->
+            val searchHits =
+                remember(schools, query) {
+                    val text = query.trim()
+                    if (text.isEmpty()) {
+                        emptyList()
+                    } else {
+                        schools.orEmpty().filter { it.matchesQuery(text) }
+                    }
+                }
+            val resultTop =
+                GlassSearchOverlayDefaults.BarHeight + GlassSearchOverlayDefaults.VerticalPadding * 2 + 12.dp
+            Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
+                when {
+                    schools == null ->
+                        HintText(
+                            text = "正在读取学校列表",
+                            style = MiuixTheme.textStyles.body1,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = resultTop + 40.dp),
+                        )
+                    query.isBlank() -> Unit
+                    searchHits.isEmpty() ->
+                        HintText(
+                            text = "没有匹配的学校或教务系统",
+                            style = MiuixTheme.textStyles.body1,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = resultTop + 40.dp),
+                        )
+                    else ->
+                        LazyColumn(
+                            state = searchListState,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding =
+                                PaddingValues(
+                                    start = GlassSearchOverlayDefaults.HorizontalPadding,
+                                    top = resultTop,
+                                    end = GlassSearchOverlayDefaults.HorizontalPadding,
+                                    bottom = 16.dp,
+                                ),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(searchHits.size) { index ->
+                                val school = searchHits[index]
+                                SchoolItem(
+                                    school = school,
+                                    onClick = {
+                                        searchExpanded = false
+                                        school.primaryCategory()?.let { category ->
+                                            val targetTab = SchoolTabs.indexOfFirst { it.second == category }
+                                            if (targetTab >= 0) {
+                                                tab = targetTab
+                                                scrollTarget =
+                                                    SchoolScrollTarget(
+                                                        tab = targetTab,
+                                                        schoolId = school.id,
+                                                        id = (scrollTarget?.id ?: 0L) + 1,
                                                     )
-                                                }
+                                            }
                                         }
-                                    }
-                                }
-
-                                AlphabetBar(
-                                    available = letterIndex.keys,
-                                    active = if (inFavorites) null else scrollLetter,
-                                    onJump = ::jumpTo,
-                                    showFavorite = favoriteRowCount > 0,
-                                    favoriteActive = inFavorites,
-                                    onJumpFavorite = {
-                                        scope.launch {
-                                            listState.scrollToItem(0)
-                                            scrollBehavior.state.contentOffset = 0f
-                                        }
+                                        sheetSchool = school
+                                        sheetVisible = true
                                     },
-                                    modifier =
-                                        Modifier
-                                            .align(Alignment.CenterEnd)
-                                            .padding(top = 4.dp, bottom = 64.dp)
-                                            .width(AlphabetBarWidth)
-                                            .fillMaxHeight(),
                                 )
                             }
                         }
-                    }
                 }
             }
         }

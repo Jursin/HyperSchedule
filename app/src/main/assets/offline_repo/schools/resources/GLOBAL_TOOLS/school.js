@@ -1,3 +1,6 @@
+// Copyright (C) 2025 XingHeYuZhuan (Apache-2.0)
+// 修改自 https://github.com/ShiGuangSchedule/shiguangschedule
+
 // 1. 显示一个公告信息弹窗
 async function demoAlert() {
     try {

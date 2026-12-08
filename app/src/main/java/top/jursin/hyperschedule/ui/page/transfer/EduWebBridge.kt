@@ -235,36 +235,46 @@ class EduWebBridge(
 internal val EduPromiseBridgeScript =
     """
     (function() {
-        if (window._resolveAndroidPromise) return;
-        window._androidPromiseResolvers = {};
-        window._androidPromiseRejectors = {};
+        if (window.__eduBridgeReady) return;
+        window.__eduBridgeReady = true;
 
-        window._resolveAndroidPromise = function(promiseId, result) {
-            if (window._androidPromiseResolvers[promiseId]) {
-                window._androidPromiseResolvers[promiseId](result);
-                delete window._androidPromiseResolvers[promiseId];
-                delete window._androidPromiseRejectors[promiseId];
-            }
+        var pending = {};
+        var seq = 0;
+
+        window._resolveAndroidPromise = function(key, value) {
+            var handlers = pending[key];
+            if (!handlers) return;
+            delete pending[key];
+            handlers.ok(value);
         };
 
-        window._rejectAndroidPromise = function(promiseId, error) {
-            if (window._androidPromiseRejectors[promiseId]) {
-                window._androidPromiseRejectors[promiseId](new Error(error));
-                delete window._androidPromiseResolvers[promiseId];
-                delete window._androidPromiseRejectors[promiseId];
-            }
+        window._rejectAndroidPromise = function(key, reason) {
+            var handlers = pending[key];
+            if (!handlers) return;
+            delete pending[key];
+            handlers.fail(new Error(reason));
         };
+
+        function callNative(prefix, invoke) {
+            return function() {
+                var args = Array.prototype.slice.call(arguments);
+                return new Promise(function(ok, fail) {
+                    var key = prefix + (++seq);
+                    pending[key] = { ok: ok, fail: fail };
+                    invoke.apply(null, args.concat([key]));
+                });
+            };
+        }
+
+        function asText(value, fallback) {
+            return (typeof value === 'string') ? value : JSON.stringify(value || fallback);
+        }
 
         window.AndroidBridgePromise = {
-            showAlert: function(title, content, confirmText) {
-                return new Promise((resolve, reject) => {
-                    const promiseId = 'alert_' + Date.now() + Math.random().toString(36).substring(2);
-                    window._androidPromiseResolvers[promiseId] = resolve;
-                    window._androidPromiseRejectors[promiseId] = reject;
-                    AndroidBridge.showAlert(title || '', content || '', confirmText || '', promiseId);
-                });
-            },
-            showPrompt: function(title, tip, defaultText, validatorJsFunction) {
+            showAlert: callNative('alert_', function(title, content, confirmText, key) {
+                AndroidBridge.showAlert(title || '', content || '', confirmText || '', key);
+            }),
+            showPrompt: callNative('prompt_', function(title, tip, defaultText, validatorJsFunction, key) {
                 var validator = validatorJsFunction || '';
                 // 适配脚本可能传的是校验函数名，解析后挂到 window 上供原生回调执行
                 if (typeof validator === 'string' && /^[A-Za-z_$][\w$]*$/.test(validator)) {
@@ -277,56 +287,24 @@ internal val EduPromiseBridgeScript =
                         try { AndroidBridge.showToast("校验器 '" + validator + "' 未找到或不是函数"); } catch (_) {}
                     }
                 }
-                return new Promise((resolve, reject) => {
-                    const promiseId = 'prompt_' + Date.now() + Math.random().toString(36).substring(2);
-                    window._androidPromiseResolvers[promiseId] = resolve;
-                    window._androidPromiseRejectors[promiseId] = reject;
-                    AndroidBridge.showPrompt(title || '', tip || '', defaultText || '', validator, promiseId);
-                });
-            },
-            showSingleSelection: function(title, items, defaultSelectedIndex) {
-                return new Promise((resolve, reject) => {
-                    const promiseId = 'singleSelect_' + Date.now() + Math.random().toString(36).substring(2);
-                    window._androidPromiseResolvers[promiseId] = resolve;
-                    window._androidPromiseRejectors[promiseId] = reject;
-                    const itemsJson = (typeof items === 'string') ? items : JSON.stringify(items || []);
-                    const index = (defaultSelectedIndex === undefined || defaultSelectedIndex === null) ? -1 : defaultSelectedIndex;
-                    AndroidBridge.showSingleSelection(title || '', itemsJson, index, promiseId);
-                });
-            },
-            saveImportedCourses: function(coursesJsonString) {
-                return new Promise((resolve, reject) => {
-                    const promiseId = 'saveCourses_' + Date.now() + Math.random().toString(36).substring(2);
-                    window._androidPromiseResolvers[promiseId] = resolve;
-                    window._androidPromiseRejectors[promiseId] = reject;
-                    AndroidBridge.saveImportedCourses(coursesJsonString, promiseId);
-                });
-            },
-            saveCourseConfig: function(configJsonString) {
-                return new Promise((resolve, reject) => {
-                    const promiseId = 'saveConfig_' + Date.now() + Math.random().toString(36).substring(2);
-                    window._androidPromiseResolvers[promiseId] = resolve;
-                    window._androidPromiseRejectors[promiseId] = reject;
-                    AndroidBridge.saveCourseConfig(configJsonString, promiseId);
-                });
-            },
-            savePresetTimeSlots: function(timeSlotsJsonString) {
-                return new Promise((resolve, reject) => {
-                    const promiseId = 'saveTimeSlots_' + Date.now() + Math.random().toString(36).substring(2);
-                    window._androidPromiseResolvers[promiseId] = resolve;
-                    window._androidPromiseRejectors[promiseId] = reject;
-                    AndroidBridge.savePresetTimeSlots(timeSlotsJsonString, promiseId);
-                });
-            },
-            saveComboSchedule: function(comboScheduleJsonString) {
-                return new Promise((resolve, reject) => {
-                    const promiseId = 'saveCombo_' + Date.now() + Math.random().toString(36).substring(2);
-                    window._androidPromiseResolvers[promiseId] = resolve;
-                    window._androidPromiseRejectors[promiseId] = reject;
-                    const comboJson = (typeof comboScheduleJsonString === 'string') ? comboScheduleJsonString : JSON.stringify(comboScheduleJsonString || {});
-                    AndroidBridge.saveComboSchedule(comboJson, promiseId);
-                });
-            }
+                AndroidBridge.showPrompt(title || '', tip || '', defaultText || '', validator, key);
+            }),
+            showSingleSelection: callNative('singleSelect_', function(title, items, defaultSelectedIndex, key) {
+                var index = (defaultSelectedIndex === undefined || defaultSelectedIndex === null) ? -1 : defaultSelectedIndex;
+                AndroidBridge.showSingleSelection(title || '', asText(items, '[]'), index, key);
+            }),
+            saveImportedCourses: callNative('saveCourses_', function(json, key) {
+                AndroidBridge.saveImportedCourses(json, key);
+            }),
+            saveCourseConfig: callNative('saveConfig_', function(json, key) {
+                AndroidBridge.saveCourseConfig(json, key);
+            }),
+            savePresetTimeSlots: callNative('saveTimeSlots_', function(json, key) {
+                AndroidBridge.savePresetTimeSlots(json, key);
+            }),
+            saveComboSchedule: callNative('saveCombo_', function(json, key) {
+                AndroidBridge.saveComboSchedule(asText(json, '{}'), key);
+            })
         };
 
         window.shiguangBridge = window.shiguangBridge || window.AndroidBridge;
