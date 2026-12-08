@@ -307,8 +307,8 @@ private fun DrawScope.drawCropOverlay(frame: Rect, image: Rect, lineColor: Color
             add(Offset(frame.left, y) to Offset(frame.right, y))
         }
     }
-    guides.forEach { (from, to) -> drawLine(halo.copy(alpha = 0.15f), from, to, gridStroke * 1.8f) }
-    guides.forEach { (from, to) -> drawLine(lineColor.copy(alpha = 0.45f), from, to, gridStroke) }
+    guides.forEach { [from, to] -> drawLine(halo.copy(alpha = 0.15f), from, to, gridStroke * 1.8f) }
+    guides.forEach { [from, to] -> drawLine(lineColor.copy(alpha = 0.45f), from, to, gridStroke) }
 
     // 折角整体在裁剪区域外侧，内缘贴着框边
     val arm = (frame.width * 0.05f).coerceIn(10.dp.toPx(), 24.dp.toPx())

@@ -106,7 +106,7 @@ internal fun ScheduleWeekPage(
     // 网格下方统计行
     val weekCourseCount =
         remember(dayPlans, coursesByWeek, week, beforeStartDays) {
-            dayPlans.withIndex().sumOf { (index, plan) ->
+            dayPlans.withIndex().sumOf { [index, plan] ->
                 val day = plan.dayOr(index + 1)
                 if (!plan.remapped && index + 1 in beforeStartDays) {
                     0

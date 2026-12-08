@@ -49,6 +49,7 @@ import top.jursin.hyperschedule.ui.component.DAY_NAMES
 import top.jursin.hyperschedule.ui.component.DatePickerYearRange
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TooltipBox
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
@@ -79,7 +80,7 @@ fun DateRangeCalendar(
         year = viewYear,
         month = viewMonth,
         onShiftMonth = { delta ->
-            shiftMonth(viewYear, viewMonth, delta, yearRange)?.let { (y, m) ->
+            shiftMonth(viewYear, viewMonth, delta, yearRange)?.let { [y, m] ->
                 viewYear = y
                 viewMonth = m
             }
@@ -149,7 +150,7 @@ fun DualDateCalendar(
         year = viewYear,
         month = viewMonth,
         onShiftMonth = { delta ->
-            shiftMonth(viewYear, viewMonth, delta, yearRange)?.let { (y, m) ->
+            shiftMonth(viewYear, viewMonth, delta, yearRange)?.let { [y, m] ->
                 viewYear = y
                 viewMonth = m
             }
@@ -322,6 +323,7 @@ private fun CalendarFrame(
             MonthNavButton(
                 imageVector = MiuixIcons.Symbol.ChevronBackward.toImageVector(),
                 contentDescription = "上一月",
+                tooltip = "上月",
                 onClick = { onShiftMonth(-1) },
             )
             Text(
@@ -335,6 +337,7 @@ private fun CalendarFrame(
             MonthNavButton(
                 imageVector = MiuixIcons.Symbol.ChevronForward.toImageVector(),
                 contentDescription = "下一月",
+                tooltip = "下月",
                 onClick = { onShiftMonth(1) },
             )
         }
@@ -369,18 +372,21 @@ private fun CalendarFrame(
 private fun MonthNavButton(
     imageVector: ImageVector,
     contentDescription: String,
+    tooltip: String,
     onClick: () -> Unit,
 ) {
-    Box(
-        modifier = Modifier.size(40.dp).squircleClip(20.dp).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = imageVector,
-            contentDescription = contentDescription,
-            modifier = Modifier.size(20.dp),
-            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-        )
+    TooltipBox(text = tooltip) {
+        Box(
+            modifier = Modifier.size(40.dp).squircleClip(20.dp).clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = imageVector,
+                contentDescription = contentDescription,
+                modifier = Modifier.size(20.dp),
+                tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            )
+        }
     }
 }
 

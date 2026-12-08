@@ -59,7 +59,7 @@ internal object StarLinkShare {
 
         val slots =
             continuousSlots(
-                data.sectionMinutes.orEmpty().mapNotNull { (key, range) ->
+                data.sectionMinutes.orEmpty().mapNotNull { [key, range] ->
                     val number = key.toIntOrNull() ?: return@mapNotNull null
                     if (range.size < 2) return@mapNotNull null
                     val start = range[0]

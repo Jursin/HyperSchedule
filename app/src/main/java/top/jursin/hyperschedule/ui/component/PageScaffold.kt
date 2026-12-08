@@ -158,6 +158,7 @@ internal fun Modifier.clearFocusOnPress(focusManager: FocusManager): Modifier =
 fun SaveFab(canSave: Boolean, onClick: () -> Unit) {
     GlassFab(
         onClick = onClick,
+        tooltip = "保存",
         color =
             if (canSave) {
                 MiuixTheme.colorScheme.primary
@@ -183,6 +184,7 @@ fun SaveFab(canSave: Boolean, onClick: () -> Unit) {
 fun AddFab(enabled: Boolean, description: String, onClick: () -> Unit) {
     GlassFab(
         onClick = { if (enabled) onClick() },
+        tooltip = description,
         color =
             if (enabled) {
                 MiuixTheme.colorScheme.secondaryVariant

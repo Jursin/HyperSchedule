@@ -124,7 +124,7 @@ fun TodayCourseList(
     courseSource: @Composable (Course) -> Modifier = { Modifier },
 ) {
     val slotMap = remember(slots) { slots.associateBy { it.number } }
-    val (now, today) = rememberTodayNow()
+    val [now, today] = rememberTodayNow()
 
     val groups =
         remember(courses, slotMap) {
@@ -141,7 +141,7 @@ fun TodayCourseList(
             // 按时段分组，一个时段内多门课共用一张卡片
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val nonEmptyGroups = groups.filter { it.second.isNotEmpty() }
-                nonEmptyGroups.forEachIndexed { index, (title, items) ->
+                nonEmptyGroups.forEachIndexed { index, [title, items] ->
                     if (index > 0) Spacer(modifier = Modifier.height(8.dp))
                     SectionPill(title, inset = CardInsidePadding)
                     Spacer(modifier = Modifier.height(2.dp))
@@ -168,7 +168,7 @@ fun TodayCourseList(
         } else {
             // 关闭时段分隔，每门课单独一张卡片
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                groups.forEach { (_, items) ->
+                groups.forEach { [_, items] ->
                     items.forEach { item ->
                         TodayCourseCard {
                             TodayCourseRow(

@@ -40,7 +40,7 @@ fun weekDatesOf(startDate: LocalDate, week: Int): List<LocalDate> {
 /** 当前时间落在第几节（1..N），不在任何节次内返回 -1 */
 fun currentSectionAt(times: List<Pair<String, String>>, now: LocalTime): Int {
     val index =
-        times.indexOfFirst { (start, end) ->
+        times.indexOfFirst { [start, end] ->
             val startTime = runCatching { LocalTime.parse(start) }.getOrNull()
             val endTime = runCatching { LocalTime.parse(end) }.getOrNull()
             startTime != null && endTime != null && now >= startTime && now < endTime

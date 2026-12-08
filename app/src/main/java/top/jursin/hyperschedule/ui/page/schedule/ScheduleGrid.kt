@@ -125,7 +125,7 @@ internal fun SectionTimesColumn(
     val accent = MiuixTheme.colorScheme.primary
     val timeStyle = MiuixTheme.textStyles.footnote2.copy(fontSize = TimeLabelFontSize)
     Box(modifier = Modifier.width(SectionColumnWidth).height(layout.height)) {
-        sectionTimes.forEachIndexed { index, (startTime, endTime) ->
+        sectionTimes.forEachIndexed { index, [startTime, endTime] ->
             val section = index + 1
             val isCurrent = section == currentSection
             val timeColor = if (isCurrent) accent else MiuixTheme.colorScheme.onSurfaceVariantActions

@@ -100,7 +100,7 @@ private fun MarkdownInlineText(
     color: Color,
     modifier: Modifier = Modifier,
 ) {
-    val (text, codes) = remember(source) { parseInlineCode(source) }
+    val [text, codes] = remember(source) { parseInlineCode(source) }
     Text(
         text = text,
         style = style,
@@ -122,7 +122,7 @@ private fun rememberInlineContent(
     val background = MiuixTheme.colorScheme.surfaceContainerHigh
     val codeStyle = style.copy(fontFamily = FontFamily.Monospace, lineHeight = TextUnit.Unspecified)
     return remember(codes, codeStyle, background, color) {
-        codes.withIndex().associate { (index, code) ->
+        codes.withIndex().associate { [index, code] ->
             val measured = measurer.measure(AnnotatedString(code), codeStyle, maxLines = 1, softWrap = false)
             val width = with(density) { (measured.size.width.toDp() + 8.dp).toSp() }
             val height = with(density) { (measured.size.height.toDp() + 2.dp).toSp() }

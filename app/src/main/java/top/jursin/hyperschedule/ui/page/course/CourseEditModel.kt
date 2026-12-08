@@ -44,7 +44,7 @@ private val GroupDraft.firstWeek: Int
 internal fun List<GroupDraft>.sortedBySchedule(sectionTimes: List<Pair<String, String>>): List<GroupDraft> {
     val sectionStart =
         sectionTimes
-            .mapIndexedNotNull { index, (start, _) -> parseMinutes(start)?.let { index + 1 to it } }
+            .mapIndexedNotNull { index, [start, _] -> parseMinutes(start)?.let { index + 1 to it } }
             .toMap()
     return sortedWith(
         compareBy(
@@ -207,8 +207,8 @@ internal fun findConflict(
             return "第${week}周${dayLabel(group.day)}与另一个时段重叠"
         }
         others
-            .firstOrNull { (_, other) -> slot.overlaps(other, sectionTimes) && slot.weeks.any { it in other.weeks } }
-            ?.let { (name, other) ->
+            .firstOrNull { [_, other] -> slot.overlaps(other, sectionTimes) && slot.weeks.any { it in other.weeks } }
+            ?.let { [name, other] ->
                 val week = slot.weeks.filter { it in other.weeks }.min()
                 return "第${week}周${dayLabel(group.day)}与「$name」冲突"
             }

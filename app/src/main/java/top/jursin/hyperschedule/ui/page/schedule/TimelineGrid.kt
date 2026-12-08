@@ -185,7 +185,7 @@ private fun TimelineDayColumn(
         day.courses
             .mapNotNull { item -> minuteRangeOf(item.course, sectionTimes)?.let { item to it } }
             .groupBy { it.second.first }
-            .forEach { (start, group) ->
+            .forEach { [start, group] ->
                 val ranges = group.associate { it.first to it.second }
                 // 自定义时间可能落在作息范围外，先夹进轴内，避免压到星期行或溢出统计行
                 val top = axis.topOf(start).coerceIn(0.dp, (axis.height - MinCardHeight).coerceAtLeast(0.dp))
@@ -264,7 +264,7 @@ internal class TimelineAxis(
 /** 纵向范围只由作息决定，[hourHeight] 是外观设置里「一小时的高度」 */
 internal fun buildTimelineAxis(sectionTimes: List<Pair<String, String>>, hourHeight: Int): TimelineAxis {
     val ranges =
-        sectionTimes.mapNotNull { (start, end) ->
+        sectionTimes.mapNotNull { [start, end] ->
             val from = parseMinutes(start) ?: return@mapNotNull null
             val to = parseMinutes(end) ?: return@mapNotNull null
             (from to to).takeIf { to > from }

@@ -151,7 +151,7 @@ private fun List<TimeSlotJson>.requireValidSlots() {
         val end = parseMinutes(slot.endTime)
         require(start != null && end != null && start < end) { "第${slot.number}节的开始时间必须早于结束时间" }
     }
-    ordered.zipWithNext().forEach { (previous, next) ->
+    ordered.zipWithNext().forEach { [previous, next] ->
         val previousEnd = parseMinutes(previous.endTime)
         val nextStart = parseMinutes(next.startTime)
         require(previousEnd != null && nextStart != null && nextStart >= previousEnd) {

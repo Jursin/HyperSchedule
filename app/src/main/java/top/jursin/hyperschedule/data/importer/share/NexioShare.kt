@@ -156,7 +156,7 @@ private fun CourseJson.remapSections(
         skipped += "「$name」所在节次没有时间，已跳过"
         return emptyList()
     }
-    return runs.map { (from, to) -> copy(startSection = from, endSection = to) }
+    return runs.map { [from, to] -> copy(startSection = from, endSection = to) }
 }
 
 /** 周备注全同按单条写，不同则拼接，超上限截断 */
@@ -280,7 +280,7 @@ private class SlotLayout private constructor(
     companion object {
         fun of(raw: List<ShareSlot>): SlotLayout {
             val resolved = raw.sortedBy { it.number }.distinctBy { it.number }
-            val mapping = resolved.withIndex().associate { (index, slot) -> slot.number to index + 1 }
+            val mapping = resolved.withIndex().associate { [index, slot] -> slot.number to index + 1 }
             val slots =
                 resolved.mapIndexed { index, slot ->
                     TimeSlotJson(number = index + 1, startTime = slot.start, endTime = slot.end, alias = slot.alias)

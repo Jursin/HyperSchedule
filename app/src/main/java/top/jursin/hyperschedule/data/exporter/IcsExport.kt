@@ -66,7 +66,7 @@ internal fun TableExportData.expandEvents(entries: List<HolidayEntry>): List<Exp
             coursesByCell[cell.weekOr(week) * 10 + cell.dayOr(day)].orEmpty()
                 .mapNotNull { group -> group.course.timeSpanOn(date, slots)?.let { group.course to it } }
                 .sortedBy { it.second.first }
-                .forEach { (course, span) ->
+                .forEach { [course, span] ->
                     events +=
                         ExportEvent(
                             uid = "${course.id}-$week-${IcsDayFormatter.format(date)}@hyperschedule",
@@ -84,7 +84,7 @@ internal fun TableExportData.expandEvents(entries: List<HolidayEntry>): List<Exp
 
 /** 查完区间内的假期再展开，ICS 导出与日历同步共用 */
 internal suspend fun TableExportData.loadEvents(holidays: HolidayRepository): List<ExportEvent> {
-    val (start, end) = holidayRange() ?: error("请先设置开学日期")
+    val [start, end] = holidayRange() ?: error("请先设置开学日期")
     return expandEvents(holidays.entriesIn(start, end))
 }
 

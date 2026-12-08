@@ -275,7 +275,7 @@ private fun replay(
             .method(if (override) "POST" else method, requestBody)
             .header("Accept-Encoding", "identity")
     if (override) builder.header("X-HTTP-Method-Override", method)
-    request.requestHeaders.forEach { (name, value) ->
+    request.requestHeaders.forEach { [name, value] ->
         if (name.lowercase() !in DroppedHeaders) builder.header(name, value)
     }
     if (body != null) builder.header("Content-Type", body.second.ifBlank { "application/x-www-form-urlencoded" })
@@ -311,7 +311,7 @@ private fun replay(
             ?.groupValues?.get(1)?.trim()?.ifBlank { null } ?: "UTF-8"
 
     val headers = mutableMapOf<String, String>()
-    response.headers.forEach { (name, value) ->
+    response.headers.forEach { [name, value] ->
         if (!name.equals("Content-Encoding", true) && !name.equals("Content-Length", true)) {
             headers[name] = headers[name]?.let { "$it, $value" } ?: value
         }

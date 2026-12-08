@@ -15,6 +15,7 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.RadioButton
+import top.yukonga.miuix.kmp.basic.TooltipBox
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Edit
@@ -52,23 +53,27 @@ fun SelectableEditRow(
                 },
             endActions = {
                 if (onEdit != null) {
-                    IconButton(onClick = onEdit) {
-                        Icon(
-                            painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit),
-                            contentDescription = "编辑",
-                            modifier = Modifier.size(24.dp),
-                            tint = MiuixTheme.colorScheme.onSurface,
-                        )
+                    TooltipBox(text = "编辑") {
+                        IconButton(onClick = onEdit) {
+                            Icon(
+                                painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit),
+                                contentDescription = "编辑",
+                                modifier = Modifier.size(24.dp),
+                                tint = MiuixTheme.colorScheme.onSurface,
+                            )
+                        }
                     }
                 }
                 if (onDelete != null) {
-                    IconButton(onClick = onDelete) {
-                        Icon(
-                            painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-                            contentDescription = "删除",
-                            modifier = Modifier.size(24.dp),
-                            tint = MiuixTheme.colorScheme.error,
-                        )
+                    TooltipBox(text = "删除") {
+                        IconButton(onClick = onDelete) {
+                            Icon(
+                                painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
+                                contentDescription = "删除",
+                                modifier = Modifier.size(24.dp),
+                                tint = MiuixTheme.colorScheme.error,
+                            )
+                        }
                     }
                 }
                 if (radioAtEnd) {

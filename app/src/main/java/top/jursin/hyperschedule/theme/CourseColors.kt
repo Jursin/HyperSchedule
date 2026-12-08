@@ -30,7 +30,7 @@ private val MaterialLightPalette: List<Color> =
 /** 默认色板的深色档 */
 private val MaterialDarkPalette: List<Color> by lazy {
     MaterialLightPalette.map { color ->
-        val (chroma, hue) = chromaHueOf(color)
+        val [chroma, hue] = chromaHueOf(color)
         // oklchColor 越界时会自己按色域收彩度，这里不用再夹一次
         oklchColor(0.78f, chroma * 0.68f, hue)
     }

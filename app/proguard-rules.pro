@@ -12,9 +12,9 @@
 -keep class top.jursin.hyperschedule.reminder.PrivilegedServiceImpl { <init>(); }
 
 # WebView 教务脚本桥：方法由 JS 按名调用，混淆后名字必须保持不变
--keepclassmembers class top.jursin.hyperschedule.ui.component.EduWebBridge {
+-keepclassmembers class top.jursin.hyperschedule.ui.page.transfer.EduWebBridge {
     @android.webkit.JavascriptInterface <methods>;
 }
--keepclassmembers class top.jursin.hyperschedule.ui.component.EduPostBridge {
+-keepclassmembers class top.jursin.hyperschedule.ui.page.transfer.EduPostBridge {
     @android.webkit.JavascriptInterface <methods>;
 }

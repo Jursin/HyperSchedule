@@ -74,7 +74,7 @@ fun TimeTableManagePage(
         onBack = onBack,
         floatingActionButton = {
             if (scheduleCount < 20) {
-                GlassFab(onClick = { showAddDialog = true }) {
+                GlassFab(onClick = { showAddDialog = true }, tooltip = "添加") {
                     Icon(
                         painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
                         contentDescription = "添加作息",

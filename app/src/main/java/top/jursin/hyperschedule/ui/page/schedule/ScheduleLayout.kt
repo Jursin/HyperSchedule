@@ -119,7 +119,7 @@ internal class ScheduleLayout private constructor(
 
             // 0. 取一段能算出分钟的作息作兜底，再按每节自己的时长换算高度
             val referenceMinutes =
-                sectionTimes.firstNotNullOfOrNull { (start, end) ->
+                sectionTimes.firstNotNullOfOrNull { [start, end] ->
                     val from = parseMinutes(start)
                     val to = parseMinutes(end)
                     if (from != null && to != null) (to - from).takeIf { it > 0 } else null
@@ -128,7 +128,7 @@ internal class ScheduleLayout private constructor(
             val sectionDp =
                 FloatArray(count + 1).also { heights ->
                     for (section in 1..count) {
-                        val (start, end) = sectionTimes[section - 1]
+                        val [start, end] = sectionTimes[section - 1]
                         val from = parseMinutes(start)
                         val to = parseMinutes(end)
                         val minutes = if (from != null && to != null && to > from) to - from else referenceMinutes
@@ -223,7 +223,7 @@ internal class ScheduleLayout private constructor(
             sectionDp: FloatArray,
         ): List<Anchor> {
             val anchors = mutableListOf<Anchor>()
-            sectionTimes.forEachIndexed { index, (start, end) ->
+            sectionTimes.forEachIndexed { index, [start, end] ->
                 val from = parseMinutes(start)
                 val to = parseMinutes(end)
                 val top = baseTops.getOrNull(index + 1)
@@ -248,7 +248,7 @@ internal fun breakMarks(
     var period = SectionPeriod.MORNING
     var morningCount = 0
     var afternoonEnd = 0
-    sectionTimes.forEach { (start, _) ->
+    sectionTimes.forEach { [start, _] ->
         period = sectionPeriodOf(parseMinutes(start), morningAt, eveningAt, period)
         when (period) {
             SectionPeriod.MORNING -> {
@@ -295,7 +295,7 @@ private fun mergeBlocks(blocks: List<SpecialTimeBlock>): List<MergedBlock> {
     }
     return byTime.entries
         .sortedBy { it.key.first }
-        .map { (_, group) ->
+        .map { [_, group] ->
             MergedBlock(
                 names = group.map { it.name },
                 startTime = group.first().startTime,

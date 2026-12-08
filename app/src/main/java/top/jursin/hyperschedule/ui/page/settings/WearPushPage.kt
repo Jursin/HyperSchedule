@@ -275,6 +275,7 @@ fun WearPushPage(
         floatingActionButton = {
             GlassFab(
                 onClick = { push() },
+                tooltip = "推送",
                 color =
                     if (pushing) {
                         MiuixTheme.colorScheme.disabledPrimaryButton
@@ -294,7 +295,7 @@ fun WearPushPage(
                 } else {
                     Icon(
                         painter = rememberSymbolPainter(MiuixIcons.Symbol.Send),
-                        contentDescription = "推送",
+                        contentDescription = "推送到手环",
                         tint = MiuixTheme.colorScheme.onPrimary,
                     )
                 }

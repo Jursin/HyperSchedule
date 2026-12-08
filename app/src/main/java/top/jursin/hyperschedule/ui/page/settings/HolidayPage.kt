@@ -92,6 +92,7 @@ fun HolidayPage(
                         }
                     }
                 },
+                tooltip = "更新",
             ) {
                 if (loading) {
                     CircularProgressIndicator(
@@ -105,7 +106,7 @@ fun HolidayPage(
                 } else {
                     Icon(
                         painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
-                        contentDescription = "更新",
+                        contentDescription = "更新节假日",
                         tint = MiuixTheme.colorScheme.onPrimary,
                     )
                 }

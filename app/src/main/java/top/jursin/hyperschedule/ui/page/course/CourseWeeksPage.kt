@@ -93,8 +93,8 @@ fun CourseWeeksPage(
             courses
                 .filter { it.course.name == courseName }
                 .flatMap { item -> item.weeks.map { it.weekNumber to item.course } }
-                .groupBy { (weekNumber, course) -> weekNumber * 10 + course.day }
-                .mapValues { (_, list) ->
+                .groupBy { [weekNumber, course] -> weekNumber * 10 + course.day }
+                .mapValues { [_, list] ->
                     list.map { it.second }.sortedBy { it.startSection ?: Int.MAX_VALUE }
                 }
         }
@@ -144,7 +144,7 @@ fun CourseWeeksPage(
     val timeVersion = rememberSystemTimeChanges()
     val now = remember(timeVersion) { LocalDateTime.now() }
     val totalCount = weekGroups.sumOf { it.second.size }
-    val leftCount = weekGroups.sumOf { (_, rows) -> rows.count { row -> row.endAt(slotMap)?.isAfter(now) ?: true } }
+    val leftCount = weekGroups.sumOf { [_, rows] -> rows.count { row -> row.endAt(slotMap)?.isAfter(now) ?: true } }
 
     Scaffold(
         topBar = { BlurredTopAppBar(courseName, blurBackdrop, scrollBehavior, onBack = onBack) },
@@ -169,7 +169,7 @@ fun CourseWeeksPage(
                     }
                 }
             }
-            weekGroups.forEach { (weekNumber, rows) ->
+            weekGroups.forEach { [weekNumber, rows] ->
                 item(key = weekNumber) {
                     // 标题与卡片紧贴，间距只由 SectionTitle 的内边距决定
                     Column {

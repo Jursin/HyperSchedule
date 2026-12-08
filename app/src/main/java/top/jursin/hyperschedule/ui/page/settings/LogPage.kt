@@ -35,6 +35,7 @@ import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TooltipBox
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Share
@@ -93,6 +94,7 @@ fun LogPage(
         floatingActionButton = {
             GlassFab(
                 onClick = { showClearDialog = true },
+                tooltip = "清空",
                 color = MiuixTheme.colorScheme.error,
             ) {
                 Icon(
@@ -159,20 +161,24 @@ fun LogPage(
                                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                 )
                             }
-                            IconButton(onClick = { shareLog(file) }) {
-                                Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Share), contentDescription = "分享日志")
+                            TooltipBox(text = "分享") {
+                                IconButton(onClick = { shareLog(file) }) {
+                                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Share), contentDescription = "分享日志")
+                                }
                             }
-                            IconButton(
-                                onClick = {
-                                    deleteTarget = file
-                                    showDeleteDialog = true
-                                },
-                            ) {
-                                Icon(
-                                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-                                    contentDescription = "删除日志",
-                                    tint = MiuixTheme.colorScheme.error,
-                                )
+                            TooltipBox(text = "删除") {
+                                IconButton(
+                                    onClick = {
+                                        deleteTarget = file
+                                        showDeleteDialog = true
+                                    },
+                                ) {
+                                    Icon(
+                                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
+                                        contentDescription = "删除日志",
+                                        tint = MiuixTheme.colorScheme.error,
+                                    )
+                                }
                             }
                         }
                     }

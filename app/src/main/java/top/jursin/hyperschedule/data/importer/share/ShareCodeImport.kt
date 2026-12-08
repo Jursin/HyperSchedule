@@ -128,7 +128,7 @@ internal fun normalizeTime(raw: String?): String? = normalizeClock(raw)
 /** 节次编号必须从 1 连续，不连续时宁可不带作息导入课程，也不让整个文件被拒 */
 internal fun continuousSlots(slots: List<TimeSlotJson>): List<TimeSlotJson> {
     val sorted = slots.sortedBy { it.number }
-    return if (sorted.withIndex().all { (index, slot) -> slot.number == index + 1 }) sorted else emptyList()
+    return if (sorted.withIndex().all { [index, slot] -> slot.number == index + 1 }) sorted else emptyList()
 }
 
 /** 合并重复课程，清洗名称后按节次与周次归并，自定义时间原样保留 */

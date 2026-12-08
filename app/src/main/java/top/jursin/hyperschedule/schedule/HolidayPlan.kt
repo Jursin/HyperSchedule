@@ -123,7 +123,7 @@ private fun suggestFollowDates(entries: List<HolidayEntry>, semesterEnd: LocalDa
     }
 
     val result = HashMap<String, LocalDate>()
-    grouped.forEach { (blockName, swaps) ->
+    grouped.forEach { [blockName, swaps] ->
         val days = blocks.getValue(blockName).sorted()
         val lost = days.filter { it.dayOfWeek.value <= 5 }
         if (lost.isEmpty()) return@forEach
@@ -131,7 +131,7 @@ private fun suggestFollowDates(entries: List<HolidayEntry>, semesterEnd: LocalDa
         swaps
             .filter { it.second < days.first() || it.second > days.last() }
             .sortedByDescending { it.second }
-            .forEachIndexed { index, (key, _) ->
+            .forEachIndexed { index, [key, _] ->
                 lost.getOrNull(lost.lastIndex - index)?.let { result[key] = it }
             }
     }

@@ -135,7 +135,7 @@ class ScheduleRepository(
     ) = withContext(Dispatchers.IO) {
         db.withTransaction {
             if (deletedIds.isNotEmpty()) courseDao.deleteCoursesByIds(deletedIds)
-            courses.forEach { (course, weekNumbers) ->
+            courses.forEach { [course, weekNumbers] ->
                 courseDao.upsert(course)
                 courseDao.updateCourseWeeks(
                     course.id,
@@ -229,7 +229,7 @@ class ScheduleRepository(
             comboDao.observeRules(comboId),
             todayFlow,
         ) { combo, rules, today -> Triple(combo, rules, today) }
-            .flatMapLatest { (combo, rules, today) ->
+            .flatMapLatest { [combo, rules, today] ->
                 val baseId = combo?.baseTimeTableId ?: courseTableId
                 val baseSlots = timeTableDao.observeSlots(baseId)
                 val targetId = matchRule(rules, today)
@@ -333,7 +333,7 @@ class ScheduleRepository(
             val publicTables =
                 rules.map { it.targetTimeTableId }.distinct().associateWith { timeTableDao.getTimeTableOnce(it) }
             val slotsByTable =
-                publicTables.mapValues { (id, _) -> alignSlots(baseSlots, timeTableDao.getSlotsOnce(id)) } +
+                publicTables.mapValues { [id, _] -> alignSlots(baseSlots, timeTableDao.getSlotsOnce(id)) } +
                     (baseId to baseSlots)
             TableExportData(
                 startDate = config.semesterStartDate?.let(::parseDateOrNull),
@@ -375,7 +375,7 @@ class ScheduleRepository(
     }
 
     internal fun defaultSlots(timeTableId: String): List<TimeSlot> =
-        DEFAULT_SECTION_TIMES.mapIndexed { index, (start, end) ->
+        DEFAULT_SECTION_TIMES.mapIndexed { index, [start, end] ->
             TimeSlot(timeTableId = timeTableId, number = index + 1, startTime = start, endTime = end)
         }
 

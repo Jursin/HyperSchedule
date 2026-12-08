@@ -51,7 +51,7 @@ object IcsImport {
         require(grouped.isNotEmpty()) { "文件里的课程事件都不在有效学期范围内" }
 
         val courses =
-            grouped.map { (key, list) ->
+            grouped.map { [key, list] ->
                 // 时间正好对得上目标课表的节次时还原成节次课程，对不上才留自定义时间
                 val sections = matchSections(slots, key.startMinutes, key.endMinutes)
                 val customStart =
@@ -250,7 +250,7 @@ object IcsImport {
 
     /** EXDATE，被排除的日期（假期、调休等），可多行、逗号分隔 */
     private fun excludedDates(properties: Map<String, List<Pair<String, String>>>): Set<LocalDate> =
-        properties["EXDATE"].orEmpty().flatMap { (head, value) ->
+        properties["EXDATE"].orEmpty().flatMap { [head, value] ->
             value.split(',').mapNotNull { token ->
                 if (isDateOnly(head)) {
                     runCatching { LocalDate.parse(token.trim(), DatePattern) }.getOrNull()

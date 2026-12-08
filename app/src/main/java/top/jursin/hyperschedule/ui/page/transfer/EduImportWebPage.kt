@@ -288,7 +288,7 @@ fun EduImportWebPage(
                 scrollBehavior = scrollBehavior,
                 onBack = ::goBack,
                 actions = {
-                    TopBarIconButton(onClick = { if (!rendererGone) webView.reload() }) {
+                    TopBarIconButton(onClick = { if (!rendererGone) webView.reload() }, tooltip = "刷新") {
                         Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh), contentDescription = "刷新")
                     }
                 },
@@ -326,18 +326,20 @@ fun EduImportWebPage(
                 ) {
                     GlassFab(
                         onClick = ::toggleDesktopMode,
+                        tooltip = if (desktopMode) "手机视图" else "电脑视图",
                         color = MiuixTheme.colorScheme.secondaryVariant,
                     ) {
                         Icon(
                             painter =
                                 rememberSymbolPainter(if (desktopMode) MiuixIcons.Symbol.PhoneBackupRestore else MiuixIcons.Symbol.PadDevice),
-                            contentDescription = if (desktopMode) "切换到手机模式" else "切换到电脑模式",
+                            contentDescription = if (desktopMode) "手机视图" else "电脑视图",
                             modifier = Modifier.size(22.dp),
                             tint = MiuixTheme.colorScheme.onSecondaryVariant,
                         )
                     }
                     GlassFab(
                         onClick = ::askTargetTable,
+                        tooltip = "导入",
                         color =
                             if (pageReady) {
                                 MiuixTheme.colorScheme.primary
@@ -347,7 +349,7 @@ fun EduImportWebPage(
                     ) {
                         Icon(
                             painter = rememberSymbolPainter(MiuixIcons.Symbol.Download),
-                            contentDescription = "执行导入脚本",
+                            contentDescription = "导入课表",
                             modifier = Modifier.size(24.dp),
                             tint =
                                 if (pageReady) {

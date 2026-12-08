@@ -41,6 +41,7 @@ import top.jursin.hyperschedule.ui.effect.LocalPageGlassBackdrop
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TooltipBox
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
@@ -330,13 +331,15 @@ fun ShareCodeDialog(
 /** 对话框标题右侧的删除按钮 */
 @Composable
 fun DialogDeleteAction(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
-        Icon(
-            painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-            contentDescription = "删除",
-            modifier = Modifier.size(24.dp),
-            tint = MiuixTheme.colorScheme.error,
-        )
+    TooltipBox(text = "删除") {
+        IconButton(onClick = onClick) {
+            Icon(
+                painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
+                contentDescription = "删除",
+                modifier = Modifier.size(24.dp),
+                tint = MiuixTheme.colorScheme.error,
+            )
+        }
     }
 }
 
@@ -449,7 +452,7 @@ fun TimeRangeDialog(
     val endTotal = endHour * 60 + endMinute
     val timeValid =
         endTotal > startTotal &&
-            conflictRanges.none { (otherStart, otherEnd) -> startTotal < otherEnd && otherStart < endTotal }
+            conflictRanges.none { [otherStart, otherEnd] -> startTotal < otherEnd && otherStart < endTotal }
 
     ConfirmDialog(
         title = title,

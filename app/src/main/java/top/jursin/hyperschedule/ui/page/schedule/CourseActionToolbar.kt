@@ -26,6 +26,7 @@ import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.TooltipBox
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassFloatingToolbar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -59,7 +60,7 @@ internal fun CourseActionToolbar(
     val insetX = with(density) { 12.dp.toPx() }
     val topLimitPx = with(density) { topPaddingDp.toPx() + gapPx }
     var toolbarSize by remember { mutableStateOf(IntSize.Zero) }
-    val (gapAbove, gapBelow) =
+    val [gapAbove, gapBelow] =
         remember(action, allCourses, sectionTimes) {
             fun minutesOf(course: Course): Pair<Int, Int>? {
                 if (course.isCustomTime) {
@@ -128,18 +129,22 @@ internal fun CourseActionToolbar(
             modifier = Modifier.padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            IconButton(
-                onClick = {
-                    onEdit(action.course)
-                    onDismiss()
-                },
-            ) {
-                Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit), contentDescription = "编辑课程")
+            TooltipBox(text = "编辑") {
+                IconButton(
+                    onClick = {
+                        onEdit(action.course)
+                        onDismiss()
+                    },
+                ) {
+                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit), contentDescription = "编辑课程")
+                }
             }
-            IconButton(
-                onClick = { onDelete(action) },
-            ) {
-                Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete), contentDescription = "删除时段")
+            TooltipBox(text = "删除") {
+                IconButton(
+                    onClick = { onDelete(action) },
+                ) {
+                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete), contentDescription = "删除时段")
+                }
             }
         }
     }

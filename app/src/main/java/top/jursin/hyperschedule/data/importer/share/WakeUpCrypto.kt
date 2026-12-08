@@ -88,7 +88,7 @@ internal object WakeUpCrypto {
     }
 
     fun formEncode(items: List<Pair<String, String?>>): String =
-        items.joinToString("&") { (key, value) -> "$key=${androidQuote(value.orEmpty())}" }
+        items.joinToString("&") { [key, value] -> "$key=${androidQuote(value.orEmpty())}" }
 
     /** 设备唯一标识，固定 androidId 派生，用大写十六进制，保证多台设备行为一致 */
     fun cuid(androidId: String): String = md5Hex("com.baidu$androidId").uppercase() + "|0"

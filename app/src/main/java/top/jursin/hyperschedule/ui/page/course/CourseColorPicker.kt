@@ -33,6 +33,7 @@ import top.jursin.hyperschedule.theme.subtleFillColor
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TooltipBox
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Background
@@ -147,45 +148,47 @@ internal fun ColorCell(
 ) {
     val borderAlpha = if (selected) 1f else 0f
     val ringSpace = BorderWidth + 2.dp
-    Box(
-        modifier =
-            modifier
-                .padding(inset)
-                .aspectRatio(1f)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onClick,
-                ),
-        contentAlignment = Alignment.Center,
-    ) {
+    TooltipBox(text = "自定义") {
         Box(
             modifier =
-                Modifier
-                    .fillMaxSize()
-                    .squircleBorder(
-                        width = BorderWidth,
-                        color = MiuixTheme.colorScheme.primary.copy(alpha = borderAlpha),
-                        cornerRadius = CellCornerRadius,
-                    )
-                    .padding(ringSpace)
-                    .squircleClip(CellCornerRadius - ringSpace)
-                    .background(
-                        when {
-                            color != null -> color
-                            isDark -> subtleFillColor()
-                            else -> MiuixTheme.colorScheme.surface
-                        }
+                modifier
+                    .padding(inset)
+                    .aspectRatio(1f)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onClick,
                     ),
             contentAlignment = Alignment.Center,
         ) {
-            if (color == null) {
-                Icon(
-                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
-                    contentDescription = "自定义颜色",
-                    modifier = Modifier.size(16.dp),
-                    tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                )
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .squircleBorder(
+                            width = BorderWidth,
+                            color = MiuixTheme.colorScheme.primary.copy(alpha = borderAlpha),
+                            cornerRadius = CellCornerRadius,
+                        )
+                        .padding(ringSpace)
+                        .squircleClip(CellCornerRadius - ringSpace)
+                        .background(
+                            when {
+                                color != null -> color
+                                isDark -> subtleFillColor()
+                                else -> MiuixTheme.colorScheme.surface
+                            }
+                        ),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (color == null) {
+                    Icon(
+                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
+                        contentDescription = "自定义颜色",
+                        modifier = Modifier.size(16.dp),
+                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    )
+                }
             }
         }
     }

@@ -147,13 +147,13 @@ fun SponsorPage(
 @Composable
 private fun SponsorItem(sponsor: Sponsor) {
     BasicComponent(
-        title = sponsor.user_name,
+        title = sponsor.userName,
         summary = sponsor.remark.ifBlank { null },
         insideMargin = CardItemPadding,
         startAction = {
             RemoteAvatar(
                 url = sponsor.avatar,
-                name = sponsor.user_name,
+                name = sponsor.userName,
                 size = 40.dp,
             )
         },

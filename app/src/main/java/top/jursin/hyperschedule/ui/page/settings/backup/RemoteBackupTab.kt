@@ -44,6 +44,7 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
+import top.yukonga.miuix.kmp.basic.TooltipBox
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Contacts
 import top.yukonga.miuix.kmp.icon.symbol.Folder
@@ -273,14 +274,16 @@ private fun RemoteFieldRow(field: RemoteField) {
     val trailingIcon: (@Composable () -> Unit)? =
         if (field.secret) {
             {
-                IconButton(
-                    onClick = { revealed = !revealed },
-                    modifier = Modifier.padding(end = 12.dp),
-                ) {
-                    Icon(
-                        painter = rememberSymbolPainter(if (revealed) MiuixIcons.Symbol.Show else MiuixIcons.Symbol.Hide),
-                        contentDescription = if (revealed) "隐藏" else "显示",
-                    )
+                TooltipBox(text = if (revealed) "隐藏" else "显示") {
+                    IconButton(
+                        onClick = { revealed = !revealed },
+                        modifier = Modifier.padding(end = 12.dp),
+                    ) {
+                        Icon(
+                            painter = rememberSymbolPainter(if (revealed) MiuixIcons.Symbol.Show else MiuixIcons.Symbol.Hide),
+                            contentDescription = if (revealed) "隐藏" else "显示",
+                        )
+                    }
                 }
             }
         } else {

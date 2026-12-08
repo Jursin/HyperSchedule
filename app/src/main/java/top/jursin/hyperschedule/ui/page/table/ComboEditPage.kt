@@ -75,7 +75,7 @@ private fun dateOfOrToday(text: String): LocalDate = parseDateOrNull(text) ?: Lo
 
 /** 任意两条规则的日期区间是否有交集（日期为 yyyy-MM-dd，可直接比较） */
 private fun rulesOverlap(rules: List<TimeTableComboRule>): Boolean =
-    rules.sortedBy { it.startDate }.zipWithNext().any { (current, next) -> next.startDate <= current.endDate }
+    rules.sortedBy { it.startDate }.zipWithNext().any { [current, next] -> next.startDate <= current.endDate }
 
 /** 编辑组合作息，基准作息 + 按日期区间切换的规则 */
 @Composable

@@ -221,7 +221,7 @@ internal fun DayGridColumn(
         courses
             .filter { !it.course.isCustomTime && it.course.startSection != null }
             .groupBy { it.course.startSection!! }
-            .forEach { (start, items) ->
+            .forEach { [start, items] ->
                 // 一格里的条目超过一条就打点
                 val stacked = items.sumOf { 1 + it.hiddenCount } > 1
                 Box(modifier = Modifier.offset(y = layout.topOf(start))) {
@@ -322,7 +322,7 @@ internal fun DayGridColumn(
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Icon(
                             painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
-                            contentDescription = "添加",
+                            contentDescription = "添加课程",
                             modifier = Modifier.size(22.dp),
                         )
                     }

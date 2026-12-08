@@ -72,7 +72,7 @@ class S3Client(
                 token?.let { query["continuation-token"] = it }
                 val response = request("GET", "", query)
                 if (!response.isSuccessful) throw BackupException(errorMessage(response))
-                val (listing, nextToken) = parsePage(response.text)
+                val [listing, nextToken] = parsePage(response.text)
                 files += listing
                 token = nextToken
             } while (token != null && ++page < MAX_PAGES)
@@ -206,7 +206,7 @@ class S3Client(
                 .url(signed.url)
                 .header("User-Agent", AppUserAgent)
                 .method(method, payload?.toRequestBody(contentType?.toMediaTypeOrNull()))
-        signed.headers.forEach { (name, value) -> builder.header(name, value) }
+        signed.headers.forEach { [name, value] -> builder.header(name, value) }
         S3Http.newCall(builder.build()).execute().use { response ->
             return S3Response(response.code, response.body.readCapped().decodeToString())
         }

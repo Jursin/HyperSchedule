@@ -215,7 +215,7 @@ private fun BackToNowButtonBody(onClick: () -> Unit, blurBackdrop: Backdrop?) {
                         }
                     }
                     .onSizeChanged { buttonSize = it }
-                    .semantics { contentDescription = "今" }
+                    .semantics { contentDescription = "回到今天" }
                     .drawBehind {
                         val radius = BackToNowCornerRadius.toPx()
                         val s = 1.dp.toPx()

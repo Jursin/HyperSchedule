@@ -80,7 +80,7 @@ fun CourseDetailSheet(
         onDismiss = onDismiss,
         onDismissFinished = onDismissFinished,
         endAction = {
-            TooltipBox(text = "添加课程") {
+            TooltipBox(text = "添加") {
                 IconButton(
                     onClick = {
                         items.firstOrNull()?.let { item ->

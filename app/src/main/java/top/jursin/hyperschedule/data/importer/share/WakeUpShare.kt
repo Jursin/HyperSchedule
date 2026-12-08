@@ -96,7 +96,7 @@ internal object WakeUpShare {
         val signSource =
             buildList {
                 add("data=$encryptedKey")
-                commonParams.forEach { (key, value) -> add("$key=$value") }
+                commonParams.forEach { [key, value] -> add("$key=$value") }
                 add("nt=$NETWORK_TYPE")
                 add("_t_=$serverTime")
                 add("kakorrhaphiophobia=$timestamp")

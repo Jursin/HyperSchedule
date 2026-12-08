@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import top.jursin.hyperschedule.ui.effect.glassStyle
 import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.TooltipBox
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassNavigationBar
@@ -95,21 +96,23 @@ internal fun BottomNavBar(
             modifier = Modifier.width(groupWidth),
             style = materialStyle,
             trailingAction = {
-                GlassIconButton(
-                    onClick = onOpenSettings,
-                    backdrop = blurBackdrop,
-                    material = GlassNavigationBarDefaults.material(),
-                    style = materialStyle,
-                    stroke = GlassNavigationBarDefaults.stroke(),
-                    shadow = GlassShadows.Float,
-                    size = NavBarMetrics.settingsSize,
-                ) {
-                    Icon(
-                        imageVector = settingsTab.icon,
-                        contentDescription = settingsTab.label,
-                        modifier = Modifier.size(26.dp),
-                        tint = MiuixTheme.colorScheme.onSurface,
-                    )
+                TooltipBox(text = settingsTab.label) {
+                    GlassIconButton(
+                        onClick = onOpenSettings,
+                        backdrop = blurBackdrop,
+                        material = GlassNavigationBarDefaults.material(),
+                        style = materialStyle,
+                        stroke = GlassNavigationBarDefaults.stroke(),
+                        shadow = GlassShadows.Float,
+                        size = NavBarMetrics.settingsSize,
+                    ) {
+                        Icon(
+                            imageVector = settingsTab.icon,
+                            contentDescription = settingsTab.label,
+                            modifier = Modifier.size(26.dp),
+                            tint = MiuixTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             },
         )

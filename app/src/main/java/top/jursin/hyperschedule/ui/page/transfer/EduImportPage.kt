@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -133,7 +134,7 @@ private fun buildSchoolRows(
             add(SchoolRow.Favorite)
             favoriteSchools.forEach { add(SchoolRow.Item(it)) }
         }
-        shown.groupBy { it.initial.uppercase().ifBlank { "#" } }.forEach { (letter, group) ->
+        shown.groupBy { it.initial.uppercase().ifBlank { "#" } }.forEach { [letter, group] ->
             if (isNotEmpty()) add(SchoolRow.Divider)
             add(SchoolRow.Header(letter))
             group.forEach { add(SchoolRow.Item(it)) }
@@ -143,7 +144,7 @@ private fun buildSchoolRows(
 /** 字母到行下标的映射，供索引条跳转 */
 private fun buildLetterIndex(rows: List<SchoolRow>): Map<String, Int> =
     rows.withIndex()
-        .mapNotNull { (index, row) ->
+        .mapNotNull { [index, row] ->
             (row as? SchoolRow.Header)?.letter?.takeIf { it in IndexLetters }?.let { it to index }
         }.toMap()
 
@@ -197,6 +198,7 @@ fun EduImportPage(
         updating = true
         scope.launch {
             val result = runCatching { repository.update() }
+                .onFailure { if (it is CancellationException) throw it }
             if (result.isSuccess) schools = withContext(Dispatchers.IO) { repository.schools() }
             updating = false
             val text =
@@ -293,7 +295,7 @@ fun EduImportPage(
                     onBack = onBack,
                     pinnedTitle = true,
                     actions = {
-                        TopBarIconButton(onClick = { moreVisible = true }) {
+                        TopBarIconButton(onClick = { moreVisible = true }, tooltip = "更多") {
                             Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.More), contentDescription = "更多")
                         }
                     },
@@ -301,24 +303,22 @@ fun EduImportPage(
             },
             floatingActionButton = {
                 CompositionLocalProvider(LocalFabBackdrop provides blurBackdrop) {
-                    TooltipBox(text = "更新学校列表") {
-                        GlassFab(onClick = { sync() }) {
-                            if (updating) {
-                                CircularProgressIndicator(
-                                    size = 24.dp,
-                                    colors =
-                                        ProgressIndicatorDefaults.progressIndicatorColors(
-                                            foregroundColor = MiuixTheme.colorScheme.onPrimary,
-                                            backgroundColor = Color.Transparent,
-                                        ),
-                                )
-                            } else {
-                                Icon(
-                                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
-                                    contentDescription = "更新学校列表",
-                                    tint = MiuixTheme.colorScheme.onPrimary,
-                                )
-                            }
+                    GlassFab(onClick = { sync() }, tooltip = "同步") {
+                        if (updating) {
+                            CircularProgressIndicator(
+                                size = 24.dp,
+                                colors =
+                                    ProgressIndicatorDefaults.progressIndicatorColors(
+                                        foregroundColor = MiuixTheme.colorScheme.onPrimary,
+                                        backgroundColor = Color.Transparent,
+                                    ),
+                            )
+                        } else {
+                            Icon(
+                                painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
+                                contentDescription = "更新学校列表",
+                                tint = MiuixTheme.colorScheme.onPrimary,
+                            )
                         }
                     }
                 }
@@ -349,24 +349,26 @@ fun EduImportPage(
                         )
                     },
                     outsideEndAction = {
-                        IconButton(
-                            onClick = {
-                                searchExpanded = false
-                                query = ""
-                                focusManager.clearFocus()
-                            },
-                            modifier =
-                                Modifier
-                                    .padding(start = 8.dp)
-                                    .size(44.dp)
-                                    .background(MiuixTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                        ) {
-                            Icon(
-                                painter = rememberSymbolPainter(MiuixIcons.Symbol.Close1),
-                                contentDescription = "取消",
-                                modifier = Modifier.size(28.dp),
-                                tint = MiuixTheme.colorScheme.onSurface,
-                            )
+                        TooltipBox(text = "取消") {
+                            IconButton(
+                                onClick = {
+                                    searchExpanded = false
+                                    query = ""
+                                    focusManager.clearFocus()
+                                },
+                                modifier =
+                                    Modifier
+                                        .padding(start = 8.dp)
+                                        .size(44.dp)
+                                        .background(MiuixTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                            ) {
+                                Icon(
+                                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Close1),
+                                    contentDescription = "取消搜索",
+                                    modifier = Modifier.size(28.dp),
+                                    tint = MiuixTheme.colorScheme.onSurface,
+                                )
+                            }
                         }
                     },
                     expanded = searchExpanded,
@@ -551,7 +553,7 @@ fun EduImportPage(
             onDismiss = { moreVisible = false },
         )
 
-        urlDialog?.let { (school, adapter) ->
+        urlDialog?.let { [school, adapter] ->
             UrlInputDialog(
                 appBlur = appBlur,
                 onDismiss = { urlDialog = null },

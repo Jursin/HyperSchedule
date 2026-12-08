@@ -122,6 +122,7 @@ fun CourseManagePage(
                     if (selecting) {
                         GlassFab(
                             onClick = { deleteConfirm = true },
+                            tooltip = "删除",
                             color = MiuixTheme.colorScheme.error,
                         ) {
                             Icon(
@@ -134,6 +135,7 @@ fun CourseManagePage(
                     if (selecting || groups.size < 30) {
                         GlassFab(
                             onClick = { if (selecting) selected = emptySet() else onAddCourse() },
+                            tooltip = if (selecting) "取消" else "添加",
                             color =
                                 if (selecting) {
                                     MiuixTheme.colorScheme.secondaryVariant
@@ -143,7 +145,7 @@ fun CourseManagePage(
                         ) {
                             Icon(
                                 painter = rememberSymbolPainter(if (selecting) MiuixIcons.Symbol.Close1 else MiuixIcons.Symbol.Add),
-                                contentDescription = if (selecting) "取消" else "添加课程",
+                                contentDescription = if (selecting) "取消选择" else "添加课程",
                                 tint =
                                     if (selecting) {
                                         MiuixTheme.colorScheme.onSecondaryVariant
@@ -187,7 +189,7 @@ fun CourseManagePage(
                 verticalItemSpacing = SectionSpacing,
                 overscrollEffect = null,
             ) {
-                items(groups, key = { it.first }) { (name, list) ->
+                items(groups, key = { it.first }) { [name, list] ->
                     val representative = list.first().course
                     CourseManageCard(
                         name = name,

@@ -67,7 +67,7 @@ internal fun ExportTab(
     CalendarSyncHost(calendarSync, appBlur, activeId)
 
     fun save(uri: Uri?) {
-        val (format, text) = pending ?: return
+        val [format, text] = pending ?: return
         pending = null
         if (uri == null) return
         scope.launch {

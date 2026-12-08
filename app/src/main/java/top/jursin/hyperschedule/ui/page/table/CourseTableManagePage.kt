@@ -39,7 +39,7 @@ fun CourseTableManagePage(
         onBack = onBack,
         floatingActionButton = {
             if (tables.size < 20) {
-                GlassFab(onClick = { showAddDialog = true }) {
+                GlassFab(onClick = { showAddDialog = true }, tooltip = "添加") {
                     Icon(
                         painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
                         contentDescription = "添加课表",

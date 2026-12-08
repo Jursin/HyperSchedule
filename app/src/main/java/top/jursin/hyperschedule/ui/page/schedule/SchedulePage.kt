@@ -670,6 +670,7 @@ internal fun HistoryFabColumn(
         if (canUndo) {
             GlassFab(
                 onClick = onUndo,
+                tooltip = "撤销",
                 color = MiuixTheme.colorScheme.secondaryVariant,
             ) {
                 Icon(
@@ -682,11 +683,12 @@ internal fun HistoryFabColumn(
         if (canRedo) {
             GlassFab(
                 onClick = onRedo,
+                tooltip = "恢复",
                 color = MiuixTheme.colorScheme.secondaryVariant,
             ) {
                 Icon(
                     painter = rememberSymbolPainter(MiuixIcons.Symbol.Redo),
-                    contentDescription = "重做",
+                    contentDescription = "恢复",
                     tint = MiuixTheme.colorScheme.onSecondaryVariant,
                 )
             }

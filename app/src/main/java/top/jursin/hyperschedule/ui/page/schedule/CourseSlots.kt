@@ -46,7 +46,7 @@ internal fun resolveWeekCourses(
     week: Int,
     showNonCurrent: Boolean,
 ): List<WeekCourse> =
-    all.groupBy { courseSlotKey(it.course) }.flatMap { (_, items) ->
+    all.groupBy { courseSlotKey(it.course) }.flatMap { [_, items] ->
         val active = items.filter { item -> item.weeks.any { it.weekNumber == week } }
         when {
             active.isNotEmpty() ->
@@ -72,7 +72,7 @@ internal fun overlappedSections(course: Course, sectionTimes: List<Pair<String, 
     val startAt = parseMinutes(course.customStartTime) ?: return emptyList()
     val endAt = parseMinutes(course.customEndTime) ?: return emptyList()
     if (startAt == endAt) return emptyList()
-    return sectionTimes.mapIndexedNotNull { index, (start, end) ->
+    return sectionTimes.mapIndexedNotNull { index, [start, end] ->
         val sectionStart = parseMinutes(start) ?: return@mapIndexedNotNull null
         val sectionEnd = parseMinutes(end) ?: return@mapIndexedNotNull null
         if (startAt < sectionEnd && endAt > sectionStart) index + 1 else null

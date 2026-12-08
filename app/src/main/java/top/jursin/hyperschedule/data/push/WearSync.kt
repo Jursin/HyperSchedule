@@ -131,11 +131,11 @@ fun buildWearSchedule(
         val byDay = LinkedHashMap<Int, MutableSet<Int>>()
         weeks.forEach { week ->
             val cells = targets?.get(week * 10 + group.course.day) ?: listOf(week to group.course.day)
-            cells.forEach { (targetWeek, targetDay) ->
+            cells.forEach { [targetWeek, targetDay] ->
                 byDay.getOrPut(targetDay) { sortedSetOf() } += targetWeek
             }
         }
-        byDay.forEach { (day, weeksOfDay) ->
+        byDay.forEach { [day, weeksOfDay] ->
             group.course.toWearCourse(day, weeksOfDay.toList())?.let { result += it }
         }
     }

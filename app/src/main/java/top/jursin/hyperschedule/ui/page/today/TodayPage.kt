@@ -193,7 +193,7 @@ fun TodayPage(
                             appearanceMounted = true
                         },
                         modifier = Modifier.padding(start = 8.dp),
-                        tooltip = "今日课程外观",
+                        tooltip = "外观设置",
                     ) {
                         Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Background), contentDescription = "今日课程外观")
                     }
