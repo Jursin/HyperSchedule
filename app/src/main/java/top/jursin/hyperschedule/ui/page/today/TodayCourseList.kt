@@ -1,21 +1,27 @@
 package top.jursin.hyperschedule.ui.page.today
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -25,17 +31,18 @@ import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.data.db.entity.TimeSlot
 import top.jursin.hyperschedule.data.local.TodayStyle
-import top.jursin.hyperschedule.schedule.timeRangeText
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.CardInsidePadding
+import top.jursin.hyperschedule.theme.CourseTintAlpha
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.theme.TimeLabelFontSize
+import top.jursin.hyperschedule.theme.rememberCourseColor
 import top.jursin.hyperschedule.ui.component.CenteredPill
 import top.jursin.hyperschedule.ui.component.CourseInfoFields
 import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
 import top.jursin.hyperschedule.ui.component.InfoField
-import top.jursin.hyperschedule.ui.component.InfoIconId
 import top.jursin.hyperschedule.ui.component.SectionPill
+import top.jursin.hyperschedule.ui.component.SmallBadge
 import top.jursin.hyperschedule.ui.component.copyOnClick
 import top.jursin.hyperschedule.ui.component.endTimeOf
 import top.jursin.hyperschedule.ui.component.infoFields
@@ -108,7 +115,7 @@ private fun allCoursesEnded(
             courseStatusTextOf(pageDate, today, now, startClock, endClock) == StatusEnded
         }
 
-/** 今日课程卡片，按上午/下午/晚上分组，行内左侧信息、右侧时间与状态 */
+/** 今日课程卡片 */
 @Composable
 fun TodayCourseList(
     courses: List<CourseWithWeeks>,
@@ -116,9 +123,7 @@ fun TodayCourseList(
     pageDate: LocalDate,
     modifier: Modifier = Modifier,
     style: TodayStyle = TodayStyle.Default,
-    // 调休当天，课是从被调那天挪过来的，课名后挂一个「调」角标
     mark: String? = null,
-    // 课前提醒提前量（分钟），0 表示不显示上课倒计时
     preClassMinutes: Int = 0,
     onCourseClick: (Course) -> Unit = {},
     courseSource: @Composable (Course) -> Modifier = { Modifier },
@@ -225,14 +230,7 @@ private fun TodayCourseRow(
     val endTime = endTimeOf(course, slotMap)
     val startClock = startTime?.let(::parseTime)
     val endClock = endTime?.let(::parseTime)
-    val timeRange =
-        if (startTime != null && endTime != null) {
-            timeRangeText(startTime, endTime)
-        } else {
-            course.sectionLabel()
-        }
     val status = courseStatusTextOf(pageDate, today, now, startClock, endClock)
-    // 已结束的课整卡文字一起变暗（课名、信息行、时间、状态）
     val dim: (Color) -> Color =
         if (status == StatusEnded) {
             { it.copy(alpha = 0.45f) }
@@ -240,8 +238,9 @@ private fun TodayCourseRow(
             { it }
         }
     val scheme = MiuixTheme.colorScheme
+    val tint = rememberCourseColor(course)
     val info = remember(course, style) { infoFields(course, style) }
-    // 上课中显示课程进度，临上课时显示倒计时，两者占卡片内同一个位置
+    val section = if (course.isCustomTime) null else course.sectionLabel()
     val progress =
         when {
             pageDate != today || startClock == null -> null
@@ -258,9 +257,41 @@ private fun TodayCourseRow(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (startTime != null || endTime != null) {
+                Column {
+                    if (startTime != null) {
+                        Text(
+                            text = startTime,
+                            style = MiuixTheme.textStyles.body1,
+                            fontWeight = FontWeight.Medium,
+                            color = dim(scheme.primary),
+                            modifier = Modifier.copyOnClick("开始时间", startTime),
+                        )
+                    }
+                    if (endTime != null) {
+                        Text(
+                            text = endTime,
+                            style = MiuixTheme.textStyles.body1,
+                            fontWeight = FontWeight.Medium,
+                            color = dim(scheme.onSurfaceVariantSummary),
+                            modifier = Modifier.copyOnClick("结束时间", endTime),
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(10.dp))
+            }
+            Box(
+                modifier =
+                    Modifier
+                        .width(4.dp)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(dim(tint)),
+            )
+            Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -292,20 +323,24 @@ private fun TodayCourseRow(
                     CourseInfoFields(fields = info, tint = dim(scheme.onSurfaceVariantSummary))
                 }
             }
+            Spacer(modifier = Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = timeRange,
-                    style = MiuixTheme.textStyles.body1,
-                    color = dim(scheme.primary),
-                    modifier = Modifier.copyOnClick("上课时间", timeRange),
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = status,
-                    style = MiuixTheme.textStyles.body2,
-                    // 状态与信息行同色，只有正在上课用强调色
-                    color = if (status == StatusOngoing) scheme.primary else dim(scheme.onSurfaceVariantSummary),
-                )
+                if (section != null) {
+                    SmallBadge(
+                        text = section,
+                        color = dim(tint),
+                        containerColor = dim(tint.copy(alpha = CourseTintAlpha)),
+                        modifier = Modifier.copyOnClick("节次", section),
+                    )
+                    if (status.isNotEmpty()) Spacer(modifier = Modifier.height(6.dp))
+                }
+                if (status.isNotEmpty()) {
+                    Text(
+                        text = status,
+                        style = MiuixTheme.textStyles.body2,
+                        color = if (status == StatusOngoing) scheme.primary else dim(scheme.onSurfaceVariantSummary),
+                    )
+                }
             }
         }
         if (progress != null) {
@@ -380,9 +415,4 @@ private fun coursePeriod(course: Course, slotMap: Map<Int, TimeSlot>): Int {
 }
 
 private fun infoFields(course: Course, style: TodayStyle): List<InfoField> =
-    buildList {
-        if (!course.isCustomTime) {
-            add(InfoField(InfoIconId.SECTION, "节次", course.sectionLabel()))
-        }
-        addAll(course.infoFields(style.showPosition, style.showTeacher, style.showCredit, style.showRemark))
-    }
+    course.infoFields(style.showPosition, style.showTeacher, style.showCredit, style.showRemark)
