@@ -7,15 +7,18 @@ import android.content.Context
 import top.jursin.hyperschedule.data.local.AppLog
 
 internal object WidgetProviders {
+    private val providerClasses =
+        listOf(CourseWidgetProvider::class.java, CourseWidget2x1Provider::class.java)
+
     internal fun ids(context: Context): List<Int> {
         val manager = AppWidgetManager.getInstance(context)
-        return manager.getAppWidgetIds(ComponentName(context, CourseWidgetProvider::class.java)).toList()
+        return providerClasses.flatMap { manager.getAppWidgetIds(ComponentName(context, it)).toList() }
     }
 
     internal fun hasAny(context: Context): Boolean = ids(context).isNotEmpty()
 }
 
-class CourseWidgetProvider : AppWidgetProvider() {
+abstract class CourseWidgetProviderBase : AppWidgetProvider() {
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
@@ -58,3 +61,7 @@ class CourseWidgetProvider : AppWidgetProvider() {
         if (!WidgetProviders.hasAny(context)) WidgetRefresh.cancelPeriodic(context)
     }
 }
+
+class CourseWidgetProvider : CourseWidgetProviderBase()
+
+class CourseWidget2x1Provider : CourseWidgetProviderBase()
