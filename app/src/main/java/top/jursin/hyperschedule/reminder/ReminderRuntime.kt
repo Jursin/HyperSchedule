@@ -19,14 +19,13 @@ internal object ReminderRuntime {
         // 有课在上时课前那条让位
         val preClass = if (ongoing == null) latestPreClass(today, now, reminder.preMinutes) else null
         val inClass = if (reminder.inClass) ongoing else null
-        val island = SuperIsland.canPost()
 
         // 先对齐勿扰再发提醒，课中才被唤醒时也不漏
         syncDnd(context, reminder, ongoing, preClass)
 
         when {
             inClass != null -> {
-                if (!periodic || !island) ReminderNotifier.notifyInClass(context, inClass)
+                ReminderNotifier.notifyInClass(context, inClass)
             }
             preClass != null -> {
                 if (!periodic) ReminderNotifier.notifyPreClass(context, preClass, now)

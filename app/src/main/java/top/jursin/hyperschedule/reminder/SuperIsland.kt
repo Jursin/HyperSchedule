@@ -19,19 +19,10 @@ internal object SuperIsland {
 
     private const val CHANNEL = "class_island"
 
-    /** 运营场景标识，系统按它归组同一门课的多条岛通知 */
-    private const val BUSINESS_TAG = "course_reminder"
-
-    /** 岛存活时间的上界（秒） */
-    private const val ISLAND_TIMEOUT_MAX_SECONDS = 6 * 3600
-
-    /** 系统自报是否有超级岛，`get(String)` 读不到属性，只能用 `getBoolean` */
-    private const val KEY_ISLAND_FEATURE = "persist.sys.feature.island"
-
     /** 系统按 sequence 判新旧，单调递增即可 */
     private val sequence = AtomicLong(System.currentTimeMillis() / 1000)
 
-    /** 上次发过的岛内容，岛自己会走字，同样的内容不必重发 */
+    /** 上次发过的岛签名，课前岛不重复发；课中签名含分钟，每分钟走字 */
     private val lastPosted = ConcurrentHashMap<Int, String>()
     private val supported: Boolean by lazy { readIslandFeature() }
 
@@ -48,7 +39,7 @@ internal object SuperIsland {
         runCatching {
             Class.forName("android.os.SystemProperties")
                 .getMethod("getBoolean", String::class.java, Boolean::class.javaPrimitiveType)
-                .invoke(null, KEY_ISLAND_FEATURE, false) as? Boolean
+                .invoke(null, "persist.sys.feature.island", false) as? Boolean
         }.getOrNull() == true
 
     fun isSupported(): Boolean = supported
@@ -85,10 +76,12 @@ internal object SuperIsland {
     fun notifyInClass(context: Context, course: DayCourse): Boolean {
         val endAt = course.end ?: return false
         val end = endAt.toEpochMillis()
+        val start = course.start.toEpochMillis()
+        val progress = classProgress(start, end)
         return post(
             context = context,
             id = ReminderNotifier.IN_CLASS_ID,
-            signature = "${course.id}|$end",
+            signature = "${course.id}|$end|${System.currentTimeMillis() / 60_000}",
             params =
                 params(
                     component = component(context),
@@ -99,6 +92,7 @@ internal object SuperIsland {
                     nowMillis = System.currentTimeMillis(),
                     collapsedRight = inClassTail(endAt),
                     islandTimeout = islandSeconds(end),
+                    progress = progress,
                 ),
             title = course.name,
             text = plainBodyOf(course, inClassHead(end)),
@@ -120,26 +114,30 @@ internal object SuperIsland {
         nowMillis: Long,
         collapsedRight: String,
         islandTimeout: Int,
+        progress: Int? = null,
     ): String =
         islandJson.encodeToString(
             IslandParams(
                 paramV2 =
                     IslandContent(
-                        business = BUSINESS_TAG,
+                        business = "course_reminder",
                         islandFirstFloat = if (enableFloat) null else true,
                         enableFloat = enableFloat,
                         sequence = sequence.incrementAndGet(),
                         aodTitle = course.name,
-                        baseInfo = baseInfo(course.name, course.position),
+                        baseInfo = baseInfo(course.name, course.position, course.teacher),
                         picInfo = ImageInfo(pic = ""),
                         hintInfo = hintInfo(hintContent, timerTarget, nowMillis, course.teacher, dndAction(component)),
+                        multiProgressInfo =
+                            progress?.let { multiProgressInfo(countdownText(hintContent, timerTarget, nowMillis), it) },
                         paramIsland =
                             IslandLayout(
                                 islandTimeout = islandTimeout,
+                                highlightColor = "#4788FF",
                                 bigIslandArea =
                                     BigIslandArea(
-                                        imageTextInfoLeft = TextImageInfo(textInfo = textInfo(course.name)),
-                                        textInfo = textInfo(collapsedRight),
+                                        imageTextInfoLeft = leftImage(course.name),
+                                        textInfo = TextInfo(title = collapsedRight, showHighlightColor = progress != null),
                                     ),
                                 smallIslandArea = SmallIslandArea(),
                             ),
@@ -147,7 +145,39 @@ internal object SuperIsland {
             ),
         )
 
-    private fun baseInfo(title: String, content: String) = BaseInfo(title = title, content = content)
+    private fun leftImage(title: String) =
+        TextImageInfo(
+            picInfo = ImageInfo(pic = "miui.focus.pic_app_icon_big_island"),
+            textInfo = TextInfo(title = title),
+        )
+
+    private fun multiProgressInfo(title: String, progress: Int) =
+        MultiProgressInfo(title = title, progress = progress)
+
+    private fun classProgress(startMillis: Long, endMillis: Long): Int {
+        val total = endMillis - startMillis
+        if (total <= 0L) return 0
+        return ((System.currentTimeMillis() - startMillis).coerceIn(0L, total) * 100 / total).toInt()
+    }
+
+    private fun baseInfo(title: String, position: String, teacher: String) =
+        BaseInfo(
+            title = title,
+            content = listOf(position, teacher).filter { it.isNotBlank() }.joinToString(" | "),
+        )
+
+    private fun countdownText(prefix: String, targetMillis: Long, nowMillis: Long): String {
+        val minutes = ((targetMillis - nowMillis + 59_999) / 60_000).coerceAtLeast(0L)
+        val hours = minutes / 60
+        val rest = minutes % 60
+        val duration =
+            when {
+                hours <= 0L -> "${rest}分钟"
+                rest == 0L -> "${hours}小时"
+                else -> "${hours}小时${rest}分钟"
+            }
+        return "$prefix：$duration"
+    }
 
     private fun hintInfo(
         content: String,
@@ -164,8 +194,6 @@ internal object SuperIsland {
             actionInfo = action,
         )
 
-    private fun textInfo(title: String) = TextInfo(title = title)
-
     /** 按钮组件，发广播落到 [ClassDndReceiver]，课前课中都是同一个勿扰开关 */
     private fun dndAction(appComponent: String) =
         ActionInfo(
@@ -177,7 +205,7 @@ internal object SuperIsland {
     /** 岛存活时长贴着倒计时目标算 */
     private fun islandSeconds(expiresAtMillis: Long): Int =
         ((expiresAtMillis - System.currentTimeMillis()) / 1000)
-            .coerceIn(60L, ISLAND_TIMEOUT_MAX_SECONDS.toLong())
+            .coerceIn(60L, 6 * 3600L)
             .toInt()
 
     /** 发岛，断网绕开系统校验后再 notify，失败时调用方退回普通通知 */
@@ -208,10 +236,8 @@ internal object SuperIsland {
                         putBundle(
                             "miui.focus.pics",
                             Bundle().apply {
-                                putParcelable("miui.focus.pic_app_icon", appIcon)
-                                putParcelable("miui.focus.pic_app_icon_dark", appIcon)
-                                putParcelable("miui.focus.pic_small", appIcon)
-                                putParcelable("miui.focus.pic_small_dark", appIcon)
+                                putParcelable("miui.focus.pic_app_icon_big_island", appIcon)
+                                putParcelable("miui.focus.pic_app_icon_small_island", appIcon)
                             },
                         )
                     },
@@ -261,13 +287,13 @@ private data class IslandContent(
     val islandFirstFloat: Boolean? = null,
     val enableFloat: Boolean,
     val updatable: Boolean = true,
-    val outEffectSrc: String = "outer_glow",
     val reopen: String = "reopen",
     val sequence: Long,
     val aodTitle: String,
     val baseInfo: BaseInfo,
     val picInfo: ImageInfo,
     val hintInfo: HintInfo,
+    val multiProgressInfo: MultiProgressInfo? = null,
     @SerialName("param_island") val paramIsland: IslandLayout,
 )
 
@@ -276,24 +302,12 @@ private data class BaseInfo(
     val type: Int = 2,
     val title: String,
     val content: String,
-    val subTitle: String = "",
-    val extraTitle: String = "",
-    val specialTitle: String = "",
-    val subContent: String = "",
-    val picFunction: String = "",
-    val showDivider: Boolean = true,
-    val showContentDivider: Boolean = false,
-    val colorTitle: String = "#111111",
-    val colorTitleDark: String = "#ffffff",
-    val colorContent: String = "#333333",
-    val colorContentDark: String = "#cccccc",
 )
 
 @Serializable
 private data class ImageInfo(
     val type: Int = 1,
     val pic: String,
-    val picDark: String? = null,
 )
 
 /** timerType = -1 时倒计时到 timerWhen */
@@ -301,7 +315,6 @@ private data class ImageInfo(
 private data class TimerInfo(
     val timerType: Int = -1,
     val timerWhen: Long,
-    val timerTotal: Long = 0L,
     val timerSystemCurrent: Long,
 )
 
@@ -316,35 +329,30 @@ private data class ActionInfo(
 @Serializable
 private data class HintInfo(
     val type: Int = 2,
-    val title: String = "",
     val content: String,
     val timerInfo: TimerInfo,
     val subContent: String,
     val subTitle: String,
-    val colorTitle: String = "#222222",
-    val colorTitleDark: String = "#eeeeee",
-    val colorContent: String = "#666666",
-    val colorContentDark: String = "#aaaaaa",
-    val colorSubTitle: String = "#222222",
-    val colorSubTitleDark: String = "#eeeeee",
-    val colorSubContent: String = "#666666",
-    val colorSubContentDark: String = "#aaaaaa",
     val actionInfo: ActionInfo,
 )
 
 @Serializable
 private data class TextInfo(
-    val frontTitle: String = "",
     val title: String,
-    val content: String = "",
     val showHighlightColor: Boolean = false,
-    val narrowFont: Boolean = false,
+)
+
+@Serializable
+private data class MultiProgressInfo(
+    val title: String,
+    val progress: Int,
 )
 
 @Serializable
 private data class IslandLayout(
     val islandProperty: Int = 1,
     val islandTimeout: Int,
+    val highlightColor: String? = null,
     val bigIslandArea: BigIslandArea,
     val smallIslandArea: SmallIslandArea,
 )
@@ -359,11 +367,17 @@ private data class BigIslandArea(
 @Serializable
 private data class TextImageInfo(
     val type: Int = 1,
+    val picInfo: ImageInfo? = null,
     val textInfo: TextInfo,
 )
 
 @Serializable
 private data class SmallIslandArea(
-    val picInfo: ImageInfo =
-        ImageInfo(pic = "miui.focus.pic_small", picDark = "miui.focus.pic_small_dark"),
+    @SerialName("combinePicInfo") val combinePicInfo: CombinePicInfo =
+        CombinePicInfo(picInfo = ImageInfo(type = 1, pic = "miui.focus.pic_app_icon_small_island")),
+)
+
+@Serializable
+private data class CombinePicInfo(
+    val picInfo: ImageInfo,
 )

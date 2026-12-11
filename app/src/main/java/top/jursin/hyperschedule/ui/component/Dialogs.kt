@@ -98,7 +98,13 @@ fun ConfirmDialog(
             if (endAction != null) {
                 DialogTitleRow(title = title, summary = summary, summaryColor = summaryColor, action = endAction)
             }
-            if (message != null) Text(text = message)
+            if (message != null) {
+                Text(
+                    text = message,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                )
+            }
             // 正文区用权重占掉剩余高度，超出时自己滚动，按钮行始终拿得到高度
             Column(
                 modifier =
