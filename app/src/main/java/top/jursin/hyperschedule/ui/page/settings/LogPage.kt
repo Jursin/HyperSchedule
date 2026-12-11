@@ -122,6 +122,7 @@ fun LogPage(
                 onSelectedIndexChange = { index ->
                     store.update { it.copy(logKeep = LogKeep.OPTIONS[index]) }
                     AppLog.onSettingsChanged()
+                    revision++
                 },
             )
         }

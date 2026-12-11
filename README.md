@@ -71,7 +71,7 @@ HyperSchedule 是一个使用了 [Miuix](https://github.com/compose-miuix-ui/miu
 - 构建 Release 包：`./gradlew assembleRelease`
 - 单元测试：`./gradlew testDebugUnitTest`
 - 静态检查：`./gradlew lintDebug`
-- 生成开源库信息：`./gradlew :app:exportLibraryDefinitions`
+- 生成开源库信息：`./gradlew exportLibraryDefinitions`
 
 ## 📚 开放源代码许可
 本项目所使用的[第三方开源库及其许可证信息](app/src/main/assets/aboutlibraries.json)

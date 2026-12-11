@@ -21,10 +21,7 @@ private fun TabSurfaceLayer(
     content: @Composable (LayerBackdrop) -> Unit,
 ) {
     val surface = MiuixTheme.colorScheme.surface
-    val layer = rememberLayerBackdrop {
-        drawRect(surface)
-        drawContent()
-    }
+    val layer = rememberLayerBackdrop(backgroundColor = surface)
     Box(modifier) {
         Box(Modifier.matchParentSize().captureForBlur(layer))
         content(layer)

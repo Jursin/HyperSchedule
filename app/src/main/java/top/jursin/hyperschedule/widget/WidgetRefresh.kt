@@ -9,6 +9,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -57,13 +58,15 @@ internal object WidgetRefresh {
             val ids = WidgetProviders.ids(context)
             if (ids.isEmpty()) return
             val palette = WidgetColors.palette(context, SettingsStore.get(context).state)
-            val data =
-                try {
-                    WidgetDataLoader.load(context, palette)
-                } catch (error: Exception) {
-                    AppLog.e(WIDGET_LOG_TAG, "加载课程数据失败", error)
-                    return
-                }
+                val data =
+                    try {
+                        WidgetDataLoader.load(context, palette)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        AppLog.e(WIDGET_LOG_TAG, "加载课程数据失败", error)
+                        return
+                    }
             if (log) {
                 if (palette.signature != lastPalette) {
                     lastPalette = palette.signature

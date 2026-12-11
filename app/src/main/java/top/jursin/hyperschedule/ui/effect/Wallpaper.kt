@@ -130,18 +130,18 @@ fun rememberPageBackdrop(
     val surface = MiuixTheme.colorScheme.surface
     val origin = remember { mutableStateOf(Offset.Zero) }
     val layer =
-        rememberLayerBackdrop {
-            val wallpaperLayer = state?.glassBackdrop
-            if (wallpaperLayer == null) {
-                drawRect(surface)
-            } else {
-                val offset = origin.value
-                withTransform({ translate(-offset.x, -offset.y) }) {
-                    drawLayer(wallpaperLayer.graphicsLayer)
+        rememberLayerBackdrop(
+            backgroundColor = if (state?.glassBackdrop == null) surface else Color.Unspecified,
+            onDrawUnderlay = {
+                val wallpaperLayer = state?.glassBackdrop
+                if (wallpaperLayer != null) {
+                    val offset = origin.value
+                    withTransform({ translate(-offset.x, -offset.y) }) {
+                        drawLayer(wallpaperLayer.graphicsLayer)
+                    }
                 }
-            }
-            drawContent()
-        }
+            },
+        )
     SideEffect { LayerOrigins[layer] = origin }
     return layer
 }

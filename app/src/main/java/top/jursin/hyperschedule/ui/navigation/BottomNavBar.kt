@@ -2,10 +2,10 @@ package top.jursin.hyperschedule.ui.navigation
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.captionBar
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -13,6 +13,7 @@ import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import top.jursin.hyperschedule.ui.effect.glassStyle
@@ -49,9 +50,6 @@ private object NavBarMetrics {
     /** 胶囊与屏幕左右边缘的固定边距 */
     val sideMargin: Dp = 24.dp
 
-    /** 胶囊与系统导航栏之间的呼吸位 */
-    val systemBarGap: Dp = 12.dp
-
     /** 每个 tab 的宽度，装不下时按可用宽度均分收窄 */
     val itemWidth: Dp = 88.dp
 
@@ -59,11 +57,21 @@ private object NavBarMetrics {
     val settingsSize: Dp = GlassNavigationBarDefaults.Height
 }
 
-/** 底栏距屏幕底边的距离 */
+/** 底栏距屏幕底边的留白 */
 @Composable
 internal fun navBarBottomMargin(): Dp {
-    val systemBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    return if (systemBottom <= 16.dp) 20.dp else systemBottom + NavBarMetrics.systemBarGap
+    val density = LocalDensity.current
+    val navigationBars = WindowInsets.navigationBars
+    val displayCutout = WindowInsets.displayCutout
+    val captionBar = WindowInsets.captionBar
+    return with(density) {
+        maxOf(
+            24.dp,
+            navigationBars.getBottom(this).toDp(),
+            displayCutout.getBottom(this).toDp(),
+            captionBar.getBottom(this).toDp(),
+        )
+    }
 }
 
 /** 底栏 */
@@ -77,7 +85,7 @@ internal fun BottomNavBar(
 ) {
     val materialStyle = glassStyle()
     BoxWithConstraints(
-        modifier = modifier.padding(bottom = navBarBottomMargin()).fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center,
     ) {
         // 每个 tab 一个固定宽度，整组按内容宽度居中，屏幕窄到装不下时收窄到可用宽度
@@ -92,7 +100,6 @@ internal fun BottomNavBar(
             selectedIndex = targetPage.value,
             onSelect = onSelect,
             backdrop = blurBackdrop,
-            defaultWindowInsetsPadding = false,
             modifier = Modifier.width(groupWidth),
             style = materialStyle,
             trailingAction = {
