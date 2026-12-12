@@ -11,6 +11,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import top.jursin.hyperschedule.MainActivity
 import top.jursin.hyperschedule.R
+import top.jursin.hyperschedule.data.local.SettingsStore
 import java.time.LocalDateTime
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
@@ -48,11 +49,13 @@ internal object SuperIsland {
 
     fun notifyPreClass(context: Context, course: DayCourse, now: LocalDateTime): Boolean {
         // 课前这条只管到上课，上课之后交给课中的那条
-        val expires = course.start.toEpochMillis()
+        val start = course.start.toEpochMillis()
+        val preMinutes = SettingsStore.get(context).state.reminder.preMinutes
+        val progress = preClassProgress(start, preMinutes)
         return post(
             context = context,
             id = ReminderNotifier.PRE_CLASS_ID,
-            signature = "${course.id}|${course.start}",
+            signature = "${course.id}|$start|${System.currentTimeMillis() / 60_000}",
             params =
                 params(
                     component = component(context),
@@ -60,16 +63,17 @@ internal object SuperIsland {
                     // 课前才弹悬浮窗
                     enableFloat = true,
                     hintContent = "即将上课",
-                    timerTarget = course.start.toEpochMillis(),
+                    timerTarget = start,
                     nowMillis = now.toEpochMillis(),
                     collapsedRight = course.position,
-                    islandTimeout = islandSeconds(expires),
+                    islandTimeout = islandSeconds(start),
+                    progress = progress,
                 ),
             title = course.name,
             // 岛没被接住时的通知栏文案
             text = plainBodyOf(course, preClassHead(course)),
             ongoing = false,
-            expiresAtMillis = expires,
+            expiresAtMillis = start,
         )
     }
 
@@ -137,7 +141,7 @@ internal object SuperIsland {
                                 bigIslandArea =
                                     BigIslandArea(
                                         imageTextInfoLeft = leftImage(course.name),
-                                        textInfo = TextInfo(title = collapsedRight, showHighlightColor = progress != null),
+                                        textInfo = TextInfo(title = collapsedRight, showHighlightColor = true),
                                     ),
                                 smallIslandArea = SmallIslandArea(),
                             ),
@@ -158,6 +162,13 @@ internal object SuperIsland {
         val total = endMillis - startMillis
         if (total <= 0L) return 0
         return ((System.currentTimeMillis() - startMillis).coerceIn(0L, total) * 100 / total).toInt()
+    }
+
+    /** 课前进度 */
+    private fun preClassProgress(startMillis: Long, preMinutes: Int): Int {
+        if (preMinutes <= 0) return 0
+        val window = preMinutes * 60_000L
+        return ((System.currentTimeMillis() - (startMillis - window)).coerceIn(0L, window) * 100 / window).toInt()
     }
 
     private fun baseInfo(title: String, position: String, teacher: String) =

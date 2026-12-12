@@ -12,7 +12,6 @@ internal object ReminderRuntime {
         reminder: ReminderSettings,
         today: List<DayCourse>,
         now: LocalDateTime,
-        periodic: Boolean = false,
     ) {
         // 冲突课程里只认最后一门
         val ongoing = today.filter { it.isOngoing(now) }.latest()
@@ -28,7 +27,7 @@ internal object ReminderRuntime {
                 ReminderNotifier.notifyInClass(context, inClass)
             }
             preClass != null -> {
-                if (!periodic) ReminderNotifier.notifyPreClass(context, preClass, now)
+                ReminderNotifier.notifyPreClass(context, preClass, now)
             }
             else -> {
                 ReminderNotifier.cancelAll(context)

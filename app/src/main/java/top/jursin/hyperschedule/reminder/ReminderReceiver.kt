@@ -62,7 +62,6 @@ class ReminderReceiver : BroadcastReceiver() {
             reminder = data.reminder,
             today = courses,
             now = now,
-            periodic = type == ReminderScheduler.TYPE_LIVE_TICK,
         )
         if (type == ReminderScheduler.TYPE_LIVE_TICK) WidgetRefresh.request(context)
     }
