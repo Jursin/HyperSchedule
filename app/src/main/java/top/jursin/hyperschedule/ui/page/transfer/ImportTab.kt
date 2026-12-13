@@ -20,6 +20,7 @@ import top.jursin.hyperschedule.data.remote.readCapped
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
 import top.jursin.hyperschedule.data.repository.TableSummary
 import top.jursin.hyperschedule.data.repository.importCourseTableJson
+import top.jursin.hyperschedule.data.repository.importCses
 import top.jursin.hyperschedule.data.repository.importIcs
 import top.jursin.hyperschedule.data.repository.importShareCode
 import top.jursin.hyperschedule.ui.component.CreateTableDialog
@@ -34,6 +35,7 @@ import top.jursin.hyperschedule.ui.state.CourseTableData
 private enum class ImportSource {
     JSON,
     ICS,
+    CSES,
 }
 
 /** 待导入内容，选好文件或取回口令后，等用户指定目标课表 */
@@ -87,6 +89,7 @@ internal fun ImportTab(
                                 when (item.source) {
                                     ImportSource.JSON -> repository.importCourseTableJson(item.text, tableId)
                                     ImportSource.ICS -> repository.importIcs(item.text, tableId)
+                                    ImportSource.CSES -> repository.importCses(item.text, tableId)
                                 }
                             is PendingImport.Share -> repository.importShareCode(item.payload.table, tableId)
                         }
@@ -190,6 +193,14 @@ internal fun ImportTab(
             summary = "从 ICS 日历文件导入",
             onClick = {
                 launching = ImportSource.ICS
+                filePicker.launch(arrayOf("*/*"))
+            },
+        )
+        ArrowPreference(
+            title = "CSES 格式文件导入",
+            summary = "从 CSES 格式课表文件导入",
+            onClick = {
+                launching = ImportSource.CSES
                 filePicker.launch(arrayOf("*/*"))
             },
         )

@@ -18,6 +18,7 @@ import top.jursin.hyperschedule.data.importer.CourseJson
 import top.jursin.hyperschedule.data.importer.CourseTableConfigJson
 import top.jursin.hyperschedule.data.importer.CourseTableJson
 import top.jursin.hyperschedule.data.importer.CourseTableJsonParser
+import top.jursin.hyperschedule.data.importer.CsesImport
 import top.jursin.hyperschedule.data.importer.IcsImport
 import top.jursin.hyperschedule.data.importer.SpecialJson
 import top.jursin.hyperschedule.data.importer.TimeSlotJson
@@ -45,6 +46,20 @@ suspend fun ScheduleRepository.importIcs(
 ): Int =
     withContext(Dispatchers.IO) {
         val data = IcsImport.parse(text, timeTableDao.getSlotsOnce(tableId)).also { it.requireValidForImport() }
+        importParsed(data, tableId)
+    }
+
+/** 导入 CSES V1.0，单双周按目标课表总周数展开，时间对得上节次的还原成节次课程 */
+suspend fun ScheduleRepository.importCses(
+    text: String,
+    tableId: String,
+): Int =
+    withContext(Dispatchers.IO) {
+        val totalWeeks = tableDao.getConfigOnce(tableId)?.semesterTotalWeeks ?: DEFAULT_TOTAL_WEEKS
+        val data =
+            CsesImport.parse(text, timeTableDao.getSlotsOnce(tableId), totalWeeks).also {
+                it.requireValidForImport()
+            }
         importParsed(data, tableId)
     }
 
