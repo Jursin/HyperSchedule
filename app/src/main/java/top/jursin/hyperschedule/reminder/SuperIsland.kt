@@ -60,8 +60,6 @@ internal object SuperIsland {
                 params(
                     component = component(context),
                     course = course,
-                    // 课前才弹悬浮窗
-                    enableFloat = true,
                     hintContent = "即将上课",
                     timerTarget = start,
                     nowMillis = now.toEpochMillis(),
@@ -90,7 +88,6 @@ internal object SuperIsland {
                 params(
                     component = component(context),
                     course = course,
-                    enableFloat = false,
                     hintContent = "距离下课",
                     timerTarget = end,
                     nowMillis = System.currentTimeMillis(),
@@ -112,7 +109,6 @@ internal object SuperIsland {
     private fun params(
         component: String,
         course: DayCourse,
-        enableFloat: Boolean,
         hintContent: String,
         timerTarget: Long,
         nowMillis: Long,
@@ -125,22 +121,26 @@ internal object SuperIsland {
                 paramV2 =
                     IslandContent(
                         business = "course_reminder",
-                        islandFirstFloat = if (enableFloat) null else true,
-                        enableFloat = enableFloat,
+                        islandFirstFloat = true,
+                        enableFloat = false,
                         sequence = sequence.incrementAndGet(),
                         aodTitle = course.name,
                         baseInfo = baseInfo(course.name, course.position, course.teacher),
                         picInfo = ImageInfo(pic = ""),
-                        hintInfo = hintInfo(hintContent, timerTarget, nowMillis, course.teacher, dndAction(component)),
+                        hintInfo = hintInfo(course.name, hintContent, timerTarget, nowMillis, dndAction(component)),
                         multiProgressInfo =
-                            progress?.let { multiProgressInfo(countdownText(hintContent, timerTarget, nowMillis), it) },
+                            progress?.let { MultiProgressInfo(countdownText(hintContent, timerTarget, nowMillis), it) },
                         paramIsland =
                             IslandLayout(
                                 islandTimeout = islandTimeout,
                                 highlightColor = "#4788FF",
                                 bigIslandArea =
                                     BigIslandArea(
-                                        imageTextInfoLeft = leftImage(course.name),
+                                        imageTextInfoLeft =
+                                            TextImageInfo(
+                                                picInfo = ImageInfo(pic = "miui.focus.pic_app_icon_big_island"),
+                                                textInfo = TextInfo(title = course.name),
+                                            ),
                                         textInfo = TextInfo(title = collapsedRight, showHighlightColor = true),
                                     ),
                                 smallIslandArea = SmallIslandArea(),
@@ -148,15 +148,6 @@ internal object SuperIsland {
                     ),
             ),
         )
-
-    private fun leftImage(title: String) =
-        TextImageInfo(
-            picInfo = ImageInfo(pic = "miui.focus.pic_app_icon_big_island"),
-            textInfo = TextInfo(title = title),
-        )
-
-    private fun multiProgressInfo(title: String, progress: Int) =
-        MultiProgressInfo(title = title, progress = progress)
 
     private fun classProgress(startMillis: Long, endMillis: Long): Int {
         val total = endMillis - startMillis
@@ -191,17 +182,16 @@ internal object SuperIsland {
     }
 
     private fun hintInfo(
+        title: String,
         content: String,
         timerTarget: Long,
         nowMillis: Long,
-        teacher: String,
         action: ActionInfo,
     ) =
         HintInfo(
+            title = title,
             content = content,
             timerInfo = TimerInfo(timerWhen = timerTarget, timerSystemCurrent = nowMillis),
-            subContent = if (teacher.isBlank()) "" else "教师",
-            subTitle = teacher,
             actionInfo = action,
         )
 
@@ -340,10 +330,9 @@ private data class ActionInfo(
 @Serializable
 private data class HintInfo(
     val type: Int = 2,
+    val title: String,
     val content: String,
     val timerInfo: TimerInfo,
-    val subContent: String,
-    val subTitle: String,
     val actionInfo: ActionInfo,
 )
 
