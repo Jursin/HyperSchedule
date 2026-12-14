@@ -29,6 +29,7 @@ import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
+import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 下拉刷新的四个状态文案 */
@@ -44,6 +45,7 @@ fun PreferenceScreen(
     onRefresh: (() -> Unit)? = null,
     floatingActionButton: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
+    bottomContent: @Composable (Backdrop?) -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollBehavior = MiuixScrollBehavior()
@@ -58,6 +60,11 @@ fun PreferenceScreen(
                 scrollBehavior = scrollBehavior,
                 onBack = onBack,
                 actions = actions,
+                bottomContent = {
+                    CompositionLocalProvider(LocalPageGlassBackdrop provides blurBackdrop) {
+                        bottomContent(blurBackdrop)
+                    }
+                },
                 pinnedTitle = pinnedTitle,
             )
         },

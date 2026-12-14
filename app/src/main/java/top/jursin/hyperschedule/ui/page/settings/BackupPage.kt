@@ -3,12 +3,15 @@ package top.jursin.hyperschedule.ui.page.settings
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.data.backup.BackupDirs
@@ -16,6 +19,7 @@ import top.jursin.hyperschedule.data.backup.BackupRepository
 import top.jursin.hyperschedule.data.local.BackupSettings
 import top.jursin.hyperschedule.data.local.SettingsStore
 import top.jursin.hyperschedule.ui.component.JoinedGlassTabs
+import top.jursin.hyperschedule.ui.component.LocalPageHorizontalMargin
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.toast
 import top.jursin.hyperschedule.ui.page.settings.backup.BackupSource
@@ -160,12 +164,19 @@ fun BackupPage(
             actions.s3.reset()
             onBack()
         },
+        bottomContent = { backdrop ->
+            JoinedGlassTabs(
+                tabs = listOf("本地", "WebDAV", "S3"),
+                selectedIndex = actions.selectedTab,
+                onSelect = { actions.selectedTab = it },
+                modifier =
+                    Modifier
+                        .padding(horizontal = LocalPageHorizontalMargin.current)
+                        .padding(top = 4.dp, bottom = 4.dp),
+                backdrop = backdrop,
+            )
+        },
     ) {
-        JoinedGlassTabs(
-            tabs = listOf("本地", "WebDAV", "S3"),
-            selectedIndex = actions.selectedTab,
-            onSelect = { actions.selectedTab = it },
-        )
         when (actions.selectedTab) {
             LocalBackupActions.TAB_LOCAL ->
                 LocalBackupTab(

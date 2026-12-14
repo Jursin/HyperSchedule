@@ -7,7 +7,7 @@ import top.jursin.hyperschedule.schedule.formatMinutes
 import top.jursin.hyperschedule.schedule.normalizeClock
 import top.jursin.hyperschedule.schedule.parseMinutes
 
-/** 将 CSES V1.0 课表反解成本应用的课表结构，兼容 ClassIsland 导出的实际差异 */
+/** 将 CSES V1.0/V2.0 课表反解成本应用的课表结构，兼容 ClassIsland 导出的实际差异 */
 object CsesImport {
     /** 解析失败或没有可导入课程时抛 [IllegalArgumentException]，由调用方提示用户 */
     fun parse(
@@ -17,22 +17,26 @@ object CsesImport {
     ): CourseTableJson {
         val root = CsesYaml.parse(text)?.takeIf { it.isNotEmpty() } ?: error("文件不是有效的 CSES 课表")
         val version = root.string("version").toIntOrNull()
-        require(version == 1) { "仅支持 CSES V1.0" }
+        require(version == 1 || version == 2) { "仅支持 CSES V1.0/V2.0" }
 
+        // V1 用 room，V2 用 location；升级自 V1 的 V2 可能两者都带，location 优先
+        val roomKey = if (version == 1) "room" else "location"
         val subjectMeta = linkedMapOf<String, SubjectMeta>()
         root.list("subjects").forEach { item ->
             val map = item as? Map<*, *> ?: return@forEach
             val name = map.string("name")
             if (name.isEmpty()) return@forEach
-            subjectMeta[name] = SubjectMeta(teacher = map.string("teacher"), room = map.string("room"))
+            val room = map.string(roomKey).ifEmpty { map.string(if (version == 1) "location" else "room") }
+            subjectMeta[name] = SubjectMeta(teacher = map.string("teacher"), room = room)
         }
 
         // 同一门课在单双周各有一条 schedule 时合并周次，避免导入后课程列表里出现重复课
         val grouped = linkedMapOf<LessonKey, MutableSet<Int>>()
         root.list("schedules").forEach { item ->
             val map = item as? Map<*, *> ?: return@forEach
-            val day = map.string("enable_day").toIntOrNull() ?: return@forEach
-            if (day !in 1..7) return@forEach
+            // V1 是单个 enable_day，V2 是数组；一条 schedule 多个启用日时每天各生成一套课
+            val days = map.days()
+            if (days.isEmpty()) return@forEach
             val weeks = expandWeeks(map.string("weeks"), totalWeeks)
             map.list("classes").forEach { raw ->
                 val cls = raw as? Map<*, *> ?: return@forEach
@@ -45,17 +49,19 @@ object CsesImport {
                 if (startMinutes >= endMinutes) return@forEach
                 val meta = subjectMeta[name] ?: SubjectMeta()
                 val sections = matchSections(slots, startMinutes, endMinutes)
-                val key =
-                    LessonKey(
-                        name = name,
-                        teacher = meta.teacher,
-                        position = meta.room,
-                        day = day,
-                        startMinutes = startMinutes,
-                        endMinutes = endMinutes,
-                        sections = sections,
-                    )
-                grouped.getOrPut(key) { mutableSetOf() }.addAll(weeks)
+                days.forEach { day ->
+                    val key =
+                        LessonKey(
+                            name = name,
+                            teacher = meta.teacher,
+                            position = meta.room,
+                            day = day,
+                            startMinutes = startMinutes,
+                            endMinutes = endMinutes,
+                            sections = sections,
+                        )
+                    grouped.getOrPut(key) { mutableSetOf() }.addAll(weeks)
+                }
             }
         }
         require(grouped.isNotEmpty()) { "文件里没有可导入的课程" }
@@ -123,6 +129,19 @@ object CsesImport {
 private fun Map<*, *>.string(key: String): String = this[key] as? String ?: ""
 
 private fun Map<*, *>.list(key: String): List<*> = this[key] as? List<*> ?: emptyList<Any>()
+
+/** enable_day：V1 标量、V2 数组（块序列或 [1, 3] 行内）统一取 1~7 的有效日 */
+private fun Map<*, *>.days(): List<Int> =
+    when (val raw = this["enable_day"]) {
+        is List<*> -> raw.mapNotNull { (it as? String)?.toIntOrNull() }
+        is String ->
+            raw
+                .trim()
+                .removeSurrounding("[", "]")
+                .split(',')
+                .mapNotNull { it.trim().toIntOrNull() }
+        else -> emptyList()
+    }.distinct().filter { it in 1..7 }
 
 private object CsesYaml {
     private data class Line(

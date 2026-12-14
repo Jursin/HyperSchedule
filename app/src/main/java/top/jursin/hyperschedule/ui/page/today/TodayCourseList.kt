@@ -268,7 +268,6 @@ private fun TodayCourseRow(
                             style = MiuixTheme.textStyles.body1,
                             fontWeight = FontWeight.Medium,
                             color = dim(scheme.primary),
-                            modifier = Modifier.copyOnClick("开始时间", startTime),
                         )
                     }
                     if (endTime != null) {
@@ -277,7 +276,6 @@ private fun TodayCourseRow(
                             style = MiuixTheme.textStyles.body1,
                             fontWeight = FontWeight.Medium,
                             color = dim(scheme.onSurfaceVariantSummary),
-                            modifier = Modifier.copyOnClick("结束时间", endTime),
                         )
                     }
                 }
@@ -330,7 +328,6 @@ private fun TodayCourseRow(
                         text = section,
                         color = dim(tint),
                         containerColor = dim(tint.copy(alpha = CourseTintAlpha)),
-                        modifier = Modifier.copyOnClick("节次", section),
                     )
                     if (status.isNotEmpty()) Spacer(modifier = Modifier.height(6.dp))
                 }

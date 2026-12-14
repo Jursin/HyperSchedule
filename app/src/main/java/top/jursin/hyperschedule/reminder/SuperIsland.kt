@@ -303,6 +303,8 @@ private data class BaseInfo(
     val type: Int = 2,
     val title: String,
     val content: String,
+    val colorContent: String = "#333333",
+    val colorContentDark: String = "#E0E0E0",
 )
 
 @Serializable

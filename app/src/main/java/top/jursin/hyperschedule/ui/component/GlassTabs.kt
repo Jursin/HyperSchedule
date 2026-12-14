@@ -9,6 +9,7 @@ import top.jursin.hyperschedule.ui.effect.LocalWallpaper
 import top.jursin.hyperschedule.ui.effect.captureForBlur
 import top.jursin.hyperschedule.ui.effect.glassStyle
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
+import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
@@ -35,6 +36,7 @@ internal fun JoinedGlassTabs(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    backdrop: Backdrop? = null,
 ) {
     if (tabs.isEmpty()) return
     val wallpaper = LocalWallpaper.current?.glassBackdrop
@@ -42,6 +44,15 @@ internal fun JoinedGlassTabs(
     // 关掉模糊就没有玻璃可采，交给内置的描边 Tab
     val blurOn = wallpaper != null || LocalPageGlassBackdrop.current != null
     when {
+        backdrop != null ->
+            GlassSegmentedTabRow(
+                tabs = tabs,
+                selectedIndex = selectedIndex,
+                onSelect = onSelect,
+                backdrop = backdrop,
+                style = materialStyle,
+                modifier = modifier.fillMaxWidth(),
+            )
         wallpaper != null ->
             GlassSegmentedTabRow(
                 tabs = tabs,
