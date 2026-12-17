@@ -1,0 +1,84 @@
+name: 🐛 错误报告
+description: 报告你遇到的可以复现的问题
+title: "[BUG] "
+labels: bug
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请尽量完整地填写以下信息，以便定位问题。
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索[现有 Issues](https://github.com/Jursin/HyperSchedule/issues)，没有发现相同问题
+          required: true
+        - label: 我正在使用最新版本，或已确认该问题在最新版本中仍然存在
+          required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 应用版本
+      description: 可在应用“设置-关于”中查看。
+      placeholder: 例如 v1.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: 系统
+      description: ROM 和 Android 版本
+      placeholder: 例如 HyperOS 4, Android 17
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题描述
+      description: 请清楚说明发生了什么，以及问题出现的频率。
+      placeholder: 描述实际发生的现象……
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤
+      description: 从打开应用开始，按顺序列出能够触发问题的操作。
+      placeholder: |
+        1. 打开……
+        2. 点击……
+        3. 选择……
+        4. 出现……
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: 预期行为
+      description: 描述你期望发生的正确结果。
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志
+      description: 请粘贴与问题相关的日志片段，或上传整个日志文件，可在应用“设置-日志”中导出。没有日志时可以留空。
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional_context
+    attributes:
+      label: 截图与补充信息
+      description: 可直接拖入移除敏感信息的截图，并补充可能有助于定位问题的信息。
+    validations:
+      required: false
