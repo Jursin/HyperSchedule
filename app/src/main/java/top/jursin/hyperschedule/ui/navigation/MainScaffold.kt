@@ -89,8 +89,8 @@ fun MainScaffold(
     // 课表数据常驻订阅，进详情页不必再查一次库
     val table = rememberCourseTableData(graph.schedule, store)
     val allCourses = rememberCoursesWithWeeks(graph.schedule, table?.tableId)
-    // 提醒重排的触发点：启动、改提醒设置、换课表、课程增删改
-    LaunchedEffect(settings.reminder, settings.currentTableId, allCourses) {
+    // 提醒重排的触发点：启动、改提醒设置、换课表、改学期/作息配置、课程增删改
+    LaunchedEffect(settings.reminder, settings.currentTableId, table, allCourses) {
         ReminderScheduler.resync(graph.context)
     }
 

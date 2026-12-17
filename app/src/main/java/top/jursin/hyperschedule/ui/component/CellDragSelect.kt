@@ -6,8 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.abs
 
@@ -15,7 +13,7 @@ import kotlin.math.abs
 @Composable
 internal fun Modifier.cellDragSelect(
     enabled: Boolean,
-    haptics: HapticFeedback,
+    haptics: Haptics,
     hitTest: (Offset) -> Int?,
     selection: () -> Set<Int>,
     onTap: (cell: Int) -> Unit,
@@ -59,7 +57,7 @@ internal fun Modifier.cellDragSelect(
                         abs(delta.y) > viewConfiguration.touchSlop)
                 ) {
                     dragging = true
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    haptics.longPress()
                     range.value(start, start, add, base)
                     change.consume()
                 }
@@ -69,7 +67,7 @@ internal fun Modifier.cellDragSelect(
                     if (cell != null && cell != target) {
                         target = cell
                         // 手指每越过一格震动一次
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        haptics.tick()
                         range.value(start, cell, add, base)
                     }
                 }

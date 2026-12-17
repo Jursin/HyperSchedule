@@ -34,6 +34,7 @@ fun SelectableEditRow(
     onDelete: (() -> Unit)? = null,
     radioAtEnd: Boolean = false,
 ) {
+    val haptics = rememberHaptics()
     val summaryColors =
         BasicComponentDefaults.summaryColor(color = summaryColor ?: MiuixTheme.colorScheme.onSurfaceVariantSummary)
     Card(
@@ -80,7 +81,10 @@ fun SelectableEditRow(
                     RadioButton(selected = selected, onClick = onSelect)
                 }
             },
-            onClick = onSelect,
+            onClick = {
+                haptics.toggle(!selected)
+                onSelect()
+            },
             role = Role.RadioButton,
         )
     }

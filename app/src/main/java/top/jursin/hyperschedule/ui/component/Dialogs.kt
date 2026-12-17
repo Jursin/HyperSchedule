@@ -73,6 +73,7 @@ fun ConfirmDialog(
     actions: (@Composable RowScope.() -> Unit)? = null,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
+    val haptics = rememberHaptics()
     GlassDialog(
         show = show,
         onDismissRequest = onDismiss,
@@ -132,7 +133,10 @@ fun ConfirmDialog(
                     }
                     GlassDialogButton(
                         modifier = Modifier.weight(1f),
-                        onClick = onConfirm,
+                        onClick = {
+                            if (destructive) haptics.confirm()
+                            onConfirm()
+                        },
                         enabled = confirmEnabled,
                         role =
                             if (destructive) {
@@ -337,8 +341,14 @@ fun ShareCodeDialog(
 /** 对话框标题右侧的删除按钮 */
 @Composable
 fun DialogDeleteAction(onClick: () -> Unit) {
+    val haptics = rememberHaptics()
     TooltipBox(text = "删除") {
-        IconButton(onClick = onClick) {
+        IconButton(
+            onClick = {
+                haptics.confirm()
+                onClick()
+            }
+        ) {
             Icon(
                 painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
                 contentDescription = "删除",

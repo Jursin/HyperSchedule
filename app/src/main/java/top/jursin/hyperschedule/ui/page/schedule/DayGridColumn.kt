@@ -28,18 +28,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.local.ScheduleStyle
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.theme.CourseTintAlpha
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.effect.cardSurface
 import top.jursin.hyperschedule.ui.effect.wallpaperVisible
 import top.jursin.hyperschedule.ui.navigation.Page
@@ -78,7 +77,7 @@ internal fun DayGridColumn(
     onCourseLongPress: (Course, Rect) -> Unit = { _, _ -> },
 ) {
     val density = LocalDensity.current
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
     val currentOnCellTap by rememberUpdatedState(onCellTap)
     val currentOnCourseClick by rememberUpdatedState(onCourseClick)
     val currentOnPendingTap by rememberUpdatedState(onPendingTap)
@@ -242,7 +241,7 @@ internal fun DayGridColumn(
                         showBadge = { stacked },
                         onClick = { clicked -> currentOnCourseClick(clicked.course) },
                         onLongPress = { clicked, bounds ->
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            haptics.longPress()
                             currentOnCourseLongPress(clicked.course, bounds)
                         },
                     )
@@ -271,7 +270,7 @@ internal fun DayGridColumn(
                 onLongPress =
                     if (canInteract) {
                         { bounds ->
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            haptics.longPress()
                             currentOnCourseLongPress(item.course, bounds)
                         }
                     } else {

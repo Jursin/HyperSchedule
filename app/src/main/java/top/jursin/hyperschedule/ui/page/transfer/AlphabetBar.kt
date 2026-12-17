@@ -35,10 +35,8 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -51,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.theme.isDarkTheme
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -102,7 +101,7 @@ internal fun AlphabetBar(
     favoriteActive: Boolean = false,
     onJumpFavorite: () -> Unit = {},
 ) {
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val shapeColor = MiuixTheme.colorScheme.onSurface
@@ -167,7 +166,7 @@ internal fun AlphabetBar(
                 favoritePressed = true
                 dragLetter = null
                 showBubble(BubbleTarget.Favorite)
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                haptics.tick()
                 onJumpFavorite()
                 return
             }
@@ -176,7 +175,7 @@ internal fun AlphabetBar(
             if (letter == dragLetter || letter !in available) return
             dragLetter = letter
             showBubble(BubbleTarget.Letter(letter))
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            haptics.tick()
             onJump(letter)
         }
 

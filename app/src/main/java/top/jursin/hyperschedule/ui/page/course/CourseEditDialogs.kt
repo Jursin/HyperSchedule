@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.state.ToggleableState
 import top.jursin.hyperschedule.schedule.formatMinutes
 import top.jursin.hyperschedule.schedule.parseMinutes
@@ -39,6 +38,7 @@ import top.jursin.hyperschedule.ui.component.NumberWheelRow
 import top.jursin.hyperschedule.ui.component.TimeWheelLabel
 import top.jursin.hyperschedule.ui.component.TimeWheelRow
 import top.jursin.hyperschedule.ui.component.cellDragSelect
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -291,7 +291,7 @@ fun WeekRangeSelectGrid(
     modifier: Modifier = Modifier,
     columns: Int = 6,
 ) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
     val density = LocalDensity.current
     val rows = (totalWeeks + columns - 1) / columns
 

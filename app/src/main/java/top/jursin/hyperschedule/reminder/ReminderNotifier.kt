@@ -67,6 +67,12 @@ internal object ReminderNotifier {
         postInClassCountdown(context, course)
     }
 
+    /** 切课表后课中那条要按新课表重发，清掉旧表的签名 */
+    fun forgetInClass() {
+        lastPosted -= IN_CLASS_ID
+        SuperIsland.forget(IN_CLASS_ID)
+    }
+
     /** 三条一次收干净 */
     fun cancelAll(context: Context) {
         cancel(context, PRE_CLASS_ID)

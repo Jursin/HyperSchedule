@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import top.jursin.hyperschedule.theme.CardItemPadding
 import top.yukonga.miuix.kmp.basic.BasicComponent
@@ -35,7 +33,7 @@ internal fun StyleSlider(
     onValueChange: (Float) -> Unit,
     onValueChangeFinished: () -> Unit,
 ) {
-    val haptic = LocalHapticFeedback.current
+    val haptic = rememberHaptics()
     // 手势协程按 valueRange/steps 重启，回调用 rememberUpdatedState 取最新值
     val currentOnValueChange = rememberUpdatedState(onValueChange)
     val currentOnFinished = rememberUpdatedState(onValueChangeFinished)
@@ -65,7 +63,7 @@ internal fun StyleSlider(
                                     if (!change.pressed) {
                                         // 没拖动、也没被滑块自己处理掉的抬手才算点击
                                         if (!dragged && !change.isConsumed) {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            haptic.tick()
                                             currentOnValueChange.value(
                                                 tapValueAt(
                                                     x = change.position.x,

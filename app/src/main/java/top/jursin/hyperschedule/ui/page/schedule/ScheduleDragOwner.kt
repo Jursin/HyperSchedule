@@ -9,13 +9,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -26,6 +23,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
+import top.jursin.hyperschedule.ui.component.Haptics
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -65,7 +64,7 @@ internal class ScheduleTouchState {
 /** 拖到屏幕左右边缘时自动翻周 */
 internal class EdgeAutoPager(
     private val scope: CoroutineScope,
-    private val haptic: HapticFeedback,
+    private val haptic: Haptics,
     private val zonePx: Float,
 ) {
     private var job: Job? = null
@@ -114,7 +113,7 @@ internal class EdgeAutoPager(
                         if (latest != next) break
                         val target = pagerState.currentPage + next
                         if (target !in pages) break
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        haptic.tick()
                         animating = true
                         try {
                             pagerState.animateScrollToPage(target)
@@ -146,7 +145,7 @@ internal class EdgeAutoPager(
 @Composable
 internal fun rememberEdgeAutoPager(): EdgeAutoPager {
     val scope = rememberCoroutineScope()
-    val haptic = LocalHapticFeedback.current
+    val haptic = rememberHaptics()
     val zone = with(LocalDensity.current) { 32.dp.toPx() }
     return remember(scope, haptic, zone) { EdgeAutoPager(scope, haptic, zone) }
 }

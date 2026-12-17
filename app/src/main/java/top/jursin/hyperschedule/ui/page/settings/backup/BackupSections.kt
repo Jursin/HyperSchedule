@@ -16,6 +16,7 @@ import top.jursin.hyperschedule.theme.ContainerTintAlpha
 import top.jursin.hyperschedule.theme.accentBlueColor
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
 import top.jursin.hyperschedule.ui.component.HintText
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
@@ -129,6 +130,7 @@ internal fun RestoreConfirmDialog(
     onRestore: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val haptics = rememberHaptics()
     val detail =
         buildString {
             append("${target.file.title()} · ${target.file.sizeLabel()}")
@@ -150,7 +152,10 @@ internal fun RestoreConfirmDialog(
         actions = {
             TextButton(
                 modifier = Modifier.weight(1f),
-                onClick = onDelete,
+                onClick = {
+                    haptics.confirm()
+                    onDelete()
+                },
                 text = "删除",
                 colors = ButtonDefaults.textButtonColors(textColor = MiuixTheme.colorScheme.error),
             )

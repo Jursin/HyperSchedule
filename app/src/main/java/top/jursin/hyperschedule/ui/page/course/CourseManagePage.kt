@@ -30,8 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,6 +51,7 @@ import top.jursin.hyperschedule.ui.component.SmallBadge
 import top.jursin.hyperschedule.ui.component.formatCredit
 import top.jursin.hyperschedule.ui.component.pageContentPadding
 import top.jursin.hyperschedule.ui.component.pageScroll
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.effect.LocalFabBackdrop
 import top.jursin.hyperschedule.ui.effect.captureForBlur
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
@@ -87,7 +86,7 @@ fun CourseManagePage(
 ) {
     val scrollBehavior = MiuixScrollBehavior()
     val blurBackdrop = rememberAppBlurBackdrop(appBlur)
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
 
     // 同名课程的所有时段归一组，组间按中文拼音排
     val groups =
@@ -200,7 +199,7 @@ fun CourseManagePage(
                         selected = name in selected,
                         onClick = { if (selecting) toggle(name) else onEditCourse(name) },
                         onLongClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            haptics.longPress()
                             toggle(name)
                         },
                     )

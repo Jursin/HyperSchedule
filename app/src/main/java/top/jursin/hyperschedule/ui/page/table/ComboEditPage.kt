@@ -39,6 +39,7 @@ import top.jursin.hyperschedule.ui.component.SaveFab
 import top.jursin.hyperschedule.ui.component.ValueLabel
 import top.jursin.hyperschedule.ui.component.WideActionButton
 import top.jursin.hyperschedule.ui.component.maxLengthInput
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
@@ -119,6 +120,7 @@ private fun ComboEditContent(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val haptics = rememberHaptics()
 
     val seed =
         remember(detail, publics) {
@@ -259,7 +261,10 @@ private fun ComboEditContent(
                 WideActionButton(
                     text = "删除",
                     icon = MiuixIcons.Symbol.Delete.toImageVector(),
-                    onClick = { rules.removeAt(index) },
+                    onClick = {
+                        haptics.confirm()
+                        rules.removeAt(index)
+                    },
                     contentColor = MiuixTheme.colorScheme.error,
                 )
             }

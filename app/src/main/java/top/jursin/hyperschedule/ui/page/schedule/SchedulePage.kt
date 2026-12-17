@@ -60,6 +60,7 @@ import top.jursin.hyperschedule.ui.component.ConflictDialog
 import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.NumberPickerDialog
 import top.jursin.hyperschedule.ui.component.ProvideBackToNow
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.rememberStretchFling
 import top.jursin.hyperschedule.ui.component.rememberStretchOverscrollState
 import top.jursin.hyperschedule.ui.component.stretchOverscroll
@@ -126,6 +127,7 @@ fun SchedulePage(
     // 顶栏糊带采的是这一层内容，滚到栏下的课表要从这里取
     val blurBackdrop = rememberAppBlurBackdrop(appBlur)
     val scope = rememberCoroutineScope()
+    val haptics = rememberHaptics()
 
     // 每分钟走一格，轮询落在整分上，时间被改或回到前台时立刻重算
     val timeVersion = rememberSystemTimeChanges()
@@ -494,6 +496,7 @@ fun SchedulePage(
                         }
                         GlassDialogButton(
                             onClick = {
+                                haptics.confirm()
                                 deleteTarget?.let { target ->
                                     if (deleteAllSlots) {
                                         onDeleteCourseSlots(target.course.id)

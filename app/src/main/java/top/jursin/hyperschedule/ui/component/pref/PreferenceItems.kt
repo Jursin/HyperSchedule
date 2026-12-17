@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import top.jursin.hyperschedule.theme.CardItemPadding
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.effect.LocalPageGlassBackdrop
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.BasicComponentColors
@@ -51,6 +52,7 @@ fun ArrowPreference(
     holdDownState: Boolean = false,
     enabled: Boolean = true,
 ) {
+    val haptics = rememberHaptics()
     if (onLongClick == null) {
         MiuixArrowPreference(
             title = title,
@@ -72,7 +74,10 @@ fun ArrowPreference(
     val held = remember { booleanArrayOf(false) }
     val onHold = rememberUpdatedState {
         held[0] = true
-        if (enabled) onLongClick()
+        if (enabled) {
+            haptics.longPress()
+            onLongClick()
+        }
     }
     Box(modifier = modifier.onHold(held, onHold)) {
         MiuixArrowPreference(

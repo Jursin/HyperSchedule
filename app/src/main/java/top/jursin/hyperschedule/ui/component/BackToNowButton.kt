@@ -44,12 +44,10 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -91,7 +89,7 @@ fun BackToNowButton(
 @Composable
 private fun BackToNowButtonBody(onClick: () -> Unit, blurBackdrop: Backdrop?) {
     val isDark = isDarkTheme()
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
     val density = LocalDensity.current
 
     // 开了 Monet 取色就跟随全局配色，没开保持默认配色
@@ -195,7 +193,7 @@ private fun BackToNowButtonBody(onClick: () -> Unit, blurBackdrop: Backdrop?) {
                                     pressed = false
                                     // 滑出按钮后松手 = 取消，不触发跳转
                                     if (wasInside) {
-                                        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                                        haptics.confirm()
                                         onClick()
                                     }
                                     break

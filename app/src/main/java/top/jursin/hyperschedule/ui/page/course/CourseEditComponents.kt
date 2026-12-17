@@ -40,6 +40,7 @@ import top.jursin.hyperschedule.ui.component.WideActionButton
 import top.jursin.hyperschedule.ui.component.dayLabel
 import top.jursin.hyperschedule.ui.component.formatWeeks
 import top.jursin.hyperschedule.ui.component.maxLengthInput
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.rememberSyncedInput
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
@@ -69,6 +70,7 @@ internal fun GroupCard(
     onPickWeeks: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val haptics = rememberHaptics()
     Column(verticalArrangement = Arrangement.spacedBy(SectionSpacing)) {
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -140,7 +142,10 @@ internal fun GroupCard(
             WideActionButton(
                 text = "删除",
                 icon = MiuixIcons.Symbol.Delete.toImageVector(),
-                onClick = onDelete,
+                onClick = {
+                    haptics.confirm()
+                    onDelete()
+                },
                 contentColor = MiuixTheme.colorScheme.error,
             )
         }

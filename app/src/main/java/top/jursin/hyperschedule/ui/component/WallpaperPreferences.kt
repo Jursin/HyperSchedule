@@ -42,6 +42,7 @@ private fun WallpaperPreference(
     onPick: (Uri) -> Unit,
     onClear: () -> Unit,
 ) {
+    val haptics = rememberHaptics()
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             // 取消选图就当没点过
@@ -58,7 +59,12 @@ private fun WallpaperPreference(
             Modifier.combinedClickable(
                 onClickLabel = "选择背景壁纸",
                 onLongClickLabel = "清除背景壁纸",
-                onLongClick = { if (wallpaper.isNotEmpty()) onClear() },
+                onLongClick = {
+                    if (wallpaper.isNotEmpty()) {
+                        haptics.longPress()
+                        onClear()
+                    }
+                },
                 onClick = {
                     picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },

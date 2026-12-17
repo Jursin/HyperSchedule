@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import top.jursin.hyperschedule.theme.SelectCellCorner
 import top.jursin.hyperschedule.theme.SelectCellFontSize
 import top.jursin.hyperschedule.theme.SelectCellHeight
@@ -24,6 +23,7 @@ import top.jursin.hyperschedule.theme.SelectCellSpacing
 import top.jursin.hyperschedule.theme.subtleFillColor
 import top.jursin.hyperschedule.ui.component.DAY_NAMES
 import top.jursin.hyperschedule.ui.component.cellDragSelect
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.dayLabel
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.squircle.squircleClip
@@ -51,7 +51,7 @@ fun WeekdaySelectGrid(
             MiuixTheme.colorScheme.outline
         }
     val density = LocalDensity.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
     var rowWidth by remember { mutableIntStateOf(0) }
 
     fun dayAt(pos: Offset): Int? {

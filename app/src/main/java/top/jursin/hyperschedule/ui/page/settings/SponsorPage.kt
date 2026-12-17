@@ -28,10 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +45,7 @@ import top.jursin.hyperschedule.theme.ContainerTintAlpha
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.theme.accentBlueColor
 import top.jursin.hyperschedule.ui.component.RemoteAvatar
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
@@ -64,7 +63,7 @@ fun SponsorPage(
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
     val storagePermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) context.saveQrCodeToGallery() else context.toast("保存图片需要存储权限")
@@ -106,7 +105,7 @@ fun SponsorPage(
                             .pointerInput(Unit) {
                                 detectTapGestures(
                                     onLongPress = {
-                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        haptics.longPress()
                                         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
                                             ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
                                         ) {

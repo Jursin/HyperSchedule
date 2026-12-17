@@ -25,9 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -70,7 +68,7 @@ fun WheelPicker(
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     // 已提交给外部的值，用来去掉重复回调
     val committedValue by rememberUpdatedState(range.first + currentIndex)
-    val hapticFeedback = LocalHapticFeedback.current
+    val hapticFeedback = rememberHaptics()
     val base = remember { Animatable(currentIndex.toFloat()) }
     var dragDelta by remember { mutableFloatStateOf(0f) }
     var isDragging by remember { mutableStateOf(false) }
@@ -84,7 +82,7 @@ fun WheelPicker(
     fun tickHaptic(index: Int) {
         if (index != lastHapticIndex) {
             lastHapticIndex = index
-            hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            hapticFeedback.tick()
         }
     }
 

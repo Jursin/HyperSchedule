@@ -8,14 +8,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Density
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.ui.component.DAY_NAMES
+import top.jursin.hyperschedule.ui.component.Haptics
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import java.util.UUID
 import kotlin.math.floor
 
@@ -82,7 +81,7 @@ internal class ScheduleEditor(
     private val layoutOf: () -> ScheduleLayout,
     private val sectionTimesOf: () -> List<Pair<String, String>>,
     private val density: Density,
-    private val haptic: HapticFeedback,
+    private val haptic: Haptics,
     // 目标列是不是补课列
     private val isRemapped: (week: Int, day: Int) -> Boolean,
     private val onSave: (deletedIds: List<String>, rows: List<Pair<Course, List<Int>>>) -> Unit,
@@ -155,7 +154,7 @@ internal class ScheduleEditor(
                 targetDay = course.day,
                 targetStart = range.first,
             )
-        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        haptic.longPress()
         return true
     }
 
@@ -212,6 +211,7 @@ internal class ScheduleEditor(
         }
         // 学期外或补课列当作取消
         if (session.targetDay == 0 || week !in validWeeks || isRemapped(week, session.targetDay)) {
+            haptic.longPress()
             clearGhost()
             return
         }
@@ -221,6 +221,7 @@ internal class ScheduleEditor(
         val newRange = (range.first + delta)..(range.last + delta)
         val moved = old.copy(day = session.targetDay, startSection = newRange.first, endSection = newRange.last)
         if (moved.day == old.day && moved.startSection == old.startSection && week == session.week) {
+            haptic.longPress()
             clearGhost()
             return
         }
@@ -318,6 +319,7 @@ internal class ScheduleEditor(
         val change = undoStack.lastOrNull() ?: return
         undoStack = undoStack.dropLast(1)
         redoStack = redoStack + change
+        haptic.click()
         applyChange(change, forward = false)
     }
 
@@ -325,6 +327,7 @@ internal class ScheduleEditor(
         val change = redoStack.lastOrNull() ?: return
         redoStack = redoStack.dropLast(1)
         undoStack = undoStack + change
+        haptic.click()
         applyChange(change, forward = true)
     }
 
@@ -352,6 +355,7 @@ internal class ScheduleEditor(
     private fun pushChange(change: GridChange) {
         undoStack = undoStack + change
         redoStack = emptyList()
+        haptic.confirm()
         applyChange(change, forward = true)
     }
 
@@ -454,7 +458,7 @@ internal fun rememberScheduleEditor(
     onSave: (deletedIds: List<String>, rows: List<Pair<Course, List<Int>>>) -> Unit,
 ): ScheduleEditor {
     val density = LocalDensity.current
-    val haptic = LocalHapticFeedback.current
+    val haptic = rememberHaptics()
     val saveState = rememberUpdatedState(onSave)
     val remapState = rememberUpdatedState(isRemapped)
     val layoutState = rememberUpdatedState(layout)

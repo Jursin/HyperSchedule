@@ -22,8 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -37,6 +35,7 @@ import top.jursin.hyperschedule.ui.component.ConfirmDialog
 import top.jursin.hyperschedule.ui.component.HintText
 import top.jursin.hyperschedule.ui.component.SheetScaffold
 import top.jursin.hyperschedule.ui.component.SheetScrollColumn
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
@@ -205,7 +204,7 @@ internal fun SchoolItem(
     school: EduSchool,
     onClick: () -> Unit,
 ) {
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
     Box(
         modifier =
             Modifier
@@ -213,7 +212,7 @@ internal fun SchoolItem(
                 .heightIn(min = 70.dp)
                 .clip(RoundedCornerShape(CardCornerRadius))
                 .clickable {
-                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                    haptics.key()
                     onClick()
                 }
                 .padding(horizontal = 28.dp, vertical = 14.dp),

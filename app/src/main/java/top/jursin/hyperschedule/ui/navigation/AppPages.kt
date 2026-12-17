@@ -12,6 +12,8 @@ import top.jursin.hyperschedule.data.local.WallpaperStore
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
 import top.jursin.hyperschedule.data.repository.deleteCombo
 import top.jursin.hyperschedule.data.repository.deletePublicSchedule
+import top.jursin.hyperschedule.reminder.ReminderNotifier
+import top.jursin.hyperschedule.reminder.ReminderScheduler
 import top.jursin.hyperschedule.ui.page.course.CourseEditPage
 import top.jursin.hyperschedule.ui.page.course.CourseManagePage
 import top.jursin.hyperschedule.ui.page.course.CourseReminderPage
@@ -134,7 +136,13 @@ internal fun SecondaryPage(
     val scope = rememberCoroutineScope()
     val repository: ScheduleRepository = graph.schedule
 
-    fun switchTable(tableId: String) = store.update { it.copy(currentTableId = tableId) }
+    fun switchTable(tableId: String) {
+        if (store.state.currentTableId == tableId) return
+        store.update { it.copy(currentTableId = tableId) }
+        // 切表后不等重组与防抖，立刻按新课表对账并重发课中通知
+        ReminderNotifier.forgetInClass()
+        ReminderScheduler.resyncImmediately(graph.context)
+    }
 
     when (key) {
         is Page.Settings ->
@@ -245,6 +253,8 @@ internal fun SecondaryPage(
                         val fallback = repository.deleteTable(tableId)
                         if (store.state.currentTableId == tableId) {
                             store.update { it.copy(currentTableId = fallback) }
+                            ReminderNotifier.forgetInClass()
+                            ReminderScheduler.resyncImmediately(graph.context)
                         }
                     }
                 },

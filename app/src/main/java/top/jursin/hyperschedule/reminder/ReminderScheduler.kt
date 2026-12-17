@@ -76,6 +76,13 @@ internal object ReminderScheduler {
             }
     }
 
+    /** 切课表这类要立刻反映的时刻不排队，直接对账 */
+    fun resyncImmediately(context: Context) {
+        val app = context.applicationContext
+        pending?.cancel()
+        pending = scope.launch { lock.withLock { withContext(NonCancellable) { resyncNow(app) } } }
+    }
+
     suspend fun resyncNow(context: Context) {
         ShizukuAccess.init(context)
         val alarmManager = context.getSystemService(AlarmManager::class.java)
