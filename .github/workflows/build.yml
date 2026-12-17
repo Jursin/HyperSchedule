@@ -3,13 +3,19 @@ name: Build and Release
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: &paths-ignore
+      - '*.md'
+      - 'LICENSE'
+      - '.gitignore'
+      - 'app/.gitignore'
+      - '.gitattributes'
+      - '.idea/**'
+      - '.github/ISSUE_TEMPLATE/**'
   push:
     branches: [main]
     tags:
       - 'v*'
-    paths-ignore:
-      - '.github/workflows/**'
-      - '**/*.md'
+    paths-ignore: *paths-ignore
   workflow_dispatch:
 
 permissions:
