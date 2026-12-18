@@ -2,6 +2,7 @@ package top.jursin.hyperschedule.ui.page.settings.holiday
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -11,6 +12,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,30 +24,38 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import top.jursin.hyperschedule.schedule.adjustDate
 import top.jursin.hyperschedule.schedule.formatDate
 import top.jursin.hyperschedule.theme.ContainerTintAlpha
 import top.jursin.hyperschedule.theme.successColor
 import top.jursin.hyperschedule.theme.successContainerColor
 import top.jursin.hyperschedule.ui.component.DAY_NAMES
+import top.jursin.hyperschedule.ui.component.DatePickerRow
 import top.jursin.hyperschedule.ui.component.DatePickerYearRange
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
@@ -53,7 +63,10 @@ import top.yukonga.miuix.kmp.basic.TooltipBox
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
+import top.yukonga.miuix.kmp.icon.symbol.CollapseList
+import top.yukonga.miuix.kmp.icon.symbol.ExpandList
 import top.yukonga.miuix.kmp.squircle.squircleClip
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.time.LocalDate
@@ -74,11 +87,42 @@ fun DateRangeCalendar(
     var viewYear by remember { mutableIntStateOf(startDate.year) }
     var viewMonth by remember { mutableIntStateOf(startDate.monthValue) }
     var pendingStart by remember { mutableStateOf<LocalDate?>(null) }
+    var expanded by remember { mutableStateOf(false) }
     val scheme = MiuixTheme.colorScheme
+    // 滚轮编辑当前聚焦的一端：正在挑终点时是 endDate，否则是 startDate
+    val wheelDate = if (pendingStart != null) endDate else startDate
+    fun onWheelDateChange(date: LocalDate) {
+        viewYear = date.year
+        viewMonth = date.monthValue
+        if (pendingStart != null) {
+            onRangeChange(minOf(pendingStart!!, date), maxOf(pendingStart!!, date))
+        } else {
+            onRangeChange(date, endDate)
+        }
+    }
 
     CalendarFrame(
         year = viewYear,
         month = viewMonth,
+        expanded = expanded,
+        onToggleExpanded = {
+            // 收起时把月份视图跟到滚轮选中的日期
+            if (expanded) {
+                viewYear = wheelDate.year
+                viewMonth = wheelDate.monthValue
+            }
+            expanded = !expanded
+        },
+        wheel = {
+            DatePickerRow(
+                year = wheelDate.year,
+                onYearChange = { onWheelDateChange(adjustDate(wheelDate, year = it)) },
+                month = wheelDate.monthValue,
+                onMonthChange = { onWheelDateChange(adjustDate(wheelDate, month = it)) },
+                day = wheelDate.dayOfMonth,
+                onDayChange = { onWheelDateChange(adjustDate(wheelDate, day = it)) },
+            )
+        },
         onShiftMonth = { delta ->
             shiftMonth(viewYear, viewMonth, delta, yearRange)?.let { [y, m] ->
                 viewYear = y
@@ -115,6 +159,8 @@ fun DateRangeCalendar(
                 }
             },
             onDayClick = { date ->
+                viewYear = date.year
+                viewMonth = date.monthValue
                 val start = pendingStart
                 if (start == null) {
                     pendingStart = date
@@ -144,11 +190,37 @@ fun DualDateCalendar(
     var viewYear by remember { mutableIntStateOf(primaryDate.year) }
     var viewMonth by remember { mutableIntStateOf(primaryDate.monthValue) }
     var editingPrimary by remember { mutableStateOf(!startWithSecondary) }
+    var expanded by remember { mutableStateOf(false) }
     val scheme = MiuixTheme.colorScheme
+    // 滚轮编辑当前聚焦的一端，副日期未选时先落到主日期
+    val wheelDate = if (editingPrimary) primaryDate else secondaryDate ?: primaryDate
+    fun onWheelDateChange(date: LocalDate) {
+        viewYear = date.year
+        viewMonth = date.monthValue
+        if (editingPrimary) onPrimaryChange(date) else onSecondaryChange(date)
+    }
 
     CalendarFrame(
         year = viewYear,
         month = viewMonth,
+        expanded = expanded,
+        onToggleExpanded = {
+            if (expanded) {
+                viewYear = wheelDate.year
+                viewMonth = wheelDate.monthValue
+            }
+            expanded = !expanded
+        },
+        wheel = {
+            DatePickerRow(
+                year = wheelDate.year,
+                onYearChange = { onWheelDateChange(adjustDate(wheelDate, year = it)) },
+                month = wheelDate.monthValue,
+                onMonthChange = { onWheelDateChange(adjustDate(wheelDate, month = it)) },
+                day = wheelDate.dayOfMonth,
+                onDayChange = { onWheelDateChange(adjustDate(wheelDate, day = it)) },
+            )
+        },
         onShiftMonth = { delta ->
             shiftMonth(viewYear, viewMonth, delta, yearRange)?.let { [y, m] ->
                 viewYear = y
@@ -179,6 +251,8 @@ fun DualDateCalendar(
                 }
             },
             onDayClick = { date ->
+                viewYear = date.year
+                viewMonth = date.monthValue
                 if (editingPrimary) {
                     onPrimaryChange(date)
                     if (secondaryDate == null) editingPrimary = false
@@ -307,11 +381,23 @@ private data class DayStyle(
 private fun CalendarFrame(
     year: Int,
     month: Int,
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit,
     onShiftMonth: (Int) -> Unit,
     modifier: Modifier = Modifier,
     footer: @Composable () -> Unit = {},
+    wheel: @Composable () -> Unit = {},
     monthContent: @Composable (year: Int, month: Int) -> Unit,
 ) {
+    val currentOnShiftMonth by rememberUpdatedState(onShiftMonth)
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+    val swipeThreshold = with(LocalDensity.current) { 56.dp.toPx() }
+    val navAlpha by animateFloatAsState(
+        targetValue = if (expanded) 0f else 1f,
+        animationSpec = tween(150),
+    )
+    val headerColor =
+        if (expanded) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary
     Column(
         modifier = modifier.padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -320,48 +406,101 @@ private fun CalendarFrame(
             modifier = Modifier.fillMaxWidth().height(40.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MonthNavButton(
-                imageVector = MiuixIcons.Symbol.ChevronBackward.toImageVector(),
-                contentDescription = "上一月",
-                tooltip = "上月",
-                onClick = { onShiftMonth(-1) },
-            )
-            Text(
-                text = "${year}年${month}月",
+            Box(modifier = Modifier.graphicsLayer { alpha = navAlpha }) {
+                MonthNavButton(
+                    imageVector = MiuixIcons.Symbol.ChevronBackward.toImageVector(),
+                    contentDescription = "上一月",
+                    tooltip = "上月",
+                    enabled = !expanded,
+                    onClick = { onShiftMonth(-1) },
+                )
+            }
+            Row(
                 modifier = Modifier.weight(1f),
-                textAlign = TextAlign.Center,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = MiuixTheme.colorScheme.onSurface,
-            )
-            MonthNavButton(
-                imageVector = MiuixIcons.Symbol.ChevronForward.toImageVector(),
-                contentDescription = "下一月",
-                tooltip = "下月",
-                onClick = { onShiftMonth(1) },
-            )
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "${year}年${month}月",
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MiuixTheme.colorScheme.onSurface,
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onToggleExpanded),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = rememberSymbolPainter(
+                            if (expanded) MiuixIcons.Symbol.CollapseList else MiuixIcons.Symbol.ExpandList,
+                        ),
+                        contentDescription = if (expanded) "收起滚轮" else "展开滚轮",
+                        modifier = Modifier.size(18.dp),
+                        tint = headerColor,
+                    )
+                }
+            }
+            Box(modifier = Modifier.graphicsLayer { alpha = navAlpha }) {
+                MonthNavButton(
+                    imageVector = MiuixIcons.Symbol.ChevronForward.toImageVector(),
+                    contentDescription = "下一月",
+                    tooltip = "下月",
+                    enabled = !expanded,
+                    onClick = { onShiftMonth(1) },
+                )
+            }
         }
 
-        // 翻月时日期格连同星期头一起平移，标题不跟着抖
         AnimatedContent(
-            targetState = year * 12 + (month - 1),
-            modifier = Modifier.fillMaxWidth(),
+            targetState = expanded,
             transitionSpec = {
-                val forward = targetState > initialState
-                val slide = tween<IntOffset>(durationMillis = 240, easing = FastOutSlowInEasing)
-                val fade = tween<Float>(durationMillis = 200)
-                if (forward) {
-                    (slideInHorizontally(slide) { it } + fadeIn(fade)) togetherWith
-                        (slideOutHorizontally(slide) { -it } + fadeOut(fade))
-                } else {
-                    (slideInHorizontally(slide) { -it } + fadeIn(fade)) togetherWith
-                        (slideOutHorizontally(slide) { it } + fadeOut(fade))
-                }
+                fadeIn(tween(280)) togetherWith fadeOut(tween(150))
             },
             contentAlignment = Alignment.TopCenter,
-            label = "calendar-month",
-        ) { monthKey ->
-            monthContent(monthKey / 12, monthKey % 12 + 1)
+            label = "calendar-body",
+        ) { showWheel ->
+            if (showWheel) {
+                Box(Modifier.fillMaxWidth()) { wheel() }
+            } else {
+                // 翻月时日期格连同星期头一起平移，标题不跟着抖
+                AnimatedContent(
+                    targetState = year * 12 + (month - 1),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .pointerInput(Unit) {
+                                detectHorizontalDragGestures(
+                                    onHorizontalDrag = { _, amount -> dragOffset += amount },
+                                    onDragEnd = {
+                                        if (dragOffset > swipeThreshold) currentOnShiftMonth(-1)
+                                        else if (dragOffset < -swipeThreshold) currentOnShiftMonth(1)
+                                        dragOffset = 0f
+                                    },
+                                    onDragCancel = { dragOffset = 0f },
+                                )
+                            },
+                    transitionSpec = {
+                        val forward = targetState > initialState
+                        val slide = tween<IntOffset>(durationMillis = 240, easing = FastOutSlowInEasing)
+                        val fade = tween<Float>(durationMillis = 200)
+                        if (forward) {
+                            (slideInHorizontally(slide) { it } + fadeIn(fade)) togetherWith
+                                (slideOutHorizontally(slide) { -it } + fadeOut(fade))
+                        } else {
+                            (slideInHorizontally(slide) { -it } + fadeIn(fade)) togetherWith
+                                (slideOutHorizontally(slide) { it } + fadeOut(fade))
+                        }
+                    },
+                    contentAlignment = Alignment.TopCenter,
+                    label = "calendar-month",
+                ) { monthKey ->
+                    monthContent(monthKey / 12, monthKey % 12 + 1)
+                }
+            }
         }
 
         footer()
@@ -373,11 +512,12 @@ private fun MonthNavButton(
     imageVector: ImageVector,
     contentDescription: String,
     tooltip: String,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     TooltipBox(text = tooltip) {
         Box(
-            modifier = Modifier.size(40.dp).squircleClip(20.dp).clickable(onClick = onClick),
+            modifier = Modifier.size(40.dp).squircleClip(20.dp).clickable(enabled = enabled, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -401,16 +541,20 @@ private fun MonthGrid(
     val leading = firstOfMonth.dayOfWeek.value - 1
     val daysInMonth = firstOfMonth.lengthOfMonth()
     val rowCount = (leading + daysInMonth + 6) / 7
+    val scheme = MiuixTheme.colorScheme
+    val weekdayColor = scheme.onSurfaceVariantSummary
+    val adjacentColor = scheme.disabledOnSurface
 
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(modifier = Modifier.fillMaxWidth()) {
             DAY_NAMES.forEach { label ->
                 Text(
-                    text = label,
+                    text = label.removePrefix("周"),
                     modifier = Modifier.weight(1f),
+                    style = MiuixTheme.textStyles.footnote1,
                     textAlign = TextAlign.Center,
-                    fontSize = 12.sp,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    fontWeight = FontWeight.Medium,
+                    color = weekdayColor,
                 )
             }
         }
@@ -420,17 +564,14 @@ private fun MonthGrid(
                 Row(modifier = Modifier.fillMaxWidth()) {
                     repeat(7) { column ->
                         val day = row * 7 + column - leading + 1
-                        if (day in 1..daysInMonth) {
-                            val date = LocalDate.of(year, month, day)
-                            CalendarDayCell(
-                                date = date,
-                                style = styleOf(date),
-                                modifier = Modifier.weight(1f),
-                                onClick = { onDayClick(date) },
-                            )
-                        } else {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
+                        val date = firstOfMonth.plusDays((day - 1).toLong())
+                        val inMonth = date.monthValue == month && date.year == year
+                        CalendarDayCell(
+                            date = date,
+                            style = if (inMonth) styleOf(date) else DayStyle(content = adjacentColor),
+                            modifier = Modifier.weight(1f),
+                            onClick = { onDayClick(date) },
+                        )
                     }
                 }
             }
@@ -475,8 +616,8 @@ private fun CalendarDayCell(
         ) {
             Text(
                 text = date.dayOfMonth.toString(),
-                fontSize = 14.sp,
-                fontWeight = if (style.fill != null) FontWeight.Medium else FontWeight.Normal,
+                style = MiuixTheme.textStyles.body2,
+                fontWeight = FontWeight.Medium,
                 color = style.content,
             )
         }

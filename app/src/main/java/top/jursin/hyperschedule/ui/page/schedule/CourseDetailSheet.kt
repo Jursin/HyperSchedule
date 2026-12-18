@@ -160,7 +160,7 @@ private fun CourseDetailCard(item: CourseDetailItem, mark: String?, onEdit: () -
                                 .weight(1f, fill = false)
                                 .copyOnClick("课程名称", course.name),
                     )
-                    if (mark != null) {
+                    if (mark != null && item.activeInWeek) {
                         Spacer(modifier = Modifier.width(6.dp))
                         HolidayMarkBadge(
                             mark = mark,
