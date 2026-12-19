@@ -2,10 +2,15 @@ package top.jursin.hyperschedule.reminder
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.time.LocalDateTime
 
 /** 通知正文的拼法，地点与教师都可能没填，缺哪项都不能留下多余的分隔符 */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "zh-rCN")
 class ReminderNotifierTest {
 
     private val course =

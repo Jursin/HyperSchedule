@@ -17,10 +17,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import java.time.LocalDateTime
 
 /** 常驻通知的构建，倒计时对齐下课、正文分行、重复内容不重发，以及通道得能穿过上课勿扰 */
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "zh-rCN")
 class ReminderNotifierAndroidTest {
 
     private val app: Application = ApplicationProvider.getApplicationContext()

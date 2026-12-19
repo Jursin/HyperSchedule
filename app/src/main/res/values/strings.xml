@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HyperSchedule</string>
+    <string name="app_name" translatable="false">HyperSchedule</string>
     <string name="backup_path_is_no_longer_valid_p">Backup path is no longer valid. Please select again.</string>
     <string name="connection_failed">Connection failed</string>
     <string name="please_set_semester_start_date_f">Please set the semester start date first</string>

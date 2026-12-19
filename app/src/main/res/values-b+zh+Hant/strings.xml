@@ -519,6 +519,7 @@
     <string name="arg_arg_arg">%1$s月%2$s日 %3$s</string>
     <string name="arg_hr_arg_min_left_2">剩%1$s小時%2$s分鐘</string>
     <string name="follow_system">跟隨系統</string>
+    <string name="english">英語</string>
     <string name="language">語言</string>
     <string name="grant_dnd_permission">請先授予勿擾權限</string>
     <string name="already_latest">已是最新版本</string>
@@ -575,6 +576,9 @@
     <string name="share_code_not_found">沒有識別到%1$s的%2$s</string>
     <string name="import_timeout_retry">匯入逾時，請重試</string>
     <string name="log_level_warn">Warn</string>
+    <string name="log_level_error">Error</string>
+    <string name="log_level_info">Info</string>
+    <string name="log_level_debug">Debug</string>
     <string name="share_code_expired">分享碼無效或已過期</string>
     <string name="share_token_expired">分享口令無效或已過期</string>
     <string name="share_token_not_found">分享口令不存在或已過期</string>
