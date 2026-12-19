@@ -8,10 +8,12 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.xmlpull.v1.XmlPullParser
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.remote.AppHttpNoRedirect
 import top.jursin.hyperschedule.data.remote.AppUserAgent
 import top.jursin.hyperschedule.data.remote.readCapped
+import top.jursin.hyperschedule.ui.util.L10n
 import java.io.StringReader
 import java.net.URL
 import java.net.URLDecoder
@@ -61,10 +63,10 @@ class WebDavClient(
             val response = runCatching { request("PROPFIND", dirUrl, depth = "0") }
                 .getOrElse { throw BackupException(networkMessage(it)) }
             when {
-                response.isSuccessful -> "连接成功"
+                response.isSuccessful -> L10n.get(R.string.connected)
                 response.code == 401 || response.code == 403 -> throw BackupException(authMessage(response))
                 response.code == 404 -> probeAndCreateFolder()
-                else -> throw BackupException("服务器返回 ${response.code}")
+                else -> throw BackupException(L10n.get(R.string.server_returned_arg, response.code))
             }
         }
 
@@ -72,9 +74,9 @@ class WebDavClient(
     private suspend fun probeAndCreateFolder(): String {
         val root = request("PROPFIND", "$baseUrl/", depth = "0")
         if (root.code == 401 || root.code == 403) throw BackupException(authMessage(root))
-        if (!root.isSuccessful) throw BackupException("服务器返回 ${root.code}")
-        if (!ensureDir()) throw BackupException("无法创建备份路径 $folderPath")
-        return "连接成功，已创建备份路径 /$folderPath"
+        if (!root.isSuccessful) throw BackupException(L10n.get(R.string.server_returned_arg, root.code))
+        if (!ensureDir()) throw BackupException(L10n.get(R.string.cannot_create_backup_path_arg, folderPath))
+        return L10n.get(R.string.connected_path_created_arg, folderPath)
     }
 
     /** 逐层建出备份路径，返回是否可用 */
@@ -97,7 +99,7 @@ class WebDavClient(
             val response = request("PROPFIND", dirUrl, depth = "1", body = PROPFIND_BODY)
             // 路径还没建就等于没有备份
             if (response.code == 404) return@withContext emptyList()
-            if (!response.isSuccessful) throw BackupException("读取云端备份列表失败（HTTP ${response.code}）")
+            if (!response.isSuccessful) throw BackupException(L10n.get(R.string.failed_to_list_cloud_arg, response.code))
             parseBackupList(response.text)
         }
 
@@ -105,7 +107,7 @@ class WebDavClient(
     override suspend fun upload(name: String, text: String) =
         withContext(Dispatchers.IO) {
             val ready = runCatching { ensureDir() }.getOrElse { throw BackupException(networkMessage(it)) }
-            if (!ready) throw BackupException("无法创建备份路径 $folderPath")
+            if (!ready) throw BackupException(L10n.get(R.string.cannot_create_backup_path_arg, folderPath))
             val response =
                 request("PUT", fileUrl(name), body = text, contentType = "application/json; charset=utf-8")
             if (!response.isSuccessful) throw BackupException(uploadMessage(response))
@@ -116,9 +118,9 @@ class WebDavClient(
             val response = request("GET", fileUrl(name))
             when {
                 response.isSuccessful -> response.text
-                response.code == 404 -> throw BackupException("云端已经没有这份备份了")
+                response.code == 404 -> throw BackupException(L10n.get(R.string.cloud_backup_gone))
                 response.code == 401 || response.code == 403 -> throw BackupException(authMessage(response))
-                else -> throw BackupException("下载失败（HTTP ${response.code}）")
+                else -> throw BackupException(L10n.get(R.string.download_failed_http_arg, response.code))
             }
         }
 
@@ -126,27 +128,27 @@ class WebDavClient(
     override suspend fun delete(name: String) =
         withContext(Dispatchers.IO) {
             val code = request("DELETE", fileUrl(name)).code
-            if (code !in 200..299 && code != 404) throw BackupException("删除失败（HTTP $code）")
+            if (code !in 200..299 && code != 404) throw BackupException(L10n.get(R.string.delete_failed_http_arg, code))
         }
 
     private fun uploadMessage(response: DavResponse): String =
         when (response.code) {
             401, 403 -> authMessage(response)
-            404 -> "备份路径不存在（HTTP 404）"
-            409 -> "备份路径不存在，无法写入（HTTP 409）"
-            423 -> "云端文件被锁定，请稍后重试"
-            507 -> "云端空间已满"
-            else -> "上传失败（HTTP ${response.code}）"
+            404 -> L10n.get(R.string.backup_path_not_exist)
+            409 -> L10n.get(R.string.backup_path_not_exist_cannot_write)
+            423 -> L10n.get(R.string.cloud_file_locked)
+            507 -> L10n.get(R.string.cloud_storage_full)
+            else -> L10n.get(R.string.upload_failed_http_arg, response.code)
         }
 
     /** 认证或权限失败，只认 Digest 的服务器单独说明 */
     private fun authMessage(response: DavResponse): String {
-        if (response.code == 403) return "没有访问权限，请检查账号的读写权限"
+        if (response.code == 403) return L10n.get(R.string.no_access_permission)
         val scheme = response.challenge?.substringBefore(' ')?.takeIf { it.isNotBlank() }
         return if (scheme != null && !scheme.equals("Basic", ignoreCase = true)) {
-            "服务器要求 $scheme 认证，本应用只支持 Basic"
+            L10n.get(R.string.server_auth_required_arg, scheme)
         } else {
-            "认证失败，请检查用户名和密码"
+            L10n.get(R.string.auth_failed_check_credentials)
         }
     }
 
@@ -222,7 +224,7 @@ internal fun parseBackupList(xml: String): List<BackupFile> {
             }
             parser.next()
         }
-    }.onFailure { AppLog.w("Backup", "WebDav 备份列表解析失败：${xml.take(200)}", it) }
+    }.onFailure { AppLog.w("Backup", "WebDav backup list parse failed: ${xml.take(200)}", it) }
     return files.sortedByDescending { it.time }
 }
 

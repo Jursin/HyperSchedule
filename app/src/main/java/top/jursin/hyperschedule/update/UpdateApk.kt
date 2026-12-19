@@ -14,10 +14,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.remote.AppHttp
 import top.jursin.hyperschedule.data.remote.AppUserAgent
 import top.jursin.hyperschedule.reminder.PrivilegedService
+import top.jursin.hyperschedule.ui.util.L10n
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -59,7 +61,7 @@ internal object UpdateApk {
                 throw e
             } catch (e: IOException) {
                 // 只有网络类错误值得重试一次
-                AppLog.w("Update", "下载失败，重试一次：${e.message.orEmpty()}", e)
+                AppLog.w("Update", "Download failed, retrying once: ${e.message.orEmpty()}", e)
                 fetch(context, asset, onProgress)
             }
         }
@@ -107,11 +109,11 @@ internal object UpdateApk {
             verify(context, partFile, null, asset.size)?.let { error(it) }
             val expected = asset.sha256
             if (!expected.isNullOrBlank()) {
-                check(digest.digest().toHex().equals(expected, ignoreCase = true)) { "安装包校验失败" }
+                check(digest.digest().toHex().equals(expected, ignoreCase = true)) { L10n.get(R.string.apk_verification_failed) }
             }
-            check(partFile.renameTo(file)) { "安装包保存失败" }
+            check(partFile.renameTo(file)) { L10n.get(R.string.apk_save_failed) }
             onProgress(1f)
-            AppLog.i("Update", "安装包下载完成：${file.name}（${file.length()} 字节）")
+            AppLog.i("Update", "APK download complete: ${file.name} (${file.length()} bytes)")
             return file
         } finally {
             response.close()
@@ -121,25 +123,25 @@ internal object UpdateApk {
 
     /** 校验安装包，返回 null 表示通过 */
     private fun verify(context: Context, file: File, sha256: String?, size: Long): String? {
-        if (file.length() <= 0L) return "安装包为空"
-        if (size > 0L && file.length() != size) return "安装包大小不符"
+        if (file.length() <= 0L) return L10n.get(R.string.apk_empty)
+        if (size > 0L && file.length() != size) return L10n.get(R.string.apk_size_mismatch)
         val manager = context.packageManager
         val archive =
             runCatching {
                     manager.getPackageArchiveInfo(file.absolutePath, signatureFlags())
                 }
-                .getOrNull() ?: return "安装包无法解析"
-        if (archive.packageName != context.packageName) return "安装包包名不符"
+                .getOrNull() ?: return L10n.get(R.string.apk_unparseable)
+        if (archive.packageName != context.packageName) return L10n.get(R.string.apk_package_mismatch)
         val installed = manager.getPackageInfo(context.packageName, signatureFlags())
         val current = signatures(installed)
         val target = signatures(archive)
-        if (current.none { it in target }) return "安装包签名与已安装应用不一致"
+        if (current.none { it in target }) return L10n.get(R.string.apk_signature_mismatch)
         if (!isNewerThanInstalled(manager, context.packageName, archive)) {
-            return "安装包版本（${archive.code()}）不高于当前版本（${installed.code()}）"
+            return L10n.get(R.string.apk_version_not_higher_arg_arg, archive.code(), installed.code())
         }
         if (!sha256.isNullOrBlank()) {
-            val actual = sha256(file) ?: return "安装包摘要计算失败"
-            if (!actual.equals(sha256, ignoreCase = true)) return "安装包校验失败"
+            val actual = sha256(file) ?: return L10n.get(R.string.apk_digest_failed)
+            if (!actual.equals(sha256, ignoreCase = true)) return L10n.get(R.string.apk_verification_failed)
         }
         return null
     }
@@ -169,13 +171,13 @@ internal object UpdateApk {
                 }
             context.startActivity(intent)
         }
-            .onFailure { AppLog.w("Update", "启动系统安装器失败：${file.name}", it) }
+            .onFailure { AppLog.w("Update", "Failed to start system installer: ${file.name}", it) }
             .isSuccess
 
     /** 已授权 Shizuku 时让 shell 服务静默安装，返回 null 表示成功 */
     suspend fun installSilently(context: Context, file: File): String? =
         withContext(Dispatchers.IO) {
-            val service = PrivilegedService.get(context) ?: return@withContext "Shizuku 服务不可用"
+            val service = PrivilegedService.get(context) ?: return@withContext L10n.get(R.string.shizuku_unavailable)
             val pipe = ParcelFileDescriptor.createPipe()
             // 服务端同步读管道，写入必须另开线程，否则 binder 调用两边互相等死
             val writer =
@@ -190,14 +192,14 @@ internal object UpdateApk {
                 val output = service.installApk(pipe[0])
                 when {
                     output.contains("Success") -> null
-                    output.isBlank() -> "安装失败"
+                    output.isBlank() -> L10n.get(R.string.install_failed)
                     else -> output.trim().lineSequence().first()
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                AppLog.e("Update", "静默安装失败", e)
-                e.message ?: "安装失败"
+                AppLog.e("Update", "Silent install failed", e)
+                e.message ?: L10n.get(R.string.install_failed)
             } finally {
                 // 关掉读端让写入线程从 copyTo 里退出，超时只是兜底
                 runCatching { pipe[0].close() }

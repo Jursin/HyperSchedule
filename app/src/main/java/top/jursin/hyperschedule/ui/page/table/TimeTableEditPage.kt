@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import kotlinx.coroutines.launch
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock
 import top.jursin.hyperschedule.data.db.entity.TimeSlot
 import top.jursin.hyperschedule.data.repository.PlanDetail
@@ -38,6 +39,7 @@ import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.rememberEditBackGuard
 import top.jursin.hyperschedule.ui.component.toast
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.util.UUID
@@ -170,7 +172,7 @@ private fun PlanEditContent(
                     deletedSpecialIds = baseline.specials.map { it.id } - kept.map { it.id }.toSet(),
                 )
                 baseline = draft
-                context.toast("已保存")
+                context.toast(L10n.get(R.string.saved))
                 onBack()
             }
         }
@@ -189,9 +191,9 @@ private fun PlanEditContent(
     PreferenceScreen(
         title =
             when {
-                isExclusive -> "编辑专属作息"
-                isNew -> "添加公共作息"
-                else -> "编辑公共作息"
+                isExclusive -> L10n.get(R.string.edit_exclusive_schedule)
+                isNew -> L10n.get(R.string.add_public_schedule)
+                else -> L10n.get(R.string.edit_public_schedule)
             },
         appBlur = appBlur,
         onBack = requestBack,
@@ -200,7 +202,7 @@ private fun PlanEditContent(
         if (!isExclusive) {
             TextField(
                 state = nameInput,
-                label = "作息名称",
+                label = L10n.get(R.string.schedule_name),
                 lineLimits = TextFieldLineLimits.SingleLine,
                 inputTransformation = maxLengthInput(20),
                 textStyle = MiuixTheme.textStyles.main.copy(fontWeight = FontWeight.Medium),
@@ -210,25 +212,25 @@ private fun PlanEditContent(
 
         PreferenceSection {
             ArrowPreference(
-                title = "节次数量",
-                endActions = { ValueLabel("共${sectionCount}节") },
+                title = L10n.get(R.string.slot_count),
+                endActions = { ValueLabel(L10n.get(R.string.arg_slots_2, sectionCount)) },
                 onClick = {
                     countDraft = sectionCount
                     countDialog = true
                 },
             )
             ArrowPreference(
-                title = "时段分隔",
+                title = L10n.get(R.string.slot_separator),
                 endActions = { ValueLabel("$splitAM · $splitAE") },
                 onClick = { splitDialog = true },
             )
         }
 
-        PreferenceSection("快捷设置") {
+        PreferenceSection(L10n.get(R.string.quick_setup)) {
             ArrowPreference(
-                title = "每节课时长",
-                summary = "设置节次时间时按它推算结束时间",
-                endActions = { ValueLabel("${classMinutes}分钟") },
+                title = L10n.get(R.string.class_duration),
+                summary = L10n.get(R.string.end_time_is_calculated_from_this),
+                endActions = { ValueLabel(L10n.get(R.string.arg_min, classMinutes)) },
                 onClick = {
                     durationIndex = classDurationIndex(classMinutes)
                     durationDialog = true
@@ -249,11 +251,11 @@ private fun PlanEditContent(
 
     if (countDialog) {
         NumberPickerDialog(
-            title = "节次数量",
+            title = L10n.get(R.string.slot_count),
             value = countDraft,
             onValueChange = { countDraft = it },
             range = SECTION_COUNT_RANGE,
-            label = { "共${it}节" },
+            label = { L10n.get(R.string.arg_slots_3, it) },
             appBlur = appBlur,
             onDismiss = { countDialog = false },
             onConfirm = {
@@ -265,11 +267,11 @@ private fun PlanEditContent(
 
     if (splitDialog) {
         TimeRangeDialog(
-            title = "时段分隔",
+            title = L10n.get(R.string.slot_separator),
             start = splitAM,
             end = splitAE,
-            startLabel = "午休",
-            endLabel = "晚休",
+            startLabel = L10n.get(R.string.lunch_break),
+            endLabel = L10n.get(R.string.evening_break),
             appBlur = appBlur,
             onDismiss = { splitDialog = false },
             onConfirm = { first, second ->
@@ -282,11 +284,11 @@ private fun PlanEditContent(
 
     if (durationDialog) {
         NumberPickerDialog(
-            title = "每节课时长",
+            title = L10n.get(R.string.class_duration),
             value = durationIndex,
             onValueChange = { durationIndex = it },
             range = ClassDurationValues.indices,
-            label = { "${ClassDurationValues[it]}分钟" },
+            label = { L10n.get(R.string.arg_min, ClassDurationValues[it]) },
             appBlur = appBlur,
             onDismiss = { durationDialog = false },
             onConfirm = {
@@ -302,7 +304,7 @@ private fun PlanEditContent(
         val previousEnd = slots.getOrNull(timeIndex - 1)?.end.orEmpty()
         val initialStart = slot.start.ifBlank { previousEnd.ifBlank { "08:00" } }
         TimeRangeDialog(
-            title = "第${timeIndex + 1}节",
+            title = L10n.get(R.string.slot_arg, timeIndex + 1),
             start = initialStart,
             // 未设置时交给对话框按「开始 + 每节时长」推算
             end = slot.end,
@@ -354,10 +356,10 @@ private fun SectionTimeSections(
             group.indices.forEach { slotIndex ->
                 val slot = slots[slotIndex]
                 ArrowPreference(
-                    title = "第${slotIndex + 1}节",
+                    title = L10n.get(R.string.slot_arg, slotIndex + 1),
                     endActions = {
                         if (slot.start.isBlank() || slot.end.isBlank()) {
-                            ValueLabel("未设置", placeholder = true)
+                            ValueLabel(L10n.get(R.string.not_set), placeholder = true)
                         } else {
                             ValueLabel(timeRangeText(slot.start, slot.end))
                         }
@@ -376,7 +378,7 @@ private fun SpecialCourseSection(
     onEdit: (SpecialDraft) -> Unit,
     onAdd: () -> Unit,
 ) {
-    PreferenceSection("特殊节次") {
+    PreferenceSection(L10n.get(R.string.special_slots)) {
         specials.forEach { special ->
             ArrowPreference(
                 title = special.name,
@@ -386,8 +388,8 @@ private fun SpecialCourseSection(
             )
         }
         ArrowPreference(
-            title = "添加特殊节次",
-            summary = "早自习、晚自习等不占节次的固定时段",
+            title = L10n.get(R.string.add_special_slot),
+            summary = L10n.get(R.string.fixed_slots_like_morning_evening),
             onClick = onAdd,
         )
     }

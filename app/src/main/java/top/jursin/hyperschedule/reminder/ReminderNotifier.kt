@@ -12,6 +12,7 @@ import top.jursin.hyperschedule.MainActivity
 import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.schedule.formatMinutes
+import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDateTime
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.ceil
@@ -37,9 +38,9 @@ internal object ReminderNotifier {
         ensureNotificationChannel(
             context = context,
             id = CHANNEL_LIVE,
-            name = "实时动态",
+            name = L10n.get(R.string.live_update),
             importance = NotificationManager.IMPORTANCE_DEFAULT,
-            description = "课前与课中常驻显示倒计时",
+            description = L10n.get(R.string.live_countdown_channel_desc),
             configure = { asLiveCountdown() },
         )
     }
@@ -133,7 +134,7 @@ internal object ReminderNotifier {
         if (lastPosted[id] == signature) return
         val inClass = category == Notification.CATEGORY_PROGRESS
         // 课前把状态词单独放一行，课中不重复状态词，右边倒计时已经说明在上了
-        val lines = liveBodyLines(course, if (inClass) null else "即将上课")
+        val lines = liveBodyLines(course, if (inClass) null else L10n.get(R.string.class_starting_soon))
         val builder =
             Notification.Builder(context, CHANNEL_LIVE)
                 .setSmallIcon(R.drawable.ic_notification)
@@ -164,11 +165,11 @@ internal object ReminderNotifier {
                 manager.notify(id, builder.build())
                 true
             }
-                .onFailure { AppLog.w("CourseReminder", "发布通知失败 id=$id category=$category", it) }
+                .onFailure { AppLog.w("CourseReminder", "Failed to post notification id=$id category=$category", it) }
                 .getOrDefault(false)
         if (posted) {
             lastPosted[id] = signature
-            AppLog.d("CourseReminder", "发布${if (inClass) "课中" else "课前"}提醒：${course.name}")
+            AppLog.d("CourseReminder", "Posted ${if (inClass) "in-class" else "before-class"} reminder: ${course.name}")
         }
     }
 
@@ -190,7 +191,7 @@ internal object ReminderNotifier {
     private fun dndAction(context: Context): Notification.Action =
         Notification.Action.Builder(
             null,
-            "上课勿扰",
+            L10n.get(R.string.class_dnd),
             PendingIntent.getBroadcast(
                 context,
                 0,
@@ -202,14 +203,14 @@ internal object ReminderNotifier {
 
 internal fun preClassHead(course: DayCourse): String {
     val minutes = remainOf(course.start.toEpochMillis())
-    return if (minutes > 0) "${minutes}分钟后上课" else "现在上课"
+    return if (minutes > 0) L10n.get(R.string.class_starts_in_min_arg, minutes) else L10n.get(R.string.class_starts_now)
 }
 
-internal fun inClassHead(endMillis: Long): String = "${remainOf(endMillis)}分钟后下课"
+internal fun inClassHead(endMillis: Long): String = L10n.get(R.string.class_ends_in_min_arg, remainOf(endMillis))
 
 /** 岛上收起状态右侧的「几点下课」 */
 internal fun inClassTail(end: LocalDateTime): String =
-    "${formatMinutes(end.hour * 60 + end.minute)}下课"
+    L10n.get(R.string.class_ends_at_arg, formatMinutes(end.hour * 60 + end.minute))
 
 private fun remainOf(endMillis: Long): Int =
     ceil((endMillis - System.currentTimeMillis()) / 60_000.0).toInt().coerceAtLeast(0)

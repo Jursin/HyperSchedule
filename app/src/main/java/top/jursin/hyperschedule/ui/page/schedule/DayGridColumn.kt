@@ -34,6 +34,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.local.ScheduleStyle
 import top.jursin.hyperschedule.schedule.parseMinutes
@@ -43,6 +44,7 @@ import top.jursin.hyperschedule.ui.effect.cardSurface
 import top.jursin.hyperschedule.ui.effect.wallpaperVisible
 import top.jursin.hyperschedule.ui.navigation.Page
 import top.jursin.hyperschedule.ui.navigation.courseNavSource
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
@@ -331,7 +333,7 @@ internal fun DayGridColumn(
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Icon(
                             painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
-                            contentDescription = "添加课程",
+                            contentDescription = L10n.get(R.string.add_course),
                             modifier = Modifier.size(22.dp),
                         )
                     }

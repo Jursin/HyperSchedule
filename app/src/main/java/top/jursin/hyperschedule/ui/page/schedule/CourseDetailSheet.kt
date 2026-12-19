@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.SectionSpacing
@@ -41,6 +42,7 @@ import top.jursin.hyperschedule.ui.component.copyOnClick
 import top.jursin.hyperschedule.ui.component.formatWeeks
 import top.jursin.hyperschedule.ui.component.infoFields
 import top.jursin.hyperschedule.ui.component.sectionLabel
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
@@ -75,12 +77,12 @@ fun CourseDetailSheet(
 ) {
     val listState = rememberLazyListState()
     SheetScaffold(
-        title = "课程详情",
+        title = L10n.get(R.string.course_details),
         show = show,
         onDismiss = onDismiss,
         onDismissFinished = onDismissFinished,
         endAction = {
-            TooltipBox(text = "添加") {
+            TooltipBox(text = L10n.get(R.string.add)) {
                 IconButton(
                     onClick = {
                         items.firstOrNull()?.let { item ->
@@ -93,7 +95,7 @@ fun CourseDetailSheet(
                 ) {
                     Icon(
                         painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
-                        contentDescription = "添加课程",
+                        contentDescription = L10n.get(R.string.add_course),
                         modifier = Modifier.size(24.dp),
                         tint = MiuixTheme.colorScheme.onSurface,
                     )
@@ -151,21 +153,21 @@ private fun CourseDetailCard(item: CourseDetailItem, mark: String?, onEdit: () -
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (item.activeInWeek) course.name else "${course.name}（非本周）",
+                        text = if (item.activeInWeek) course.name else L10n.get(R.string.arg_not_this_week, course.name),
                         style = MiuixTheme.textStyles.headline1,
                         fontWeight = FontWeight.Medium,
                         color = MiuixTheme.colorScheme.onSurface,
                         modifier =
                             Modifier
                                 .weight(1f, fill = false)
-                                .copyOnClick("课程名称", course.name),
+                                .copyOnClick(L10n.get(R.string.course_name), course.name),
                     )
                     if (mark != null && item.activeInWeek) {
                         Spacer(modifier = Modifier.width(6.dp))
                         HolidayMarkBadge(
                             mark = mark,
                             course = course,
-                            accent = item.activeInWeek,
+                            accent = true,
                             fontSize = MiuixTheme.textStyles.footnote1.fontSize,
                         )
                     }
@@ -174,15 +176,15 @@ private fun CourseDetailCard(item: CourseDetailItem, mark: String?, onEdit: () -
                 CourseInfoFields(
                     fields =
                         listOf(
-                            InfoField(InfoIconId.WEEKS, "周次", formatWeeks(item.weeks)),
-                            InfoField(InfoIconId.SECTION, "节次", course.sectionLabel()),
+                            InfoField(InfoIconId.WEEKS, L10n.get(R.string.weeks), formatWeeks(item.weeks)),
+                            InfoField(InfoIconId.SECTION, L10n.get(R.string.slots), course.sectionLabel()),
                         ),
                 )
                 val info = course.infoFields(showRemark = false)
                 if (info.isNotEmpty()) CourseInfoFields(fields = info)
                 course.remark?.takeIf { it.isNotBlank() }?.let { remark ->
                     Spacer(modifier = Modifier.height(2.dp))
-                    CourseInfoFields(fields = listOf(InfoField(InfoIconId.REMARK, "备注", remark)))
+                    CourseInfoFields(fields = listOf(InfoField(InfoIconId.REMARK, L10n.get(R.string.remarks), remark)))
                 }
             }
             Spacer(modifier = Modifier.width(12.dp))
@@ -210,7 +212,7 @@ private fun EditPill(onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = "编辑",
+            text = L10n.get(R.string.edit),
             style = MiuixTheme.textStyles.body1,
             fontWeight = FontWeight.Medium,
             color = MiuixTheme.colorScheme.primary,

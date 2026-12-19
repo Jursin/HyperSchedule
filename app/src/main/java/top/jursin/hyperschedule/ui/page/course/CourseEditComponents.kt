@@ -37,11 +37,12 @@ import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.CardInsidePadding
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.component.WideActionButton
-import top.jursin.hyperschedule.ui.component.dayLabel
 import top.jursin.hyperschedule.ui.component.formatWeeks
+import top.jursin.hyperschedule.ui.component.fullDayLabel
 import top.jursin.hyperschedule.ui.component.maxLengthInput
 import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.rememberSyncedInput
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
@@ -77,34 +78,34 @@ internal fun GroupCard(
             cornerRadius = CardCornerRadius,
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                InfoRow(icon = MiuixIcons.Symbol.Years.toImageVector(), label = "上课周次", iconSize = InfoIconSize, onClick = onPickWeeks) {
+                InfoRow(icon = MiuixIcons.Symbol.Years.toImageVector(), label = L10n.get(R.string.class_weeks), iconSize = InfoIconSize, onClick = onPickWeeks) {
                     if (group.weeks.isEmpty()) {
-                        ValueText("必填", placeholder = true)
+                        ValueText(L10n.get(R.string.required), placeholder = true)
                     } else {
                         ValueText(formatWeeks(group.weeks.toList()))
                     }
                 }
-                InfoRow(icon = MiuixIcons.Symbol.Weeks.toImageVector(), label = "上课星期", iconSize = InfoIconSize, onClick = onPickDay) {
-                    ValueText(dayLabel(group.day))
+                InfoRow(icon = MiuixIcons.Symbol.Weeks.toImageVector(), label = L10n.get(R.string.class_weekdays), iconSize = InfoIconSize, onClick = onPickDay) {
+                    ValueText(fullDayLabel(group.day))
                 }
-                InfoRow(icon = MiuixIcons.Symbol.Waiting.toImageVector(), label = "上课时间", iconSize = InfoIconSize, onClick = onPickTime) {
+                InfoRow(icon = MiuixIcons.Symbol.Waiting.toImageVector(), label = L10n.get(R.string.class_time), iconSize = InfoIconSize, onClick = onPickTime) {
                     val text = timeText(group)
-                    if (text.isEmpty()) ValueText("必填", placeholder = true) else ValueText(text)
+                    if (text.isEmpty()) ValueText(L10n.get(R.string.required), placeholder = true) else ValueText(text)
                 }
                 ThinDivider()
-                InfoRow(icon = ImageVector.vectorResource(R.drawable.ic_location_on), label = "地点") {
+                InfoRow(icon = ImageVector.vectorResource(R.drawable.ic_location_on), label = L10n.get(R.string.location)) {
                     InlineField(
                         value = group.position,
                         onValueChange = { onChange(group.copy(position = it)) },
-                        hint = "选填",
+                        hint = L10n.get(R.string.optional),
                         maxLength = 20,
                     )
                 }
-                InfoRow(icon = MiuixIcons.Symbol.Contacts.toImageVector(), label = "教师", iconSize = InfoIconSize) {
+                InfoRow(icon = MiuixIcons.Symbol.Contacts.toImageVector(), label = L10n.get(R.string.teacher), iconSize = InfoIconSize) {
                     InlineField(
                         value = group.teacher,
                         onValueChange = { onChange(group.copy(teacher = it)) },
-                        hint = "选填",
+                        hint = L10n.get(R.string.optional),
                         maxLength = 10,
                     )
                 }
@@ -119,7 +120,7 @@ internal fun GroupCard(
                     FieldIcon(MiuixIcons.Symbol.File.toImageVector(), InfoIconSize)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "备注",
+                        text = L10n.get(R.string.remarks),
                         style = MiuixTheme.textStyles.headline1,
                         fontWeight = FontWeight.Medium,
                         color = MiuixTheme.colorScheme.onSurface,
@@ -140,7 +141,7 @@ internal fun GroupCard(
         }
         if (canDelete) {
             WideActionButton(
-                text = "删除",
+                text = L10n.get(R.string.delete),
                 icon = MiuixIcons.Symbol.Delete.toImageVector(),
                 onClick = {
                     haptics.confirm()
@@ -279,7 +280,7 @@ internal fun RemarkField(
     Box(modifier = modifier) {
         if (state.text.isEmpty()) {
             Text(
-                text = "选填",
+                text = L10n.get(R.string.optional),
                 style = MiuixTheme.textStyles.body1,
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             )

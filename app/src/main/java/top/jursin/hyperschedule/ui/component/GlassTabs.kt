@@ -1,6 +1,7 @@
 package top.jursin.hyperschedule.ui.component
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -12,8 +13,10 @@ import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassScrollableTabRow
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
 import top.yukonga.miuix.kmp.glass.GlassTabRow
+import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -90,11 +93,52 @@ internal fun GlassTabs(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    autoWidth: Boolean = false,
 ) {
     if (tabs.isEmpty()) return
     val wallpaper = LocalWallpaper.current?.glassBackdrop
     val materialStyle = glassStyle()
     val blurOn = wallpaper != null || LocalPageGlassBackdrop.current != null
+
+    if (autoWidth) {
+        BoxWithConstraints(modifier) {
+            val gap = GlassTabRowDefaults.TabGap
+            val minTabWidth = (maxWidth - gap * (tabs.size - 1)) / tabs.size
+            when {
+                wallpaper != null ->
+                    GlassScrollableTabRow(
+                        tabs = tabs,
+                        selectedIndex = selectedIndex,
+                        onSelect = onSelect,
+                        backdrop = wallpaper,
+                        style = materialStyle,
+                        minTabWidth = minTabWidth,
+                    )
+                blurOn ->
+                    TabSurfaceLayer(Modifier.fillMaxWidth()) { layer ->
+                        GlassScrollableTabRow(
+                            tabs = tabs,
+                            selectedIndex = selectedIndex,
+                            onSelect = onSelect,
+                            backdrop = layer,
+                            style = materialStyle,
+                            minTabWidth = minTabWidth,
+                        )
+                    }
+                else ->
+                    GlassScrollableTabRow(
+                        tabs = tabs,
+                        selectedIndex = selectedIndex,
+                        onSelect = onSelect,
+                        backdrop = null,
+                        style = materialStyle,
+                        minTabWidth = minTabWidth,
+                    )
+            }
+        }
+        return
+    }
+
     when {
         wallpaper != null ->
             GlassTabRow(

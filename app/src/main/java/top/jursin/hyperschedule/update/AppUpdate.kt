@@ -2,8 +2,10 @@ package top.jursin.hyperschedule.update
 
 import org.json.JSONArray
 import org.json.JSONObject
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.remote.httpGet
 import top.jursin.hyperschedule.data.remote.proxiedUrl
+import top.jursin.hyperschedule.ui.util.L10n
 
 private const val GITHUB_API = "https://api.github.com"
 private const val GITHUB_REPO = "Jursin/HyperSchedule"
@@ -42,7 +44,7 @@ object AppUpdate {
                 .filter { versionOf(it).isNotBlank() }
         val latest =
             releases.maxWithOrNull { left, right -> compareVersions(versionOf(left), versionOf(right)) }
-                ?: error("未获取到发布版本")
+                ?: error(L10n.get(R.string.no_release_version))
         val notes =
             releases
                 .filter { compareVersions(versionOf(it), currentVersion) > 0 }

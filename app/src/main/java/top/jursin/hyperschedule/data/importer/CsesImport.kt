@@ -1,11 +1,13 @@
 package top.jursin.hyperschedule.data.importer
 
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.TimeSlot
 import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.MAX_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.formatMinutes
 import top.jursin.hyperschedule.schedule.normalizeClock
 import top.jursin.hyperschedule.schedule.parseMinutes
+import top.jursin.hyperschedule.ui.util.L10n
 
 /** 将 CSES V1.0/V2.0 课表反解成本应用的课表结构，兼容 ClassIsland 导出的实际差异 */
 object CsesImport {
@@ -15,9 +17,9 @@ object CsesImport {
         slots: List<TimeSlot> = emptyList(),
         totalWeeks: Int = DEFAULT_TOTAL_WEEKS,
     ): CourseTableJson {
-        val root = CsesYaml.parse(text)?.takeIf { it.isNotEmpty() } ?: error("文件不是有效的 CSES 课表")
+        val root = CsesYaml.parse(text)?.takeIf { it.isNotEmpty() } ?: error(L10n.get(R.string.invalid_cses_file))
         val version = root.string("version").toIntOrNull()
-        require(version == 1 || version == 2) { "仅支持 CSES V1.0/V2.0" }
+        require(version == 1 || version == 2) { L10n.get(R.string.cses_version_unsupported) }
 
         // V1 用 room，V2 用 location；升级自 V1 的 V2 可能两者都带，location 优先
         val roomKey = if (version == 1) "room" else "location"
@@ -64,7 +66,7 @@ object CsesImport {
                 }
             }
         }
-        require(grouped.isNotEmpty()) { "文件里没有可导入的课程" }
+        require(grouped.isNotEmpty()) { L10n.get(R.string.no_courses_to_import) }
 
         val courses =
             grouped.map { [key, weeks] ->

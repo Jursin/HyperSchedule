@@ -66,6 +66,7 @@ import top.jursin.hyperschedule.ui.component.toast
 import top.jursin.hyperschedule.ui.effect.LocalFabBackdrop
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
 import top.jursin.hyperschedule.ui.state.CourseTableData
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.ColorPalette
 import top.yukonga.miuix.kmp.basic.Icon
@@ -206,12 +207,12 @@ fun CourseEditPage(
         val trimmedName = name.trim()
         val conflict = findConflict(groups.toList(), allCourses, tableId, savedIds, sectionTimes)
         when {
-            trimmedName.isEmpty() -> context.toast("请填写课程名称")
-            groups.any { it.weeks.isEmpty() } -> context.toast("请选择上课周次")
+            trimmedName.isEmpty() -> context.toast(L10n.get(R.string.please_enter_course_name))
+            groups.any { it.weeks.isEmpty() } -> context.toast(L10n.get(R.string.please_select_class_weeks))
             conflict != null -> context.toast(conflict)
             else -> {
                 if (tableId == null) {
-                    context.toast("课表未加载")
+                    context.toast(L10n.get(R.string.timetable_not_loaded))
                 } else {
                     // 保存时规整名称与学分，避免回显值与库里的不一致导致立刻又算「未保存」
                     name = trimmedName
@@ -230,7 +231,7 @@ fun CourseEditPage(
                         )
                         savedIds = keepIds
                         baseline = snapshot
-                        context.toast("已保存")
+                        context.toast(L10n.get(R.string.saved))
                         onBack()
                     }
                 }
@@ -242,17 +243,17 @@ fun CourseEditPage(
         topBar = {
             BlurredTopAppBar(
                 // 标题固定为进入时的课程名，打字时不跟着变
-                title = initialName.ifBlank { "添加课程" },
+                title = initialName.ifBlank { L10n.get(R.string.add_course) },
                 blurBackdrop = blurBackdrop,
                 scrollBehavior = scrollBehavior,
                 onBack = requestBack,
                 // 只有库里已有的课程才给整门删除
                 actions = {
                     if (savedIds.isNotEmpty()) {
-                        TopBarIconButton(onClick = { deleteDialog = true }, tooltip = "删除课程") {
+                        TopBarIconButton(onClick = { deleteDialog = true }, tooltip = L10n.get(R.string.delete_course)) {
                             Icon(
                                 painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-                                contentDescription = "删除课程",
+                                contentDescription = L10n.get(R.string.delete_course),
                                 tint = MiuixTheme.colorScheme.error,
                             )
                         }
@@ -292,16 +293,16 @@ fun CourseEditPage(
                         modifier = Modifier.fillMaxWidth(),
                         cornerRadius = CardCornerRadius,
                     ) {
-                        InfoRow(icon = ImageVector.vectorResource(R.drawable.ic_book), label = "课程名称") {
-                            InlineField(value = name, onValueChange = { name = it }, hint = "必填", maxLength = 20)
+                        InfoRow(icon = ImageVector.vectorResource(R.drawable.ic_book), label = L10n.get(R.string.course_name)) {
+                            InlineField(value = name, onValueChange = { name = it }, hint = L10n.get(R.string.required), maxLength = 20)
                         }
                         ThinDivider()
-                        InfoRow(icon = ImageVector.vectorResource(R.drawable.ic_award_star), label = "学分") {
+                        InfoRow(icon = ImageVector.vectorResource(R.drawable.ic_award_star), label = L10n.get(R.string.credits)) {
                             InlineField(
                                 value = credit,
                                 onValueChange = { credit = sanitizeCredit(it) },
                                 onFocusLost = { text -> normalizeCredit(text)?.let(::formatCredit).orEmpty() },
-                                hint = "选填",
+                                hint = L10n.get(R.string.optional),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             )
                         }
@@ -348,7 +349,7 @@ fun CourseEditPage(
                     horizontalAlignment = Alignment.End,
                 ) {
                     if (groups.size < MaxGroupCount) {
-                        AddFab(enabled = true, description = "添加时段", onClick = ::addGroup)
+                        AddFab(enabled = true, description = L10n.get(R.string.add_slot), onClick = ::addGroup)
                     }
                     SaveFab(canSave = true, onClick = onSave)
                 }
@@ -358,7 +359,7 @@ fun CourseEditPage(
 
     if (colorDialog) {
         ConfirmDialog(
-            title = "选择颜色",
+            title = L10n.get(R.string.select_color),
             appBlur = appBlur,
             onDismiss = { colorDialog = false },
             onConfirm = {
@@ -427,10 +428,10 @@ fun CourseEditPage(
 
     if (deleteDialog) {
         ConfirmDialog(
-            title = "删除课程",
-            message = "「$initialName」及其全部时段将一并删除，确定删除？",
+            title = L10n.get(R.string.delete_course),
+            message = L10n.get(R.string.arg_and_all_its_slots_will_be_de, initialName),
             appBlur = appBlur,
-            confirmText = "删除",
+            confirmText = L10n.get(R.string.delete),
             destructive = true,
             onDismiss = { deleteDialog = false },
             onConfirm = {
@@ -438,7 +439,7 @@ fun CourseEditPage(
                 savedIds.firstOrNull()?.let { id ->
                     scope.launch {
                         repository.deleteCourseWithAllSlots(id)
-                        context.toast("已删除")
+                        context.toast(L10n.get(R.string.deleted))
                         onBack()
                     }
                 }

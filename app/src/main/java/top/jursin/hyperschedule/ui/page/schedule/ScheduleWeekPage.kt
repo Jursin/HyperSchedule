@@ -21,8 +21,10 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
+import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock.Companion.DAY_COUNT
 import top.jursin.hyperschedule.data.local.ScheduleStyle
 import top.jursin.hyperschedule.schedule.HolidayDay
 import top.jursin.hyperschedule.schedule.HolidayPlan
@@ -31,9 +33,9 @@ import top.jursin.hyperschedule.schedule.weekDatesOf
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.component.BackToNowOccupiedHeight
 import top.jursin.hyperschedule.ui.component.CenteredPill
-import top.jursin.hyperschedule.ui.component.DAY_NAMES
 import top.jursin.hyperschedule.ui.component.markOrNull
 import top.jursin.hyperschedule.ui.navigation.navBarBottomMargin
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -88,7 +90,7 @@ internal fun ScheduleWeekPage(
     // 7 天各自的放假/调休
     val dayPlans =
         remember(holidayPlan, week) {
-            List(DAY_NAMES.size) { index -> holidayPlan.of(week, index + 1) }
+            List(DAY_COUNT) { index -> holidayPlan.of(week, index + 1) }
         }
     val coursesByWeek =
         remember(allCourses, week, dayPlans, inSemester, showNonCurrentWeek, totalWeeks) {
@@ -172,7 +174,7 @@ internal fun ScheduleWeekPage(
                             modifier = Modifier.matchParentSize(),
                         )
                         Row {
-                            for (day in 1..DAY_NAMES.size) {
+                            for (day in 1..DAY_COUNT) {
                                 val plan = dayPlans[day - 1]
                                 // 补课列画被调那天的课
                                 val shownWeek = plan.weekOr(week)
@@ -236,7 +238,7 @@ internal fun ScheduleWeekPage(
         // 学期外的周只隐藏文案，占位高度保持不变
         Spacer(modifier = Modifier.height(SectionSpacing))
         val countText =
-            if (startDate == null) "未设置开学日期" else "本周共${weekCourseCount}节课"
+            if (startDate == null) L10n.get(R.string.semester_start_date_not_set) else L10n.get(R.string.arg_courses_this_week, weekCourseCount)
         val countAlpha = if (startDate == null || inSemester) 1f else 0f
         CenteredPill(
             text = countText,
@@ -265,7 +267,7 @@ private fun TimelineWeekPage(
     val todayRemapped = todayColumn > 0 && dayPlans.getOrNull(todayColumn - 1)?.remapped == true
     val days =
         remember(week, dayPlans, coursesByWeek, beforeStartDays) {
-            (1..DAY_NAMES.size).map { day ->
+            (1..DAY_COUNT).map { day ->
                 val plan = dayPlans[day - 1]
                 val shownWeek = plan.weekOr(week)
                 val shownDay = plan.dayOr(day)

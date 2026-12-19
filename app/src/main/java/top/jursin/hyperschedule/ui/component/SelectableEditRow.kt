@@ -7,8 +7,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.CardItemPadding
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.BasicComponentDefaults
 import top.yukonga.miuix.kmp.basic.Card
@@ -54,11 +56,11 @@ fun SelectableEditRow(
                 },
             endActions = {
                 if (onEdit != null) {
-                    TooltipBox(text = "编辑") {
+                    TooltipBox(text = L10n.get(R.string.edit)) {
                         IconButton(onClick = onEdit) {
                             Icon(
                                 painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit),
-                                contentDescription = "编辑",
+                                contentDescription = L10n.get(R.string.edit),
                                 modifier = Modifier.size(24.dp),
                                 tint = MiuixTheme.colorScheme.onSurface,
                             )
@@ -66,11 +68,11 @@ fun SelectableEditRow(
                     }
                 }
                 if (onDelete != null) {
-                    TooltipBox(text = "删除") {
+                    TooltipBox(text = L10n.get(R.string.delete)) {
                         IconButton(onClick = onDelete) {
                             Icon(
                                 painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-                                contentDescription = "删除",
+                                contentDescription = L10n.get(R.string.delete),
                                 modifier = Modifier.size(24.dp),
                                 tint = MiuixTheme.colorScheme.error,
                             )

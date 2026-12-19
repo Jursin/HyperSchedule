@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.ReminderSettings
 import top.jursin.hyperschedule.data.local.WearPushSettings
 import top.jursin.hyperschedule.data.push.WearDeviceInfo
@@ -58,6 +59,7 @@ import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
@@ -89,9 +91,9 @@ private suspend fun loadWearSchedule(
     val config = repository.configOnce(tableId)
     val courses = repository.coursesOnce(tableId)
     val startDate = parseDateOrNull(config?.semesterStartDate.orEmpty())
-    require(startDate != null) { "请先设置开学日期" }
+    require(startDate != null) { L10n.get(R.string.please_set_semester_start_date_f) }
     val configuredWeeks = config?.semesterTotalWeeks ?: DEFAULT_TOTAL_WEEKS
-    require(configuredWeeks in 1..MAX_TOTAL_WEEKS) { "请先设置本学期总周数" }
+    require(configuredWeeks in 1..MAX_TOTAL_WEEKS) { L10n.get(R.string.please_set_total_weeks_this_seme) }
     // 课表里有课的最大周次也参与
     val courseWeeks = courses.maxOfOrNull { group -> group.weeks.maxOfOrNull { it.weekNumber } ?: 0 } ?: 0
     val lastWeek = maxOf(configuredWeeks, courseWeeks).coerceIn(1, MAX_TOTAL_WEEKS)
@@ -113,7 +115,7 @@ private suspend fun loadWearSchedule(
             preClassMinutes = preClassMinutes,
             entries = entries,
         )
-    require(schedule.courses.isNotEmpty()) { "课表为空" }
+    require(schedule.courses.isNotEmpty()) { L10n.get(R.string.timetable_is_empty) }
     return schedule
 }
 
@@ -186,7 +188,7 @@ fun WearPushPage(
                 .onSuccess { requestDeviceInfo(nodeId) }
                 .onFailure { toast(describeWearError(it)) }
         } else {
-            toast("未安装快应用", duration)
+            toast(L10n.get(R.string.quick_app_not_installed), duration)
         }
     }
 
@@ -203,7 +205,7 @@ fun WearPushPage(
                 deviceId = node?.id
                 deviceName = node?.name.orEmpty()
                 if (node == null) {
-                    if (lastNodeId != null) toast("已断开连接")
+                    if (lastNodeId != null) toast(L10n.get(R.string.disconnected))
                     lastNodeId = null
                     appInstalled = null
                     deviceInfo = null
@@ -212,12 +214,12 @@ fun WearPushPage(
                     deviceInfo = null
                     scope.launch {
                         refreshAppInstalled(node.id)
-                        val name = node.name.orEmpty().ifBlank { "设备" }
-                        toast("已连接${name}", Toast.LENGTH_SHORT)
+                        val name = node.name.orEmpty().ifBlank { L10n.get(R.string.device) }
+                        toast(L10n.get(R.string.connected_to_arg, name), Toast.LENGTH_SHORT)
                         val permission = runCatching { wear.ensurePermission(node.id) }
                         when (permission.getOrNull()) {
                             true -> launchAppIfInstalled(node.id, Toast.LENGTH_SHORT)
-                            false -> toast("设备未授权")
+                            false -> toast(L10n.get(R.string.device_not_authorized))
                             null -> toast(describeWearError(permission.exceptionOrNull()!!))
                         }
                     }
@@ -234,7 +236,7 @@ fun WearPushPage(
     fun push() {
         if (pushing) return
         val tableId = activeId ?: return
-        val device = deviceId ?: return toast("未连接设备")
+        val device = deviceId ?: return toast(L10n.get(R.string.no_device_connected))
         pushing = true
         scope.launch {
             // 发送前先落实权限，否则会等到发出去才回一个 permission denied
@@ -245,7 +247,7 @@ fun WearPushPage(
                 }
             if (!granted) {
                 pushing = false
-                return@launch toast("设备未授权")
+                return@launch toast(L10n.get(R.string.device_not_authorized))
             }
             // 课表内容不满足推送条件时抛的是本地异常
             val schedule =
@@ -254,28 +256,28 @@ fun WearPushPage(
                 }
                     .getOrElse {
                         pushing = false
-                        return@launch toast(it.message ?: "读取课表失败")
+                        return@launch toast(it.message ?: L10n.get(R.string.failed_to_read_timetable))
                     }
             val result = runCatching { wear.send(device, encodeWearSchedule(schedule)) }
             pushing = false
             result.fold(
                 onSuccess = {
                     val count = schedule.courses.map { it.name }.distinct().size
-                    toast("已推送${count}门课程")
+                    toast(L10n.get(R.string.pushed_arg_courses, count))
                 },
-                onFailure = { toast("推送失败：${describeWearError(it)}") },
+                onFailure = { toast(L10n.get(R.string.push_failed_arg, describeWearError(it))) },
             )
         }
     }
 
     PreferenceScreen(
-        title = "推送到手环",
+        title = L10n.get(R.string.push_to_band),
         appBlur = appBlur,
         onBack = onBack,
         floatingActionButton = {
             GlassFab(
                 onClick = { push() },
-                tooltip = "推送",
+                tooltip = L10n.get(R.string.push),
                 color =
                     if (pushing) {
                         MiuixTheme.colorScheme.disabledPrimaryButton
@@ -295,7 +297,7 @@ fun WearPushPage(
                 } else {
                     Icon(
                         painter = rememberSymbolPainter(MiuixIcons.Symbol.Send),
-                        contentDescription = "推送到手环",
+                        contentDescription = L10n.get(R.string.push_to_band),
                         tint = MiuixTheme.colorScheme.onPrimary,
                     )
                 }
@@ -318,16 +320,16 @@ fun WearPushPage(
 
         PreferenceSection {
             DropdownPreference(
-                title = "选择课表",
-                items = tables.map { it.table.name.ifBlank { "无" } },
+                title = L10n.get(R.string.select_timetable),
+                items = tables.map { it.table.name.ifBlank { L10n.get(R.string.none) } },
                 selectedIndex = selectedIndex,
                 onSelectedIndexChange = { index -> onSettingChange(setting.copy(tableId = ids[index])) },
             )
             SwitchPreference(
                 checked = setting.excludeHoliday,
                 onCheckedChange = { checked -> onSettingChange(setting.copy(excludeHoliday = checked)) },
-                title = "推送调整后课表",
-                summary = "推送排除假期与调休后的课表",
+                title = L10n.get(R.string.push_adjusted_timetable),
+                summary = L10n.get(R.string.push_timetable_excluding_holiday),
             )
         }
 
@@ -345,7 +347,7 @@ fun WearPushPage(
                 onClick = { uriHandler.openUri("https://astrobox.online/open?source=resv2&id=top.jursin.hyperschedule&provider=OfficialV2") },
             ) {
                 Text(
-                    text = "通过 AstroBox 获取快应用",
+                    text = L10n.get(R.string.get_quick_app_via_astrobox),
                     modifier = Modifier.padding(16.dp),
                     style = MiuixTheme.textStyles.body2,
                     color = colors.contentColor,
@@ -414,7 +416,7 @@ private fun ConnectionStatusCard(
             ) {
                 Text(
                     modifier = Modifier.fillMaxWidth(),
-                    text = if (isConnected) "已连接" else "未连接",
+                    text = if (isConnected) L10n.get(R.string.connected) else L10n.get(R.string.not_connected),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = textColor,
@@ -422,7 +424,7 @@ private fun ConnectionStatusCard(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     modifier = Modifier.fillMaxWidth(),
-                    text = if (isConnected) deviceName.ifBlank { "设备" } else "请连接设备",
+                    text = if (isConnected) deviceName.ifBlank { L10n.get(R.string.device) } else L10n.get(R.string.please_connect_a_device),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     color = textColor.copy(alpha = 0.8f),
@@ -433,8 +435,8 @@ private fun ConnectionStatusCard(
                     text = when {
                         !isConnected -> " "
                         deviceInfo != null && deviceInfo.versionName.isNotEmpty() ->
-                            "快应用版本：v${deviceInfo.versionName}(${deviceInfo.versionCode})"
-                        else -> "未安装快应用"
+                            L10n.get(R.string.quick_app_version_v_arg_arg, deviceInfo.versionName, deviceInfo.versionCode)
+                        else -> L10n.get(R.string.quick_app_not_installed)
                     },
                     fontSize = 12.sp,
                     color = textColor.copy(alpha = 0.6f),
@@ -457,8 +459,8 @@ private fun wearableIcon(
         shape.equals("circle", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiWatchRound.toImageVector()
         shape.equals("rect", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiWatchSquare.toImageVector()
         name.contains("pro", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiWatchSquare.toImageVector()
-        name.contains("手表") || name.contains("Watch", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiWatchRound.toImageVector()
-        name.contains("手环") || name.contains("Band", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiSmartBand.toImageVector()
+        name.contains(L10n.get(R.string.watch)) || name.contains("Watch", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiWatchRound.toImageVector()
+        name.contains(L10n.get(R.string.band)) || name.contains("Band", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiSmartBand.toImageVector()
         type.equals("watch", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiWatchRound.toImageVector()
         type.equals("band", ignoreCase = true) -> MiuixIcons.Symbol.XiaomiSmartBand.toImageVector()
         else -> MiuixIcons.Symbol.WearableUniversal.toImageVector()

@@ -1,10 +1,12 @@
 package top.jursin.hyperschedule.data.importer.share
 
+import androidx.annotation.StringRes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.importer.CourseJson
 import top.jursin.hyperschedule.data.importer.CourseTableJson
 import top.jursin.hyperschedule.data.importer.TimeSlotJson
@@ -14,6 +16,7 @@ import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.MAX_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.normalizeClock
+import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.time.Duration.Companion.milliseconds
@@ -21,13 +24,13 @@ import kotlin.time.Duration.Companion.milliseconds
 
 /** 分享码来源，三种第三方课表的口令导入 */
 enum class ShareCodeSource(
-    val label: String,
-    val codeName: String,
-    val hint: String,
+    @StringRes val labelRes: Int,
+    @StringRes val codeNameRes: Int,
+    @StringRes val hintRes: Int,
 ) {
-    WakeUp("WakeUp 课程表", "分享口令", "粘贴分享口令或整段分享文本"),
-    StarLink("星链课表", "分享码", "粘贴分享码或整段分享文本"),
-    Nexio("Nexio 课程表", "分享口令", "粘贴分享口令"),
+    WakeUp(R.string.share_source_wakeup, R.string.share_code_token, R.string.share_hint_wakeup),
+    StarLink(R.string.share_source_starlink, R.string.share_code_short, R.string.share_hint_starlink),
+    Nexio(R.string.share_source_nexio, R.string.share_code_token, R.string.share_hint_nexio),
 }
 
 /** 口令取回的结果 */
@@ -63,7 +66,7 @@ object ShareCodeImport {
             withTimeout(45_000L.milliseconds) {
                 withContext(Dispatchers.IO) {
                     val code = extractCode(source, input)
-                    require(code.isNotBlank()) { "没有识别到${source.label}的${source.codeName}" }
+                    require(code.isNotBlank()) { L10n.get(R.string.share_code_not_found, L10n.get(source.labelRes), L10n.get(source.codeNameRes)) }
                     val payload =
                         when (source) {
                             ShareCodeSource.WakeUp -> ShareCodePayload(WakeUpShare.fetch(code))
@@ -71,12 +74,12 @@ object ShareCodeImport {
                             ShareCodeSource.Nexio -> NexioShare.fetch(code)
                         }
                     payload.table.requireValidForImport()
-                    AppLog.i("ShareImport", "${source.label} 分享码解析成功，${payload.table.courses.size} 门课程")
+                    AppLog.i("ShareImport", "${source.name} share code parsed, ${payload.table.courses.size} courses")
                     payload
                 }
             }
         } catch (_: TimeoutCancellationException) {
-            throw IllegalStateException("导入超时，请重试")
+            throw IllegalStateException(L10n.get(R.string.import_timeout_retry))
         }
 
     /** 从整段分享文本里挑出口令本体，识别不出时按原文处理 */

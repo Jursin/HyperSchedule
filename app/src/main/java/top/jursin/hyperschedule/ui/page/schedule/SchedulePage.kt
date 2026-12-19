@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.data.local.ScheduleStyle
@@ -60,6 +61,7 @@ import top.jursin.hyperschedule.ui.component.ConflictDialog
 import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.NumberPickerDialog
 import top.jursin.hyperschedule.ui.component.ProvideBackToNow
+import top.jursin.hyperschedule.ui.component.backToNowLabel
 import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.rememberStretchFling
 import top.jursin.hyperschedule.ui.component.rememberStretchOverscrollState
@@ -77,6 +79,7 @@ import top.jursin.hyperschedule.ui.state.CourseTableData
 import top.jursin.hyperschedule.ui.state.millisToNextTick
 import top.jursin.hyperschedule.ui.state.rememberHolidayPlan
 import top.jursin.hyperschedule.ui.state.rememberSystemTimeChanges
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -470,12 +473,12 @@ fun SchedulePage(
                 show = deleteTarget != null,
                 onDismissRequest = { deleteTarget = null },
                 backdrop = blurBackdrop,
-                title = "删除课程",
+                title = L10n.get(R.string.delete_course),
                 summary =
                     if (deleteAllSlots) {
-                        "删除选中课程及其全部字段，确定删除？"
+                        L10n.get(R.string.delete_selected_course_and_all_i)
                     } else {
-                        "只删除选中课程本周的这个时段，确定删除？"
+                        L10n.get(R.string.delete_only_this_slot_of_the_sel)
                     },
             ) {
                 Column(
@@ -484,7 +487,7 @@ fun SchedulePage(
                 ) {
                     CheckLabel(
                         state = if (deleteAllSlots) ToggleableState.On else ToggleableState.Off,
-                        label = "删除所有时段",
+                        label = L10n.get(R.string.delete_all_slots),
                         onClick = { deleteAllSlots = !deleteAllSlots },
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -492,7 +495,7 @@ fun SchedulePage(
                             onClick = { deleteTarget = null },
                             modifier = Modifier.weight(1f),
                         ) {
-                            Text("取消", style = MiuixTheme.textStyles.button)
+                            Text(L10n.get(R.string.cancel), style = MiuixTheme.textStyles.button)
                         }
                         GlassDialogButton(
                             onClick = {
@@ -509,7 +512,7 @@ fun SchedulePage(
                             modifier = Modifier.weight(1f),
                             role = GlassDialogButtonRole.Destructive,
                         ) {
-                            Text("删除", style = MiuixTheme.textStyles.button)
+                            Text(L10n.get(R.string.delete), style = MiuixTheme.textStyles.button)
                         }
                     }
                 }
@@ -625,6 +628,7 @@ fun SchedulePage(
 
     ProvideBackToNow(
         visible = showBackToNow,
+        label = backToNowLabel(nowWeek),
         onClick = { scope.launch { pagerState.animateScrollToPage(todayPage.coerceIn(0, lastPage)) } },
     )
 
@@ -641,11 +645,11 @@ fun SchedulePage(
 
     if (showJumpDialog) {
         NumberPickerDialog(
-            title = "跳转周数",
+            title = L10n.get(R.string.jump_to_week),
             value = jumpWeek,
             onValueChange = { jumpWeek = it },
             range = 1..totalWeeks,
-            label = { "第${it}周" },
+            label = { L10n.get(R.string.week_arg, it) },
             appBlur = appBlur,
             onDismiss = { showJumpDialog = false },
             onConfirm = {
@@ -673,12 +677,12 @@ internal fun HistoryFabColumn(
         if (canUndo) {
             GlassFab(
                 onClick = onUndo,
-                tooltip = "撤销",
+                tooltip = L10n.get(R.string.undo),
                 color = MiuixTheme.colorScheme.secondaryVariant,
             ) {
                 Icon(
                     painter = rememberSymbolPainter(MiuixIcons.Symbol.Undo),
-                    contentDescription = "撤销",
+                    contentDescription = L10n.get(R.string.undo),
                     tint = MiuixTheme.colorScheme.onSecondaryVariant,
                 )
             }
@@ -686,12 +690,12 @@ internal fun HistoryFabColumn(
         if (canRedo) {
             GlassFab(
                 onClick = onRedo,
-                tooltip = "恢复",
+                tooltip = L10n.get(R.string.restore),
                 color = MiuixTheme.colorScheme.secondaryVariant,
             ) {
                 Icon(
                     painter = rememberSymbolPainter(MiuixIcons.Symbol.Redo),
-                    contentDescription = "恢复",
+                    contentDescription = L10n.get(R.string.restore),
                     tint = MiuixTheme.colorScheme.onSecondaryVariant,
                 )
             }

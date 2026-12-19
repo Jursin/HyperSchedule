@@ -21,11 +21,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.ui.navigation.Page
 import top.jursin.hyperschedule.ui.navigation.courseNavSource
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.TooltipBox
@@ -131,7 +133,7 @@ internal fun CourseActionToolbar(
             modifier = Modifier.padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            TooltipBox(text = "编辑") {
+            TooltipBox(text = L10n.get(R.string.edit)) {
                 IconButton(
                     modifier = Modifier.courseNavSource(Page.CourseEdit(action.course.name, focusId = action.course.id)),
                     onClick = {
@@ -139,14 +141,14 @@ internal fun CourseActionToolbar(
                         onDismiss()
                     },
                 ) {
-                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit), contentDescription = "编辑课程")
+                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Edit), contentDescription = L10n.get(R.string.edit_course))
                 }
             }
-            TooltipBox(text = "删除") {
+            TooltipBox(text = L10n.get(R.string.delete)) {
                 IconButton(
                     onClick = { onDelete(action) },
                 ) {
-                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete), contentDescription = "删除时段")
+                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete), contentDescription = L10n.get(R.string.delete_slot))
                 }
             }
         }

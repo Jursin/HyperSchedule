@@ -36,7 +36,7 @@ abstract class CourseWidgetProviderBase : AppWidgetProvider() {
         newOptions: android.os.Bundle?,
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
-        AppLog.d(WIDGET_LOG_TAG, "尺寸变化 id=$appWidgetId")
+        AppLog.d(WIDGET_LOG_TAG, "Size changed id=$appWidgetId")
         WidgetRefresh.request(context)
     }
 
@@ -51,13 +51,13 @@ abstract class CourseWidgetProviderBase : AppWidgetProvider() {
 
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
-        AppLog.iForce(WIDGET_LOG_TAG, "首个小部件已添加，注册周期刷新")
+        AppLog.iForce(WIDGET_LOG_TAG, "First widget added, registering periodic refresh")
         WidgetRefresh.schedulePeriodic(context)
     }
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        AppLog.iForce(WIDGET_LOG_TAG, "小部件已全部移除")
+        AppLog.iForce(WIDGET_LOG_TAG, "All widgets removed")
         if (!WidgetProviders.hasAny(context)) WidgetRefresh.cancelPeriodic(context)
     }
 }

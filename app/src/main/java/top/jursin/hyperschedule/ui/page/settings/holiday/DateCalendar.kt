@@ -49,14 +49,16 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.schedule.adjustDate
-import top.jursin.hyperschedule.schedule.formatDate
 import top.jursin.hyperschedule.theme.ContainerTintAlpha
 import top.jursin.hyperschedule.theme.successColor
 import top.jursin.hyperschedule.theme.successContainerColor
-import top.jursin.hyperschedule.ui.component.DAY_NAMES
 import top.jursin.hyperschedule.ui.component.DatePickerRow
 import top.jursin.hyperschedule.ui.component.DatePickerYearRange
+import top.jursin.hyperschedule.ui.component.dayNames
+import top.jursin.hyperschedule.ui.component.localizedDate
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TooltipBox
@@ -301,20 +303,20 @@ private fun DualDateRoleRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DateRoleChip(
-            label = formatDate(primaryDate),
+            label = localizedDate(primaryDate),
             color = primaryColor,
             containerColor = primaryColor.copy(alpha = ContainerTintAlpha),
             active = editingPrimary,
             onClick = onSelectPrimary,
         )
         Text(
-            text = "补",
+            text = L10n.get(R.string.make_up_2),
             modifier = Modifier.padding(horizontal = 8.dp),
             fontSize = 13.sp,
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
         )
         DateRoleChip(
-            label = secondaryDate?.let(::formatDate) ?: "选择补课日期",
+            label = secondaryDate?.let { localizedDate(it) } ?: L10n.get(R.string.select_make_up_date),
             color = secondaryColor,
             containerColor = successContainerColor(),
             active = !editingPrimary,
@@ -409,8 +411,8 @@ private fun CalendarFrame(
             Box(modifier = Modifier.graphicsLayer { alpha = navAlpha }) {
                 MonthNavButton(
                     imageVector = MiuixIcons.Symbol.ChevronBackward.toImageVector(),
-                    contentDescription = "上一月",
-                    tooltip = "上月",
+                    contentDescription = L10n.get(R.string.previous_month),
+                    tooltip = L10n.get(R.string.prev),
                     enabled = !expanded,
                     onClick = { onShiftMonth(-1) },
                 )
@@ -421,7 +423,7 @@ private fun CalendarFrame(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "${year}年${month}月",
+                    text = L10n.get(R.string.arg_arg, year, month),
                     fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = MiuixTheme.colorScheme.onSurface,
@@ -438,7 +440,7 @@ private fun CalendarFrame(
                         painter = rememberSymbolPainter(
                             if (expanded) MiuixIcons.Symbol.CollapseList else MiuixIcons.Symbol.ExpandList,
                         ),
-                        contentDescription = if (expanded) "收起滚轮" else "展开滚轮",
+                        contentDescription = if (expanded) L10n.get(R.string.collapse_wheel) else L10n.get(R.string.expand_wheel),
                         modifier = Modifier.size(18.dp),
                         tint = headerColor,
                     )
@@ -447,8 +449,8 @@ private fun CalendarFrame(
             Box(modifier = Modifier.graphicsLayer { alpha = navAlpha }) {
                 MonthNavButton(
                     imageVector = MiuixIcons.Symbol.ChevronForward.toImageVector(),
-                    contentDescription = "下一月",
-                    tooltip = "下月",
+                    contentDescription = L10n.get(R.string.next_month),
+                    tooltip = L10n.get(R.string.next),
                     enabled = !expanded,
                     onClick = { onShiftMonth(1) },
                 )
@@ -547,9 +549,9 @@ private fun MonthGrid(
 
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(modifier = Modifier.fillMaxWidth()) {
-            DAY_NAMES.forEach { label ->
+            dayNames().forEach { label ->
                 Text(
-                    text = label.removePrefix("周"),
+                    text = label.removePrefix(L10n.get(R.string.week)),
                     modifier = Modifier.weight(1f),
                     style = MiuixTheme.textStyles.footnote1,
                     textAlign = TextAlign.Center,

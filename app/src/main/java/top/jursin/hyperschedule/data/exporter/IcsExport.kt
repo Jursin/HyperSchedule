@@ -1,5 +1,6 @@
 package top.jursin.hyperschedule.data.exporter
 
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock.Companion.DAY_COUNT
@@ -9,6 +10,7 @@ import top.jursin.hyperschedule.data.repository.HolidayRepository
 import top.jursin.hyperschedule.schedule.HolidayPlan
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.schedule.weekDatesOf
+import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -43,7 +45,7 @@ internal data class ExportEvent(
 
 /** 逐周展开成日历事件，放假不写，同一天按实际上课时刻排 */
 internal fun TableExportData.expandEvents(entries: List<HolidayEntry>): List<ExportEvent> {
-    val start = startDate ?: error("请先设置开学日期")
+    val start = startDate ?: error(L10n.get(R.string.please_set_semester_start_date_f))
     val weeks = lastWeek
     val plan = HolidayPlan.build(start, weeks, entries)
     val coursesByCell = HashMap<Int, MutableList<CourseWithWeeks>>()
@@ -84,7 +86,7 @@ internal fun TableExportData.expandEvents(entries: List<HolidayEntry>): List<Exp
 
 /** 查完区间内的假期再展开，ICS 导出与日历同步共用 */
 internal suspend fun TableExportData.loadEvents(holidays: HolidayRepository): List<ExportEvent> {
-    val [start, end] = holidayRange() ?: error("请先设置开学日期")
+    val [start, end] = holidayRange() ?: error(L10n.get(R.string.please_set_semester_start_date_f))
     return expandEvents(holidays.entriesIn(start, end))
 }
 
@@ -106,7 +108,7 @@ internal fun buildIcs(events: List<ExportEvent>, alarmMinutes: Int?): String {
 /** 「第N周」+ 教师 + 备注 */
 private fun describe(week: Int, course: Course): String =
     listOfNotNull(
-        "第${week}周",
+        L10n.get(R.string.week_arg, week),
         course.teacher.takeIf { it.isNotBlank() },
         course.remark?.takeIf { it.isNotBlank() },
     ).joinToString(" · ")
@@ -152,7 +154,7 @@ private fun StringBuilder.appendEvent(
     if (alarmMinutes != null) {
         append("BEGIN:VALARM\r\n")
         append("ACTION:DISPLAY\r\n")
-        append("DESCRIPTION:课程提醒\r\n")
+        append("DESCRIPTION:").append(L10n.get(R.string.class_reminder)).append("\r\n")
         append("TRIGGER:-PT").append(alarmMinutes).append("M\r\n")
         append("END:VALARM\r\n")
     }

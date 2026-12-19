@@ -19,15 +19,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.model.HolidayEntry
 import top.jursin.hyperschedule.data.repository.HolidayRepository
-import top.jursin.hyperschedule.schedule.formatDate
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
 import top.jursin.hyperschedule.ui.component.DialogDeleteAction
 import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.WideActionButton
+import top.jursin.hyperschedule.ui.component.localizedDate
 import top.jursin.hyperschedule.ui.component.maxLengthInput
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
@@ -36,6 +37,7 @@ import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SectionTitle
 import top.jursin.hyperschedule.ui.page.settings.holiday.DateRangeCalendar
 import top.jursin.hyperschedule.ui.page.settings.holiday.DualDateCalendar
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
@@ -73,7 +75,7 @@ fun HolidayPage(
     var pendingDelete by remember { mutableStateOf<HolidayEntry?>(null) }
 
     PreferenceScreen(
-        title = "节假日与调休",
+        title = L10n.get(R.string.holidays_and_make_up_workdays),
         appBlur = appBlur,
         onBack = onBack,
         floatingActionButton = {
@@ -86,13 +88,13 @@ fun HolidayPage(
                             loading = false
                             Toast.makeText(
                                 context,
-                                result.fold({ "已更新${it}条数据" }, { "更新失败：${it.message ?: "网络错误"}" }),
+                                result.fold({ L10n.get(R.string.updated_arg_entries, it) }, { L10n.get(R.string.update_failed_arg, it.message ?: "Network error") }),
                                 Toast.LENGTH_LONG,
                             ).show()
                         }
                     }
                 },
-                tooltip = "更新",
+                tooltip = L10n.get(R.string.update),
             ) {
                 if (loading) {
                     CircularProgressIndicator(
@@ -106,7 +108,7 @@ fun HolidayPage(
                 } else {
                     Icon(
                         painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
-                        contentDescription = "更新节假日",
+                        contentDescription = L10n.get(R.string.update_holidays),
                         tint = MiuixTheme.colorScheme.onPrimary,
                     )
                 }
@@ -115,7 +117,7 @@ fun HolidayPage(
     ) {
         PreferenceSection {
             DropdownPreference(
-                title = "年份",
+                title = L10n.get(R.string.year),
                 items = years.map { it.toString() },
                 selectedIndex = years.indexOf(year),
                 onSelectedIndexChange = { year = years[it] },
@@ -123,9 +125,9 @@ fun HolidayPage(
         }
 
         HolidayGroup(
-            title = "节假日",
+            title = L10n.get(R.string.holidays),
             entries = entries.filter { it.type == HolidayEntry.TYPE_HOLIDAY },
-            addText = "添加节假日",
+            addText = L10n.get(R.string.add_holiday),
             onEdit = {
                 editing = it
                 dialogType = HolidayEntry.TYPE_HOLIDAY
@@ -139,9 +141,9 @@ fun HolidayPage(
         )
 
         HolidayGroup(
-            title = "调休工作日",
+            title = L10n.get(R.string.make_up_workday),
             entries = entries.filter { it.type == HolidayEntry.TYPE_WORKSWAP },
-            addText = "添加调休工作日",
+            addText = L10n.get(R.string.add_make_up_workday),
             onEdit = {
                 editing = it
                 dialogType = HolidayEntry.TYPE_WORKSWAP
@@ -176,11 +178,11 @@ fun HolidayPage(
     val deleteTarget = pendingDelete
     if (deleteTarget != null) {
         ConfirmDialog(
-            title = if (deleteTarget.type == HolidayEntry.TYPE_HOLIDAY) "删除节假日" else "删除调休工作日",
-            message = "「${deleteTarget.name}」删除后无法恢复，确定删除？",
+            title = if (deleteTarget.type == HolidayEntry.TYPE_HOLIDAY) L10n.get(R.string.delete_holiday) else L10n.get(R.string.delete_make_up_workday),
+            message = L10n.get(R.string.arg_cannot_be_recovered_after_de, deleteTarget.name),
             appBlur = appBlur,
             destructive = true,
-            confirmText = "删除",
+            confirmText = L10n.get(R.string.delete),
             onDismiss = { pendingDelete = null },
             onConfirm = {
                 pendingDelete = null
@@ -242,10 +244,10 @@ private fun HolidayEditDialog(
     val canSave = nameInput.text.isNotBlank() && (isHoliday.not() || endDate >= startDate)
     val title =
         when {
-            isNewEntry && isHoliday -> "添加节假日"
-            isNewEntry -> "添加调休工作日"
-            isHoliday -> "编辑节假日"
-            else -> "编辑调休工作日"
+            isNewEntry && isHoliday -> L10n.get(R.string.add_holiday)
+            isNewEntry -> L10n.get(R.string.add_make_up_workday)
+            isHoliday -> L10n.get(R.string.edit_holiday)
+            else -> L10n.get(R.string.edit_make_up_workday)
         }
 
     // 只有编辑已有条目才给删除入口，放在标题右侧
@@ -266,7 +268,7 @@ private fun HolidayEditDialog(
             onSave(
                 HolidayEntry(
                     date = startDate.toString(),
-                    name = nameInput.text.toString().trim().ifBlank { if (isHoliday) "节假日" else "调休工作日" },
+                    name = nameInput.text.toString().trim().ifBlank { if (isHoliday) L10n.get(R.string.holidays) else L10n.get(R.string.make_up_workday) },
                     type = type,
                     endDate = if (isHoliday) endDate.toString() else "",
                     followDate = if (isHoliday) "" else followDate?.toString().orEmpty(),
@@ -277,14 +279,14 @@ private fun HolidayEditDialog(
     ) {
         GlassTextField(
             state = nameInput,
-            label = "名称",
+            label = L10n.get(R.string.name),
             lineLimits = TextFieldLineLimits.SingleLine,
             inputTransformation = maxLengthInput(20),
             modifier = Modifier.fillMaxWidth(),
         )
 
         if (isHoliday) {
-            CalendarField(title = "假期日期") {
+            CalendarField(title = L10n.get(R.string.holiday_date)) {
                 DateRangeCalendar(
                     startDate = startDate,
                     endDate = endDate,
@@ -295,7 +297,7 @@ private fun HolidayEditDialog(
                 )
             }
         } else {
-            CalendarField(title = "调休日期与补课日期") {
+            CalendarField(title = L10n.get(R.string.make_up_and_class_dates)) {
                 DualDateCalendar(
                     primaryDate = startDate,
                     secondaryDate = followDate,
@@ -326,15 +328,16 @@ private fun CalendarField(
     }
 }
 
-/** yyyy-MM-dd → yyyy/MM/dd，无法解析时原样返回 */
-private fun displayDate(value: String): String = parseDateOrNull(value)?.let(::formatDate) ?: value
+@Composable
+private fun displayDate(value: String): String = parseDateOrNull(value)?.let { localizedDate(it) } ?: value
 
+@Composable
 private fun entrySummary(entry: HolidayEntry): String {
     val start = displayDate(entry.date)
     if (entry.type == HolidayEntry.TYPE_HOLIDAY) {
-        return if (entry.endDate.isBlank()) start else "${start}至${displayDate(entry.endDate)}"
+        return if (entry.endDate.isBlank()) start else L10n.get(R.string.arg_to_arg, start, displayDate(entry.endDate))
     }
     val follow = parseDateOrNull(entry.followDate)
-    val tail = if (follow == null) "未设置补课日期" else "上${follow.monthValue}月${follow.dayOfMonth}日的课"
+    val tail = if (follow == null) L10n.get(R.string.no_class_date_set) else L10n.get(R.string.attend_class_on_arg_arg, follow.monthValue, follow.dayOfMonth)
     return "$start · $tail"
 }

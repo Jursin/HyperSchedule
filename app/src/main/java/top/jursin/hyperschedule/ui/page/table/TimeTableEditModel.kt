@@ -1,10 +1,12 @@
 package top.jursin.hyperschedule.ui.page.table
 
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.repository.PlanDetail
 import top.jursin.hyperschedule.schedule.SECTION_COUNT_RANGE
 import top.jursin.hyperschedule.schedule.SectionPeriod
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.schedule.sectionPeriodOf
+import top.jursin.hyperschedule.ui.util.L10n
 
 /** 编辑页里的一个节次草稿，起止时间为空串表示未设置 */
 internal data class SlotDraft(val start: String, val end: String)
@@ -45,9 +47,9 @@ internal const val DefaultSpecialSpan = 20
 
 internal fun SectionPeriod.label(): String =
     when (this) {
-        SectionPeriod.MORNING -> "上午"
-        SectionPeriod.AFTERNOON -> "下午"
-        SectionPeriod.EVENING -> "晚上"
+        SectionPeriod.MORNING -> L10n.get(R.string.morning)
+        SectionPeriod.AFTERNOON -> L10n.get(R.string.afternoon)
+        SectionPeriod.EVENING -> L10n.get(R.string.evening)
     }
 
 internal fun classDurationIndex(minutes: Int): Int =

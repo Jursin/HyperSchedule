@@ -148,10 +148,10 @@ internal object WakeUpCrypto {
         key: ByteArray,
         decrypt: Boolean,
     ): ByteArray {
-        require(key.size == 8) { "WakeUp DES 密钥必须是 8 字节" }
+        require(key.size == 8) { "WakeUp DES key must be 8 bytes" }
         val data =
             if (decrypt) {
-                require(input.size % 8 == 0) { "WakeUp DES 密文长度无效" }
+                require(input.size % 8 == 0) { "WakeUp DES ciphertext length is invalid" }
                 input
             } else {
                 // 补满整块，块尾记录补了多少字节
@@ -170,7 +170,7 @@ internal object WakeUpCrypto {
         }
         if (!decrypt) return output
         val padLength = output.last().toInt() and 0xff
-        require(padLength <= output.size) { "WakeUp DES 填充无效" }
+        require(padLength <= output.size) { "WakeUp DES padding is invalid" }
         return output.copyOfRange(0, output.size - padLength)
     }
 

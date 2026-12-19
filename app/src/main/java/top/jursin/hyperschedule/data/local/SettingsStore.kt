@@ -129,6 +129,7 @@ const val WALLPAPER_BLUR_STEP = 4
 /** 全部设置项 */
 private val Prefs =
     listOf(
+        stringSetting("appLanguage", { it.appLanguage }) { s, v -> s.copy(appLanguage = v?.takeIf(String::isNotBlank)) },
         enumSetting("themeMode", { it.themeMode }) { s, v -> s.copy(themeMode = v) },
         boolSetting("blur", { it.blur }) { s, v -> s.copy(blur = v) },
         // 壁纸存在应用私有目录，路径与模糊强度都是本机状态

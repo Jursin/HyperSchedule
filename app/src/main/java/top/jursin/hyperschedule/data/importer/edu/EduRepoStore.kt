@@ -2,21 +2,24 @@ package top.jursin.hyperschedule.data.importer.edu
 
 import android.annotation.SuppressLint
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import top.jursin.hyperschedule.R
+import top.jursin.hyperschedule.ui.util.L10n
 import java.io.File
 
 internal const val EduRepoRoot = "edu/repo"
 
 enum class EduRepo(
-    val label: String,
+    @StringRes val labelRes: Int,
     val url: String,
 ) {
-    GitHub("GitHub 仓库", "https://github.com/XingHeYuZhuan/shiguang_warehouse"),
-    Gitee("Gitee 仓库", "https://gitee.com/XingHeYuZhuan-gh/shiguang_warehouse"),
-    Custom("自定义仓库", ""),
+    GitHub(R.string.repo_github, "https://github.com/XingHeYuZhuan/shiguang_warehouse"),
+    Gitee(R.string.repo_gitee, "https://gitee.com/XingHeYuZhuan-gh/shiguang_warehouse"),
+    Custom(R.string.repo_custom, ""),
 }
 
 data class EduRepoConfig(
@@ -71,7 +74,7 @@ class EduRepoStore private constructor(
     /** 索引固定在 index-pb-release 分支 */
     fun indexUrl(): String {
         val repo = repoUrl()
-        require(repo.isNotBlank()) { "请先填写自定义仓库地址" }
+        require(repo.isNotBlank()) { L10n.get(R.string.set_repo_address_first) }
         return "$repo/raw/index-pb-release/school_index.pb"
     }
 

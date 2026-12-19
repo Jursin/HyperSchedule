@@ -41,6 +41,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.importer.edu.Adapter
 import top.jursin.hyperschedule.data.importer.edu.EduFavoriteStore
 import top.jursin.hyperschedule.data.importer.edu.EduRepo
@@ -67,6 +68,7 @@ import top.jursin.hyperschedule.ui.component.toast
 import top.jursin.hyperschedule.ui.effect.LocalFabBackdrop
 import top.jursin.hyperschedule.ui.effect.captureForBlur
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
@@ -96,9 +98,9 @@ internal val ShareToolIds = setOf("WakeUp", "StarLink")
 /** 三类学校，与适配器分类一一对应 */
 private val SchoolTabs =
     listOf(
-        "本科/专科" to Adapter.BACHELOR,
-        "研究生" to Adapter.POSTGRADUATE,
-        "通用工具" to Adapter.TOOL,
+        L10n.get(R.string.undergraduate_college) to Adapter.BACHELOR,
+        L10n.get(R.string.postgraduate) to Adapter.POSTGRADUATE,
+        L10n.get(R.string.general_tools) to Adapter.TOOL,
     )
 
 private fun EduSchool.inCategory(category: Int): Boolean =
@@ -202,12 +204,12 @@ fun EduImportPage(
                     onSuccess = {
                         when {
                             silent -> null
-                            it.added > 0 && announceAdded -> "新增${it.added}所学校适配"
-                            it.changed -> "学校列表已更新"
+                            it.added > 0 && announceAdded -> L10n.get(R.string.arg_new_school_adapters_added, it.added)
+                            it.changed -> L10n.get(R.string.school_list_updated)
                             else -> null
                         }
                     },
-                    onFailure = { if (silent) null else "同步失败：${it.message ?: "网络不可用"}" },
+                    onFailure = { if (silent) null else L10n.get(R.string.sync_failed_arg, it.message ?: "Network unavailable") },
                 )
             text?.let { context.toast(it) }
         }
@@ -286,25 +288,25 @@ fun EduImportPage(
             modifier = Modifier.graphicsLayer { alpha = searchBarAlpha.value },
             topBar = {
                 BlurredTopAppBar(
-                    title = "选择学校",
+                    title = L10n.get(R.string.select_school),
                     blurBackdrop = blurBackdrop,
                     scrollBehavior = scrollBehavior,
                     onBack = onBack,
                     pinnedTitle = true,
                     modifier = Modifier.glassSearchBarTransition(searchExpanded) { 1f },
                     actions = {
-                        TopBarIconButton(onClick = { searchExpanded = true }, tooltip = "搜索") {
-                            Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Search), contentDescription = "搜索")
+                        TopBarIconButton(onClick = { searchExpanded = true }, tooltip = L10n.get(R.string.search)) {
+                            Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Search), contentDescription = L10n.get(R.string.search))
                         }
-                        TopBarIconButton(onClick = { moreVisible = true }, tooltip = "更多") {
-                            Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.More), contentDescription = "更多")
+                        TopBarIconButton(onClick = { moreVisible = true }, tooltip = L10n.get(R.string.more)) {
+                            Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.More), contentDescription = L10n.get(R.string.more))
                         }
                     },
                 )
             },
             floatingActionButton = {
                 CompositionLocalProvider(LocalFabBackdrop provides blurBackdrop) {
-                    GlassFab(onClick = { sync() }, tooltip = "同步") {
+                    GlassFab(onClick = { sync() }, tooltip = L10n.get(R.string.sync)) {
                         if (updating) {
                             CircularProgressIndicator(
                                 size = 24.dp,
@@ -317,7 +319,7 @@ fun EduImportPage(
                         } else {
                             Icon(
                                 painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh),
-                                contentDescription = "更新学校列表",
+                                contentDescription = L10n.get(R.string.update_school_list),
                                 tint = MiuixTheme.colorScheme.onPrimary,
                             )
                         }
@@ -340,14 +342,15 @@ fun EduImportPage(
                     selectedIndex = tab,
                     onSelect = { tab = it },
                     modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp),
+                    autoWidth = true,
                 )
 
                 Box(modifier = Modifier.fillMaxSize()) {
                     when {
-                        schools == null -> LoadingHint("正在读取学校列表", showProgress = true)
+                        schools == null -> LoadingHint(L10n.get(R.string.reading_school_list), showProgress = true)
                         rows.isEmpty() ->
                             LoadingHint(
-                                text = if (updating) "正在同步学校列表" else "暂无学校数据",
+                                text = if (updating) L10n.get(R.string.syncing_school_list) else L10n.get(R.string.no_school_data),
                                 showProgress = updating,
                             )
                         else -> {
@@ -374,7 +377,7 @@ fun EduImportPage(
                                         SchoolRow.Favorite ->
                                             Icon(
                                                 painter = rememberSymbolPainter(MiuixIcons.Symbol.Favorites),
-                                                contentDescription = "收藏的学校",
+                                                contentDescription = L10n.get(R.string.favorite_schools),
                                                 modifier =
                                                     Modifier
                                                         .padding(start = 28.dp, top = 14.dp, bottom = 2.dp)
@@ -435,7 +438,7 @@ fun EduImportPage(
             expanded = searchExpanded,
             onDismissRequest = { searchExpanded = false },
             scrollMaterialThreshold = GlassSearchOverlayDefaults.VerticalPadding * 2 + 12.dp,
-            label = "搜索学校或教务系统",
+            label = L10n.get(R.string.search_school_or_educational_sys),
             searchIcon = MiuixIcons.Symbol.Search.toImageVector(),
             closeIcon = MiuixIcons.Symbol.Close1.toImageVector(),
             scrollOffset = {
@@ -461,7 +464,7 @@ fun EduImportPage(
                 when {
                     schools == null ->
                         HintText(
-                            text = "正在读取学校列表",
+                            text = L10n.get(R.string.reading_school_list),
                             style = MiuixTheme.textStyles.body1,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth().padding(top = resultTop + 40.dp),
@@ -469,7 +472,7 @@ fun EduImportPage(
                     query.isBlank() -> Unit
                     searchHits.isEmpty() ->
                         HintText(
-                            text = "没有匹配的学校或教务系统",
+                            text = L10n.get(R.string.no_matching_school_or_educationa),
                             style = MiuixTheme.textStyles.body1,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth().padding(top = resultTop + 40.dp),
@@ -542,7 +545,7 @@ fun EduImportPage(
             onApply = { config ->
                 // 留空的自定义仓库不生效，提示一下免得以为没保存
                 if (config.repo == EduRepo.Custom && config.customUrl.isBlank()) {
-                    context.toast("未填写仓库地址，已保留上次设置")
+                    context.toast(L10n.get(R.string.repository_address_not_set_previ))
                 }
                 // 换了仓库后两边学校对不上，新增数不作数
                 val switched = repoStore.update { config }
@@ -577,7 +580,7 @@ internal fun EduRepoSheet(
     LaunchedEffect(show) { if (show) draft = config }
 
     SheetScaffold(
-        title = "适配仓库设置",
+        title = L10n.get(R.string.adapter_repository_settings),
         show = show,
         onDismiss = onDismiss,
         onDismissFinished = { onApply(draft) },
@@ -587,14 +590,14 @@ internal fun EduRepoSheet(
                 SwitchPreference(
                     checked = draft.autoSync,
                     onCheckedChange = { draft = draft.copy(autoSync = it) },
-                    title = "进入时自动同步",
+                    title = L10n.get(R.string.auto_sync_on_enter),
                 )
             }
 
             PreferenceSection(cardColor = sheetCardColor()) {
                 DropdownPreference(
-                    title = "适配仓库",
-                    items = EduRepo.entries.map { it.label },
+                    title = L10n.get(R.string.adapter_repository),
+                    items = EduRepo.entries.map { L10n.get(it.labelRes) },
                     selectedIndex = EduRepo.entries.indexOf(draft.repo),
                     onSelectedIndexChange = { index ->
                         draft = draft.copy(repo = EduRepo.entries[index])
@@ -608,14 +611,14 @@ internal fun EduRepoSheet(
                 PreferenceItemSection {
                     GlassTextField(
                         state = urlInput,
-                        label = "仓库 URL",
+                        label = L10n.get(R.string.repository_url),
                         lineLimits = TextFieldLineLimits.SingleLine,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     GlassTextField(
                         state = branchInput,
-                        label = "分支",
+                        label = L10n.get(R.string.branch),
                         lineLimits = TextFieldLineLimits.SingleLine,
                         modifier = Modifier.fillMaxWidth(),
                     )

@@ -3,6 +3,7 @@ package top.jursin.hyperschedule.data.repository
 import androidx.room.withTransaction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseTableConfig
 import top.jursin.hyperschedule.data.db.entity.CourseTimeBinding
@@ -26,6 +27,7 @@ import top.jursin.hyperschedule.data.importer.normalizePosition
 import top.jursin.hyperschedule.data.importer.requireValidForImport
 import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.parseDateOrNull
+import top.jursin.hyperschedule.ui.util.L10n
 import java.util.UUID
 
 
@@ -79,7 +81,7 @@ suspend fun ScheduleRepository.importEduCourses(
     courses: List<CourseJson>,
 ): Int =
     withContext(Dispatchers.IO) {
-        require(courses.isNotEmpty()) { "脚本没有返回课程" }
+        require(courses.isNotEmpty()) { L10n.get(R.string.script_no_courses) }
         // 脚本带的自定义色和备注不采用，颜色统一按课程名分配
         val sanitized = courses.map { it.copy(color = null, colorArgb = null, remark = null) }
         CourseTableJson(courses = sanitized).requireValidForImport()
@@ -129,7 +131,7 @@ private suspend fun ScheduleRepository.importParsed(
     data: CourseTableJson,
     tableId: String,
 ): Int {
-    require(data.courses.isNotEmpty()) { "文件里没有课程" }
+    require(data.courses.isNotEmpty()) { L10n.get(R.string.no_courses_in_file) }
     db.withTransaction {
         ensureSideTables(tableId)
         importSlots(tableId, data)
@@ -227,7 +229,7 @@ private suspend fun ScheduleRepository.importCombo(tableId: String, json: ComboS
     comboDao.upsertCombo(
         TimeTableCombo(
             id = comboId,
-            name = json.name?.takeIf { it.isNotBlank() } ?: existing?.name ?: "组合作息",
+            name = json.name?.takeIf { it.isNotBlank() } ?: existing?.name ?: L10n.get(R.string.combo_schedule),
             baseTimeTableId = null,
             createdAt = existing?.createdAt ?: System.currentTimeMillis(),
         )

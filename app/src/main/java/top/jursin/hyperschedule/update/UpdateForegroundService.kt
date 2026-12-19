@@ -19,6 +19,7 @@ import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.reminder.ensureNotificationChannel
 import top.jursin.hyperschedule.reminder.notificationManager
 import top.jursin.hyperschedule.reminder.openApp
+import top.jursin.hyperschedule.ui.util.L10n
 
 internal object UpdateNotification {
     const val ID = 0x1A20
@@ -36,7 +37,7 @@ internal object UpdateNotification {
         val notification =
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle("正在下载 · $percent%")
+                .setContentTitle(L10n.get(R.string.downloading_progress, percent))
                 .setContentIntent(openApp(context))
                 .setProgress(100, percent, false)
                 .setOngoing(true)
@@ -56,8 +57,8 @@ internal object UpdateNotification {
                 ID_DONE,
                 Notification.Builder(context, CHANNEL)
                     .setSmallIcon(R.drawable.ic_notification)
-                    .setContentTitle(if (version.isBlank()) "下载完成" else "下载完成 · v$version")
-                    .setContentText("点击安装")
+                    .setContentTitle(if (version.isBlank()) L10n.get(R.string.download_complete) else L10n.get(R.string.download_complete_version, version))
+                    .setContentText(L10n.get(R.string.tap_to_install))
                     .setContentIntent(openApp(context))
                     .setAutoCancel(true)
                     .build(),
@@ -83,7 +84,7 @@ internal object UpdateNotification {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
         val icon = Icon.createWithResource(context, R.drawable.ic_notification)
-        return Notification.Action.Builder(icon, "取消下载", pending).build()
+        return Notification.Action.Builder(icon, L10n.get(R.string.cancel_download), pending).build()
     }
 
     private fun ensureChannel(context: Context) {
@@ -92,9 +93,9 @@ internal object UpdateNotification {
             ensureNotificationChannel(
                 context = context,
                 id = CHANNEL,
-                name = "应用更新",
+                name = L10n.get(R.string.update_channel_name),
                 importance = NotificationManager.IMPORTANCE_LOW,
-                description = "下载更新期间显示下载进度",
+                description = L10n.get(R.string.update_channel_desc),
                 configure = { setShowBadge(false) },
             )
         }
@@ -149,7 +150,7 @@ class UpdateForegroundService : Service() {
                 ?: return
         wakeLock = lock
         runCatching { lock.acquire(WAKE_LOCK_TIMEOUT) }
-            .onFailure { AppLog.w("Update", "获取下载唤醒锁失败", it) }
+            .onFailure { AppLog.w("Update", "Failed to acquire download wake lock", it) }
     }
 
     companion object {

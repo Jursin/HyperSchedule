@@ -1,12 +1,16 @@
 package top.jursin.hyperschedule.data.local
 
 import android.util.Log
+import androidx.annotation.StringRes
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.backup.BACKUP_FOLDER
 import top.jursin.hyperschedule.data.backup.S3_DEFAULT_REGION
+import top.jursin.hyperschedule.ui.util.L10n
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 data class SettingsState(
+    val appLanguage: String? = null,
     val themeMode: ThemeMode = ThemeMode.System,
     val blur: Boolean = true,
     val wallpaper: String = "",
@@ -115,9 +119,15 @@ data class ReminderSettings(
     companion object {
         val Default = ReminderSettings()
         val PRE_MINUTE_OPTIONS = (0..30 step 5).toList()
-        val DND_MODE_LABELS = listOf("完全勿扰", "静音模式", "勿扰模式")
+        val DND_MODE_LABELS
+            get() = listOf(
+                L10n.get(R.string.dnd_total_silence),
+                L10n.get(R.string.dnd_silent_mode),
+                L10n.get(R.string.dnd_do_not_disturb),
+            )
 
-        fun preMinuteLabel(minutes: Int): String = if (minutes == 0) "准时" else "${minutes}分钟"
+        fun preMinuteLabel(minutes: Int): String =
+            if (minutes == 0) L10n.get(R.string.on_time) else L10n.get(R.string.arg_min, minutes)
 
         fun snapPreMinutes(minutes: Int): Int = PRE_MINUTE_OPTIONS.minBy { abs(it - minutes) }
 
@@ -185,43 +195,43 @@ data class TodayStyle(
     }
 }
 
-enum class LogLevel(val title: String, val priority: Int) {
-    Off("不记录", Int.MAX_VALUE),
-    Error("Error", Log.ERROR),
-    Warn("Warn", Log.WARN),
-    Info("Info", Log.INFO),
-    Debug("Debug", Log.DEBUG),
+enum class LogLevel(@StringRes val titleRes: Int, val priority: Int) {
+    Off(R.string.log_level_off, Int.MAX_VALUE),
+    Error(R.string.log_level_error, Log.ERROR),
+    Warn(R.string.log_level_warn, Log.WARN),
+    Info(R.string.log_level_info, Log.INFO),
+    Debug(R.string.log_level_debug, Log.DEBUG),
 }
 
-enum class ThemeMode(val title: String) {
-    System("跟随系统"),
-    Light("浅色"),
-    Dark("深色"),
+enum class ThemeMode(@StringRes val titleRes: Int) {
+    System(R.string.follow_system),
+    Light(R.string.theme_light),
+    Dark(R.string.theme_dark),
 }
 
-enum class PaletteStyle(val title: String) {
-    TonalSpot("色调点（TonalSpot）"),
-    Neutral("中性（Neutral）"),
-    Vibrant("鲜明（Vibrant）"),
-    Expressive("表现力（Expressive）"),
-    Rainbow("彩虹（Rainbow）"),
-    FruitSalad("水果沙拉（FruitSalad）"),
-    Monochrome("单色（Monochrome）"),
-    Fidelity("保真（Fidelity）"),
-    Content("内容（Content）"),
+enum class PaletteStyle(@StringRes val titleRes: Int) {
+    TonalSpot(R.string.theme_palette_tonal_spot),
+    Neutral(R.string.theme_palette_neutral),
+    Vibrant(R.string.theme_palette_vibrant),
+    Expressive(R.string.theme_palette_expressive),
+    Rainbow(R.string.theme_palette_rainbow),
+    FruitSalad(R.string.theme_palette_fruit_salad),
+    Monochrome(R.string.theme_palette_monochrome),
+    Fidelity(R.string.theme_palette_fidelity),
+    Content(R.string.theme_palette_content),
 }
 
 private const val BlueSeed = 0xFF3482FF.toInt()
 
 /** 强调色的种子色，Default 表示跟随系统取色 */
-enum class AccentColor(val title: String, val seedColor: Int) {
-    Default("系统取色", BlueSeed),
-    Blue("蓝色", BlueSeed),
-    Purple("紫色", 0xFF6750A4.toInt()),
-    Pink("粉色", 0xFFB0006D.toInt()),
-    Red("红色", 0xFFBA1A1A.toInt()),
-    Orange("橙色", 0xFFB65D00.toInt()),
-    Yellow("黄色", 0xFF7D5700.toInt()),
-    Green("绿色", 0xFF006D3B.toInt()),
-    Teal("青色", 0xFF006A6A.toInt()),
+enum class AccentColor(@StringRes val titleRes: Int, val seedColor: Int) {
+    Default(R.string.theme_accent_default, BlueSeed),
+    Blue(R.string.theme_accent_blue, BlueSeed),
+    Purple(R.string.theme_accent_purple, 0xFF6750A4.toInt()),
+    Pink(R.string.theme_accent_pink, 0xFFB0006D.toInt()),
+    Red(R.string.theme_accent_red, 0xFFBA1A1A.toInt()),
+    Orange(R.string.theme_accent_orange, 0xFFB65D00.toInt()),
+    Yellow(R.string.theme_accent_yellow, 0xFF7D5700.toInt()),
+    Green(R.string.theme_accent_green, 0xFF006D3B.toInt()),
+    Teal(R.string.theme_accent_teal, 0xFF006A6A.toInt()),
 }

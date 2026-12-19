@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.importer.edu.Adapter
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.SheetMaxHeight
@@ -36,6 +37,7 @@ import top.jursin.hyperschedule.ui.component.HintText
 import top.jursin.hyperschedule.ui.component.SheetScaffold
 import top.jursin.hyperschedule.ui.component.SheetScrollColumn
 import top.jursin.hyperschedule.ui.component.rememberHaptics
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
@@ -61,8 +63,8 @@ internal fun UrlInputDialog(
 ) {
     val urlInput = rememberTextFieldState()
     ConfirmDialog(
-        title = "输入网址",
-        message = "请输入要访问的学校教务系统网址",
+        title = L10n.get(R.string.enter_url),
+        message = L10n.get(R.string.enter_the_url_of_the_school_educ),
         appBlur = appBlur,
         confirmEnabled = urlInput.text.isNotBlank(),
         onDismiss = onDismiss,
@@ -70,7 +72,7 @@ internal fun UrlInputDialog(
     ) {
         GlassTextField(
             state = urlInput,
-            label = "网址",
+            label = L10n.get(R.string.url),
             useLabelAsPlaceholder = true,
             lineLimits = TextFieldLineLimits.SingleLine,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
@@ -98,11 +100,11 @@ internal fun AdapterSheet(
         onDismiss = onDismiss,
         onDismissFinished = onDismissFinished,
         endAction = {
-            TooltipBox(text = if (favorite) "取消收藏" else "收藏学校") {
+            TooltipBox(text = if (favorite) L10n.get(R.string.remove_favorite) else L10n.get(R.string.favorite_school)) {
                 IconButton(onClick = onToggleFavorite) {
                     Icon(
                         painter = rememberSymbolPainter(if (favorite) MiuixIcons.Symbol.FavoritesFill else MiuixIcons.Symbol.Favorites),
-                        contentDescription = if (favorite) "取消收藏" else "收藏学校",
+                        contentDescription = if (favorite) L10n.get(R.string.remove_favorite) else L10n.get(R.string.favorite_school),
                         modifier = Modifier.size(24.dp),
                         tint = if (favorite) Color.Unspecified else MiuixTheme.colorScheme.onSurface,
                     )
@@ -116,7 +118,7 @@ internal fun AdapterSheet(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "该学校暂无可用方案",
+                    text = L10n.get(R.string.no_available_plan_for_this_schoo),
                     style = MiuixTheme.textStyles.body1,
                     color = MiuixTheme.colorScheme.onSurfaceVariantActions,
                 )
@@ -166,7 +168,7 @@ internal fun AdapterCard(adapter: Adapter, onClick: () -> Unit) {
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = adapter.description.ifBlank { "暂无描述" },
+                text = adapter.description.ifBlank { L10n.get(R.string.no_description) },
                 style = MiuixTheme.textStyles.body2,
                 color = MiuixTheme.colorScheme.onSurfaceVariantActions,
             )
@@ -181,7 +183,7 @@ internal fun AdapterCard(adapter: Adapter, onClick: () -> Unit) {
                     )
                     Spacer(modifier = Modifier.width(5.dp))
                     Text(
-                        text = "贡献者：${adapter.maintainer}",
+                        text = L10n.get(R.string.contributor_arg, adapter.maintainer),
                         style = MiuixTheme.textStyles.body2,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     )
@@ -193,10 +195,10 @@ internal fun AdapterCard(adapter: Adapter, onClick: () -> Unit) {
 
 private fun Adapter.categoryLabel(): String =
     when (category) {
-        Adapter.BACHELOR -> "本科"
-        Adapter.POSTGRADUATE -> "研究生"
-        Adapter.TOOL -> "通用工具"
-        else -> "其他"
+        Adapter.BACHELOR -> L10n.get(R.string.undergraduate)
+        Adapter.POSTGRADUATE -> L10n.get(R.string.postgraduate)
+        Adapter.TOOL -> L10n.get(R.string.general_tools)
+        else -> L10n.get(R.string.other)
     }
 
 @Composable

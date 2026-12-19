@@ -19,7 +19,7 @@ class WidgetRefreshWorker(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            AppLog.e(WIDGET_LOG_TAG, "周期刷新失败", error)
+            AppLog.e(WIDGET_LOG_TAG, "Periodic refresh failed", error)
             Result.success()
         }
 }

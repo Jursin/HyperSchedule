@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.schedule.formatMinutes
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
@@ -22,6 +23,7 @@ import top.jursin.hyperschedule.ui.component.DialogDeleteAction
 import top.jursin.hyperschedule.ui.component.TimeRangeRow
 import top.jursin.hyperschedule.ui.component.TimeWheelLabel
 import top.jursin.hyperschedule.ui.component.maxLengthInput
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.glass.GlassTextField
 
 /** 新增/编辑特殊节次，名称、起止时间、上课星期依次往下排 */
@@ -54,7 +56,7 @@ internal fun SpecialBlockDialog(
         }
 
     ConfirmDialog(
-        title = if (canDelete) "编辑特殊节次" else "添加特殊节次",
+        title = if (canDelete) L10n.get(R.string.edit_special_slot) else L10n.get(R.string.add_special_slot),
         appBlur = appBlur,
         confirmEnabled = nameInput.text.isNotBlank() && days.isNotEmpty() && end > start,
         endAction = deleteAction,
@@ -72,7 +74,7 @@ internal fun SpecialBlockDialog(
     ) {
         GlassTextField(
             state = nameInput,
-            label = "名称",
+            label = L10n.get(R.string.name),
             useLabelAsPlaceholder = true,
             lineLimits = TextFieldLineLimits.SingleLine,
             inputTransformation = maxLengthInput(12),
@@ -91,7 +93,7 @@ internal fun SpecialBlockDialog(
                 onEndMinuteChange = { endMinute = it },
             )
             Column(modifier = Modifier.padding(bottom = 6.dp)) {
-                TimeWheelLabel("上课星期", textAlign = TextAlign.Start, gap = 8.dp)
+                TimeWheelLabel(L10n.get(R.string.class_weekdays), textAlign = TextAlign.Start, gap = 8.dp)
                 WeekdaySelectGrid(
                     selected = days,
                     onToggle = { day -> days = if (day in days) days - day else days + day },

@@ -64,20 +64,20 @@ internal object WidgetRefresh {
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
-                        AppLog.e(WIDGET_LOG_TAG, "加载课程数据失败", error)
+                        AppLog.e(WIDGET_LOG_TAG, "Failed to load course data", error)
                         return
                     }
             if (log) {
                 if (palette.signature != lastPalette) {
                     lastPalette = palette.signature
-                    AppLog.d(WIDGET_LOG_TAG, "小部件配色变化 palette=${palette.signature}")
+                    AppLog.d(WIDGET_LOG_TAG, "Widget palette changed palette=${palette.signature}")
                 }
-                AppLog.d(WIDGET_LOG_TAG, "刷新小部件 ids=$ids，课程 ${data.courses.size} 节")
+                AppLog.d(WIDGET_LOG_TAG, "Refreshing widgets ids=$ids, ${data.courses.size} courses")
             }
             ids.forEach { id ->
                 val views =
                     runCatching { WidgetRenderer.build(context, id, data, palette) }
-                        .onFailure { AppLog.e(WIDGET_LOG_TAG, "构建小部件 $id 视图失败", it) }
+                        .onFailure { AppLog.e(WIDGET_LOG_TAG, "Failed to build widget $id view", it) }
                         .getOrNull() ?: return@forEach
                 publish(manager, id, views)
             }
@@ -99,7 +99,7 @@ internal object WidgetRefresh {
         views: RemoteViews,
     ) {
         runCatching { manager.updateAppWidget(id, views) }
-            .onFailure { AppLog.e(WIDGET_LOG_TAG, "更新小部件 $id 失败", it) }
+            .onFailure { AppLog.e(WIDGET_LOG_TAG, "Failed to update widget $id", it) }
         notifyIfLegacy(manager, id)
     }
 

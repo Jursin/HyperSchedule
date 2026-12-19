@@ -45,11 +45,12 @@ import top.jursin.hyperschedule.theme.ContainerTintAlpha
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.theme.accentBlueColor
 import top.jursin.hyperschedule.ui.component.RemoteAvatar
-import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.toast
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
@@ -66,12 +67,12 @@ fun SponsorPage(
     val haptics = rememberHaptics()
     val storagePermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) context.saveQrCodeToGallery() else context.toast("保存图片需要存储权限")
+            if (granted) context.saveQrCodeToGallery() else context.toast(L10n.get(R.string.storage_permission_is_required_t))
         }
     var sponsors by remember { mutableStateOf(emptyList<Sponsor>()) }
     LaunchedEffect(Unit) { sponsors = fetchSponsors() }
 
-    PreferenceScreen(title = "赞助支持", appBlur = appBlur, onBack = onBack) {
+    PreferenceScreen(title = L10n.get(R.string.sponsor), appBlur = appBlur, onBack = onBack) {
         val hintColor = accentBlueColor()
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -79,7 +80,7 @@ fun SponsorPage(
             colors = CardDefaults.defaultColors(color = hintColor.copy(alpha = ContainerTintAlpha)),
         ) {
             Text(
-                text = "如果本应用对您有帮助，欢迎通过以下方式赞助支持~",
+                text = L10n.get(R.string.if_this_app_helps_you_please_con),
                 modifier = Modifier.padding(16.dp),
                 style = MiuixTheme.textStyles.body2,
                 color = hintColor,
@@ -96,7 +97,7 @@ fun SponsorPage(
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Image(
                     painter = painterResource(R.drawable.mm_reward_qrcode),
-                    contentDescription = "微信赞赏码",
+                    contentDescription = L10n.get(R.string.wechat_reward_code),
                     modifier =
                         Modifier
                             .widthIn(max = 200.dp)
@@ -119,7 +120,7 @@ fun SponsorPage(
                 )
             }
             Text(
-                text = "微信赞赏码",
+                text = L10n.get(R.string.wechat_reward_code),
                 modifier = Modifier.padding(top = SectionSpacing).align(Alignment.CenterHorizontally),
                 fontSize = MiuixTheme.textStyles.headline1.fontSize,
                 fontWeight = FontWeight.Medium,
@@ -129,14 +130,14 @@ fun SponsorPage(
 
         PreferenceSection {
             ArrowPreference(
-                title = "爱发电",
+                title = L10n.get(R.string.afdian),
                 summary = "https://afdian.com/a/jursin",
                 onClick = { uriHandler.openUri("https://afdian.com/a/jursin") },
             )
         }
 
         if (sponsors.isNotEmpty()) {
-            PreferenceSection(title = "赞助者") {
+            PreferenceSection(title = L10n.get(R.string.sponsors)) {
                 sponsors.forEach { SponsorItem(it) }
             }
         }
@@ -193,22 +194,22 @@ private fun Context.saveQrCodeToGallery() {
     val resolver = contentResolver
     val uri = runCatching { resolver.insert(collection, values) }.getOrNull()
     if (uri == null) {
-        toast("保存失败")
+        toast(L10n.get(R.string.save_failed))
         return
     }
     runCatching {
         val bitmap = ContextCompat.getDrawable(this, R.drawable.mm_reward_qrcode)?.toBitmap()
-            ?: error("找不到微信赞赏码图片")
+            ?: error(L10n.get(R.string.wechat_reward_code_image_not_fou))
         resolver.openOutputStream(uri)?.use { output ->
-            if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) error("图片写入失败")
-        } ?: error("无法打开相册输出流")
+            if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) error(L10n.get(R.string.image_write_failed))
+        } ?: error(L10n.get(R.string.cannot_open_gallery_output_strea))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
         }
     }.onSuccess {
-        toast("已保存到相册")
+        toast(L10n.get(R.string.saved_to_gallery))
     }.onFailure {
         resolver.delete(uri, null, null)
-        toast("保存失败")
+        toast(L10n.get(R.string.save_failed))
     }
 }

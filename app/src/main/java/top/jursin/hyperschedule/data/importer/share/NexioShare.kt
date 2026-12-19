@@ -2,6 +2,7 @@ package top.jursin.hyperschedule.data.importer.share
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock
 import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock.Companion.DAY_COUNT
 import top.jursin.hyperschedule.data.importer.ComboScheduleJson
@@ -13,6 +14,7 @@ import top.jursin.hyperschedule.data.importer.SpecialJson
 import top.jursin.hyperschedule.data.importer.TimeSlotJson
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.schedule.parseDateOrNull
+import top.jursin.hyperschedule.ui.util.L10n
 import java.net.URLEncoder
 import java.time.LocalDate
 
@@ -25,17 +27,17 @@ internal object NexioShare {
             try {
                 ShareHttp.get("$BASE_URL?code=${URLEncoder.encode(code, "UTF-8")}")
             } catch (error: ShareHttpException) {
-                AppLog.w("ShareImport", "Nexio 分享码请求失败 code=${error.code} body=${error.body.take(200)}")
+                AppLog.w("ShareImport", "Nexio share code request failed code=${error.code} body=${error.body.take(200)}")
                 throw IllegalStateException(error.readableMessage())
             }
-        if (body.isBlank()) throw IllegalStateException("Nexio 课程表没有返回数据")
+        if (body.isBlank()) throw IllegalStateException(L10n.get(R.string.nexio_no_data))
         val envelope =
             runCatching { ShareJson.decodeFromString<NexioEnvelope>(body) }
-                .getOrElse { throw IllegalStateException("Nexio 课程表的返回格式无法识别") }
+                .getOrElse { throw IllegalStateException(L10n.get(R.string.nexio_format_invalid)) }
         if (!envelope.ok) {
-            throw IllegalStateException(envelope.error?.takeIf { it.isNotBlank() } ?: "分享口令无效或已过期")
+            throw IllegalStateException(envelope.error?.takeIf { it.isNotBlank() } ?: L10n.get(R.string.share_token_expired))
         }
-        val data = envelope.scheduleData ?: throw IllegalStateException("分享口令里没有课表数据")
+        val data = envelope.scheduleData ?: throw IllegalStateException(L10n.get(R.string.share_token_no_schedule))
 
         val settings = data.settings
         val totalWeeks = clampTotalWeeks(settings?.totalWeeks)
@@ -49,7 +51,7 @@ internal object NexioShare {
                 .mapNotNull { it.toCourse(totalWeeks, skipped) }
                 .let(::mergeCourses)
                 .flatMap { it.remapSections(layout, skipped) }
-        if (courses.isEmpty()) throw IllegalStateException("分享口令里没有课程数据")
+        if (courses.isEmpty()) throw IllegalStateException(L10n.get(R.string.share_token_no_course))
 
         return ShareCodePayload(
             table =
@@ -79,7 +81,7 @@ private fun ShareHttpException.readableMessage(): String {
     val serverError =
         runCatching { ShareJson.decodeFromString<NexioEnvelope>(body).error }.getOrNull()
     return serverError?.takeIf { it.isNotBlank() }
-        ?: if (code == 404) "分享口令不存在或已过期" else "服务器返回 HTTP $code"
+        ?: if (code == 404) L10n.get(R.string.share_token_not_found) else L10n.get(R.string.http_error, code)
 }
 
 /** 单双周标记，0 每周、1 单周、2 双周 */
@@ -115,7 +117,7 @@ private fun NexioCourse.toCourse(
         val start = normalizeTime(customStartTime)
         val end = normalizeTime(customEndTime)
         if (start != null && end != null && start >= end) {
-            skipped += "「$courseName」跨午夜，已跳过"
+            skipped += L10n.get(R.string.skipped_cross_midnight, courseName)
             return null
         }
     }
@@ -123,7 +125,7 @@ private fun NexioCourse.toCourse(
     val start = if (isCustomTime) null else (startSection ?: 1)
     val end = if (isCustomTime) null else (endSection ?: startSection ?: 1)
     if (start != null && end != null && start > end) {
-        skipped += "「$courseName」的节次范围不正确，已跳过"
+        skipped += L10n.get(R.string.skipped_bad_section, courseName)
         return null
     }
 
@@ -153,7 +155,7 @@ private fun CourseJson.remapSections(
     val end = endSection ?: start
     val runs = layout.remapRuns(start, end)
     if (runs.isEmpty()) {
-        skipped += "「$name」所在节次没有时间，已跳过"
+        skipped += L10n.get(R.string.skipped_no_time, name)
         return emptyList()
     }
     return runs.map { [from, to] -> copy(startSection = from, endSection = to) }
@@ -174,7 +176,7 @@ private fun NexioCourse.resolveRemark(): String? {
                 else ->
                     add(
                         weekly.entries.sortedBy { it.key }
-                            .joinToString("；") { "第${it.key}周：${it.value}" }
+                            .joinToString("；") { L10n.get(R.string.week_note, it.key, it.value) }
                     )
             }
         }
@@ -382,7 +384,7 @@ private fun List<NexioRoutine>.toCombo(
             val slots = routine.slots(layout, counts).takeIf { it.isNotEmpty() } ?: layout.timeSlots
             val end = segmentStarts.getOrNull(index + 1)?.minusDays(1) ?: windowEnd
             PublicScheduleJson(
-                name = routine.name.ifBlank { "作息方案" },
+                name = routine.name.ifBlank { L10n.get(R.string.default_routine_name) },
                 startDate = from.toString(),
                 endDate = end.toString(),
                 defaultClassDuration = routine.classDuration.takeIf { it > 0 } ?: FALLBACK_DURATION,
@@ -391,7 +393,7 @@ private fun List<NexioRoutine>.toCombo(
             )
         }
     if (schedules.size < 2) return null
-    return ComboScheduleJson(name = "作息方案", publicSchedules = schedules)
+    return ComboScheduleJson(name = L10n.get(R.string.default_routine_name), publicSchedules = schedules)
 }
 
 @Serializable

@@ -7,7 +7,9 @@ import android.content.ServiceConnection
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import rikka.shizuku.Shizuku
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
+import top.jursin.hyperschedule.ui.util.L10n
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -42,7 +44,7 @@ internal object PrivilegedService {
         service = null
         ShizukuAccess.init(context)
         if (!ShizukuAccess.hasPermission) {
-            AppLog.w("CourseReminder", "Shizuku 未运行或本应用未获授权")
+            AppLog.w("CourseReminder", "Shizuku is not running or the app is not authorized")
             return null
         }
         val args = userServiceArgs(context)
@@ -53,11 +55,11 @@ internal object PrivilegedService {
                 service
             } else {
                 runCatching { Shizuku.unbindUserService(args, connection, true) }
-                AppLog.w("CourseReminder", "绑定超时（${BIND_TIMEOUT_SECONDS}s），Shevery 未拉起服务进程")
+                AppLog.w("CourseReminder", "Binding timed out (${BIND_TIMEOUT_SECONDS}s), Shevery did not start the service process")
                 null
             }
         }.getOrElse {
-            AppLog.w("CourseReminder", "绑定 Shizuku 服务失败", it)
+            AppLog.w("CourseReminder", "Failed to bind Shizuku service", it)
             null
         }
     }
@@ -91,7 +93,7 @@ class PrivilegedServiceImpl : IPrivilegedService.Stub() {
                         .start()
                 process.inputStream.bufferedReader().readText().also { process.waitFor() }
             }
-            .getOrElse { it.message ?: "安装失败" }
+            .getOrElse { it.message ?: L10n.get(R.string.install_failed) }
             .also { temp.delete() }
     }
 

@@ -7,8 +7,10 @@ import android.content.Intent
 import android.media.AudioManager
 import android.widget.Toast
 import androidx.core.content.edit
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.local.SettingsStore
+import top.jursin.hyperschedule.ui.util.L10n
 
 /** 上课自动勿扰 */
 internal object ClassDnd {
@@ -102,7 +104,7 @@ internal object ClassDnd {
                 if (manager != null && manager.currentInterruptionFilter == filterApplied) {
                     manager.setInterruptionFilter(filterOriginal)
                 }
-            }.onFailure { AppLog.w("ClassDnd", "恢复勿扰过滤失败", it) }
+            }.onFailure { AppLog.w("ClassDnd", "Failed to restore DND filter", it) }
         }
         val ringerApplied = store.getInt(KEY_APPLIED_RINGER, -1)
         val ringerOriginal = store.getInt(KEY_RINGER, -1)
@@ -110,7 +112,7 @@ internal object ClassDnd {
             val audio = context.getSystemService(AudioManager::class.java)
             runCatching {
                 if (audio != null && audio.ringerMode == ringerApplied) audio.ringerMode = ringerOriginal
-            }.onFailure { AppLog.w("ClassDnd", "恢复铃音模式失败", it) }
+            }.onFailure { AppLog.w("ClassDnd", "Failed to restore ringer mode", it) }
         }
         clear(context)
     }
@@ -140,7 +142,7 @@ internal object ClassDnd {
                     manager.setInterruptionFilter(target)
                 }
             }
-        }.onFailure { AppLog.w("ClassDnd", "写入勿扰设置失败（silent=$silent，target=$target）", it) }
+        }.onFailure { AppLog.w("ClassDnd", "Failed to write DND settings (silent=$silent, target=$target)", it) }
             .isSuccess
 }
 
@@ -149,7 +151,7 @@ class ClassDndReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_TOGGLE) return
         if (!ReminderPermissions.hasDndAccess(context)) {
-            Toast.makeText(context, "请先授予勿扰权限", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, L10n.get(R.string.grant_dnd_permission), Toast.LENGTH_SHORT).show()
             return
         }
         ClassDnd.toggle(context, SettingsStore.get(context).state.reminder.dndMode)

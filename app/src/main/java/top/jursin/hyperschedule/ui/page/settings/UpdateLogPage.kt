@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.ContainerTintAlpha
@@ -34,6 +35,7 @@ import top.jursin.hyperschedule.ui.component.SmallBadge
 import top.jursin.hyperschedule.ui.component.pageContentPadding
 import top.jursin.hyperschedule.ui.component.pageScroll
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
+import top.jursin.hyperschedule.ui.util.L10n
 import top.jursin.hyperschedule.update.ChangelogEntry
 import top.jursin.hyperschedule.update.ReleaseMeta
 import top.jursin.hyperschedule.update.fetchReleaseMeta
@@ -61,12 +63,12 @@ fun UpdateLogPage(appBlur: Boolean = false, onBack: () -> Unit) {
             throw e
         } catch (e: Exception) {
             // 日期和角标空着
-            AppLog.w("Update", "获取更新日志元信息失败", e)
+            AppLog.w("Update", "Failed to get changelog metadata", e)
         }
     }
 
     Scaffold(
-        topBar = { BlurredTopAppBar("更新日志", blurBackdrop, scrollBehavior, onBack = onBack) },
+        topBar = { BlurredTopAppBar(L10n.get(R.string.update_log), blurBackdrop, scrollBehavior, onBack = onBack) },
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().pageScroll(blurBackdrop, scrollBehavior),
@@ -122,7 +124,7 @@ private fun ChangelogCard(entry: ChangelogEntry, meta: ReleaseMeta?) {
 private fun PrereleaseBadge() {
     val warning = warningColor()
     SmallBadge(
-        text = "测试版",
+        text = L10n.get(R.string.beta),
         color = warning,
         containerColor = warning.copy(alpha = ContainerTintAlpha),
     )

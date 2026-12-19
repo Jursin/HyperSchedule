@@ -60,11 +60,11 @@ class WidgetListService : RemoteViewsService() {
             val palette = WidgetColors.palette(context, SettingsStore.get(context).state)
             val data =
                 runCatching { runBlocking { WidgetDataLoader.load(context, palette) } }
-                    .onFailure { AppLog.e(WIDGET_LOG_TAG, "回退列表重建失败 id=$appWidgetId", it) }
+                    .onFailure { AppLog.e(WIDGET_LOG_TAG, "Fallback list rebuild failed id=$appWidgetId", it) }
                     .getOrNull() ?: return WidgetListDataStore.Snapshot(emptyList(), palette, false)
             val now = LocalDateTime.now()
             val allEnded = data.courses.isNotEmpty() && data.courses.all { course -> course.end?.let { now >= it } == true }
-            AppLog.i(WIDGET_LOG_TAG, "回退列表重建 id=$appWidgetId，课程 ${data.courses.size} 节")
+            AppLog.i(WIDGET_LOG_TAG, "Fallback list rebuilt id=$appWidgetId, ${data.courses.size} courses")
             return WidgetListDataStore
                 .Snapshot(data.courses, palette, allEnded)
                 .also { WidgetListDataStore.put(appWidgetId, it.courses, it.palette, it.showFinished) }

@@ -12,6 +12,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.CardInsidePadding
 import top.jursin.hyperschedule.theme.SectionSpacing
@@ -33,7 +35,14 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 下拉刷新的四个状态文案 */
-private val PullRefreshTexts = listOf("下拉刷新", "松手刷新", "正在刷新", "刷新完成")
+@Composable
+private fun pullRefreshTexts() =
+    listOf(
+        stringResource(R.string.pull_to_refresh),
+        stringResource(R.string.release_to_refresh),
+        stringResource(R.string.refreshing),
+        stringResource(R.string.refresh_complete),
+    )
 
 @Composable
 fun PreferenceScreen(
@@ -95,7 +104,7 @@ fun PreferenceScreen(
                 // 只作用于指示器：让它从栏底下探出；内容自己的顶栏留白在 PageScrollColumn 里
                 contentPadding = PaddingValues(top = paddingValues.calculateTopPadding()),
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                refreshTexts = PullRefreshTexts,
+                refreshTexts = pullRefreshTexts(),
             ) {
                 page()
             }

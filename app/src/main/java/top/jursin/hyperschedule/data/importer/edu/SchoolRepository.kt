@@ -3,8 +3,10 @@ package top.jursin.hyperschedule.data.importer.edu
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.remote.httpGetGiteeRaw
+import top.jursin.hyperschedule.ui.util.L10n
 import java.io.File
 
 
@@ -35,13 +37,13 @@ class SchoolRepository(
             val url = repoStore.indexUrl()
             val bytes = httpGetGiteeRaw(url)
             val remote = SchoolIndexParser.parse(bytes)
-            require(remote.schools.isNotEmpty() && remote.versionId.isNotBlank()) { "索引内容不完整" }
-            require(remote.protocolVersion <= SUPPORTED_PROTOCOL_VERSION) { "索引协议不兼容，请更新应用" }
+            require(remote.schools.isNotEmpty() && remote.versionId.isNotBlank()) { L10n.get(R.string.index_content_incomplete) }
+            require(remote.protocolVersion <= SUPPORTED_PROTOCOL_VERSION) { L10n.get(R.string.index_protocol_incompatible) }
             // 版本号形如 TIME_yyyyMMddHHmmss_xxx，同仓库回滚或不变都不写入
             val local = load()
             val sameSource = sourceFile.exists() && sourceFile.readText() == url
             if (sameSource && local.versionId.isNotEmpty() && remote.versionId <= local.versionId) {
-                AppLog.d("Edu", "学校索引无更新 version=${remote.versionId}")
+                AppLog.d("Edu", "School index up to date version=${remote.versionId}")
                 return@withContext RepoUpdate()
             }
             val known = importable(local).mapTo(HashSet()) { it.id }
@@ -50,7 +52,7 @@ class SchoolRepository(
             indexFile.writeBytes(bytes)
             sourceFile.writeText(url)
             cached = remote
-            AppLog.i("Edu", "学校索引同步成功 version=${remote.versionId}，新增 $added 所")
+            AppLog.i("Edu", "School index synced version=${remote.versionId}, $added added")
             RepoUpdate(changed = true, added = added)
         }
 
@@ -63,7 +65,7 @@ class SchoolRepository(
                     .getOrElse { error ->
                         AppLog.e(
                             "Edu",
-                            "学校索引加载失败，学校列表为空（缓存：${cachedResult.exceptionOrNull()?.message}）",
+                            "School index load failed, school list is empty (cached: ${cachedResult.exceptionOrNull()?.message})",
                             error,
                         )
                         SchoolIndex()

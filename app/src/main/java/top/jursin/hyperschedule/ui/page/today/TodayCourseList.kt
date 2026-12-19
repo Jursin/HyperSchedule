@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.data.db.entity.TimeSlot
@@ -54,6 +55,7 @@ import top.jursin.hyperschedule.ui.effect.wallpaperVisible
 import top.jursin.hyperschedule.ui.state.millisToNextTick
 import top.jursin.hyperschedule.ui.state.rememberSystemTimeChanges
 import top.jursin.hyperschedule.ui.state.rememberToday
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text
@@ -65,8 +67,8 @@ import kotlin.math.ceil
 import kotlin.time.Duration.Companion.milliseconds
 
 /** 右侧状态文案，只有「正在上课」用强调色 */
-private const val StatusOngoing = "正在上课"
-private const val StatusEnded = "已结束"
+private val StatusOngoing get() = L10n.get(R.string.class_in_progress)
+private val StatusEnded get() = L10n.get(R.string.class_ended)
 
 /** 单门课的状态文案，卡片行和「全部结束」判断共用 */
 private fun courseStatusTextOf(
@@ -77,9 +79,9 @@ private fun courseStatusTextOf(
     endClock: LocalTime?,
 ): String =
     when {
-        pageDate != today -> if (pageDate < today) StatusEnded else "未开始"
+        pageDate != today -> if (pageDate < today) StatusEnded else L10n.get(R.string.not_started)
         startClock == null || endClock == null -> ""
-        now.isBefore(startClock) -> "未开始"
+        now.isBefore(startClock) -> L10n.get(R.string.not_started)
         !now.isBefore(endClock) -> StatusEnded
         else -> StatusOngoing
     }
@@ -133,7 +135,7 @@ fun TodayCourseList(
 
     val groups =
         remember(courses, slotMap) {
-            listOf("上午", "下午", "晚上").mapIndexed { index, title ->
+            listOf(L10n.get(R.string.morning), L10n.get(R.string.afternoon), L10n.get(R.string.evening)).mapIndexed { index, title ->
                 title to courses.filter { coursePeriod(it.course, slotMap) == index }
             }
         }
@@ -194,7 +196,7 @@ fun TodayCourseList(
             }
         }
         if (allCoursesEnded(courses, slotMap, pageDate, today, now)) {
-            CenteredPill("课程已结束，好好休息吧！")
+            CenteredPill(L10n.get(R.string.class_is_over_take_a_good_rest))
         }
     }
 }
@@ -303,7 +305,7 @@ private fun TodayCourseRow(
                         modifier =
                             Modifier
                                 .weight(1f, fill = false)
-                                .copyOnClick("课程名称", course.name),
+                                .copyOnClick(L10n.get(R.string.course_name), course.name),
                     )
                     // 调休角标
                     if (mark != null) {
@@ -366,7 +368,7 @@ private fun ongoingProgress(
     val total = Duration.between(start, end).seconds
     if (total <= 0 || now.isBefore(start) || !now.isBefore(end)) return null
     val elapsed = Duration.between(start, now).seconds / total.toFloat()
-    return RowProgress(elapsed, "${remainingLabel(Duration.between(now, end))}下课")
+    return RowProgress(elapsed, L10n.get(R.string.class_ends_in_arg, remainingLabel(Duration.between(now, end))))
 }
 
 /** 临上课，课前提醒窗口内按已过去的比例推进，窗口之外不显示 */
@@ -379,7 +381,7 @@ private fun countdownProgress(
     val from = start.minusMinutes(minutes.toLong())
     if (now.isBefore(from) || !now.isBefore(start)) return null
     val elapsed = Duration.between(from, now).seconds / (minutes * 60f)
-    return RowProgress(elapsed, "${remainingLabel(Duration.between(now, start))}上课")
+    return RowProgress(elapsed, L10n.get(R.string.class_starts_in_arg, remainingLabel(Duration.between(now, start))))
 }
 
 /** 剩余时长，分钟向上取整（不到一分钟也不会显示 0），满一小时才带小时 */
@@ -387,9 +389,9 @@ private fun remainingLabel(left: Duration): String {
     val minutes = ceil(left.seconds / 60.0).toInt().coerceAtLeast(1)
     val hours = minutes / 60
     return when {
-        hours == 0 -> "还剩${minutes}分钟"
-        minutes % 60 == 0 -> "还剩${hours}小时"
-        else -> "还剩${hours}小时${minutes % 60}分钟"
+        hours == 0 -> L10n.get(R.string.arg_min_left, minutes)
+        minutes % 60 == 0 -> L10n.get(R.string.arg_hr_left, hours)
+        else -> L10n.get(R.string.arg_hr_arg_min_left, hours, minutes % 60)
     }
 }
 

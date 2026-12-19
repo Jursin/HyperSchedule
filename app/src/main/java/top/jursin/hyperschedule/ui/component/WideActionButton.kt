@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
@@ -43,6 +44,14 @@ fun WideActionButton(
             tint = contentColor,
         )
         Spacer(modifier = Modifier.width(4.dp))
-        Text(text = text, style = MiuixTheme.textStyles.headline1, fontWeight = FontWeight.Medium, color = contentColor)
+        Text(
+            text = text,
+            style = MiuixTheme.textStyles.headline1,
+            fontWeight = FontWeight.Medium,
+            color = contentColor,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

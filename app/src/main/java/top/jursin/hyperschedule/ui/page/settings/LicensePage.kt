@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.mikepenz.aboutlibraries.entity.Library
 import com.mikepenz.aboutlibraries.ui.compose.produceLibraries
 import com.mikepenz.aboutlibraries.ui.compose.util.author
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.theme.SheetMaxHeight
@@ -38,6 +39,7 @@ import top.jursin.hyperschedule.ui.component.bouncyScroll
 import top.jursin.hyperschedule.ui.component.pageContentPadding
 import top.jursin.hyperschedule.ui.component.pageScroll
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
@@ -72,7 +74,7 @@ fun LicensePage(
     var showLicenseDialog by remember { mutableStateOf(false) }
 
     Scaffold(
-        topBar = { BlurredTopAppBar("开放源代码许可", blurBackdrop, scrollBehavior, onBack = onBack) },
+        topBar = { BlurredTopAppBar(L10n.get(R.string.open_source_licenses), blurBackdrop, scrollBehavior, onBack = onBack) },
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().pageScroll(blurBackdrop, scrollBehavior),
@@ -104,13 +106,13 @@ fun LicensePage(
                     TextButton(
                         modifier = Modifier.weight(1f),
                         onClick = { uriHandler.openUri(library.website!!) },
-                        text = "访问主页",
+                        text = L10n.get(R.string.visit_homepage),
                     )
                 }
                 TextButton(
                     modifier = Modifier.weight(1f),
                     onClick = { showLicenseDialog = false },
-                    text = "关闭",
+                    text = L10n.get(R.string.off),
                     colors = ButtonDefaults.textButtonColorsPrimary(),
                 )
             },
@@ -152,7 +154,7 @@ fun LicensePage(
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = license.licenseContent ?: "该许可证无公开文本",
+                                    text = license.licenseContent ?: L10n.get(R.string.no_public_text_for_this_license),
                                     style = MiuixTheme.textStyles.body2,
                                     color = MiuixTheme.colorScheme.onSurfaceContainer,
                                 )

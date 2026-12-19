@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
 import top.jursin.hyperschedule.ui.component.TopBarIconButton
 import top.jursin.hyperschedule.ui.component.TopBarLeadingLabel
 import top.jursin.hyperschedule.ui.navigation.Page
 import top.jursin.hyperschedule.ui.navigation.courseNavSource
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButtonDefaults
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
@@ -53,12 +55,12 @@ internal fun ScheduleTopBar(
     val weekLabel =
         when {
             startDate == null -> ""
-            pageWeek < 1 -> "未开学"
-            pageWeek > totalWeeks -> "学期已结束"
-            else -> "第${pageWeek}/${totalWeeks}周"
+            pageWeek < 1 -> L10n.get(R.string.semester_not_started)
+            pageWeek > totalWeeks -> L10n.get(R.string.semester_ended)
+            else -> L10n.get(R.string.week_arg_arg, pageWeek, totalWeeks)
         }
     BlurredTopAppBar(
-        title = "本周课程",
+        title = L10n.get(R.string.weekly_courses),
         blurBackdrop = blurBackdrop,
         scrollBehavior = scrollBehavior,
         leading = { TopBarLeadingLabel(weekLabel) },
@@ -70,9 +72,9 @@ internal fun ScheduleTopBar(
                 TopBarIconButton(
                     onClick = { onJumpClick(pageWeek) },
                     enabled = startDate != null,
-                    tooltip = "跳转周数",
+                    tooltip = L10n.get(R.string.jump_to_week),
                 ) {
-                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.JumpPrevious), contentDescription = "跳转周数")
+                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.JumpPrevious), contentDescription = L10n.get(R.string.jump_to_week))
                 }
                 TopBarIconButton(
                     onClick = { onMenuOpenChange(true) },
@@ -82,11 +84,11 @@ internal fun ScheduleTopBar(
                             cornerRadius = IconButtonDefaults.MinWidth / 2f,
                             floating = true,
                         ),
-                    tooltip = "更多",
+                    tooltip = L10n.get(R.string.more),
                 ) {
                     Icon(
                         painter = rememberSymbolPainter(MiuixIcons.Symbol.More),
-                        contentDescription = "更多",
+                        contentDescription = L10n.get(R.string.more),
                         modifier = Modifier.size(MenuIconSize).glassPopupAnchorContent(menuAnchor),
                     )
                 }
@@ -132,7 +134,7 @@ internal fun BoxScope.ScheduleTopBarMenu(
         },
     ) {
         GlassPopupItem(
-            text = "外观设置",
+            text = L10n.get(R.string.appearance_settings),
             icon = MiuixIcons.Symbol.Background.toImageVector(),
             onClick = {
                 onDismissRequest()
@@ -140,7 +142,7 @@ internal fun BoxScope.ScheduleTopBarMenu(
             },
         )
         GlassPopupItem(
-            text = "课表切换",
+            text = L10n.get(R.string.switch_timetable),
             icon = MiuixIcons.Symbol.ConvertFile.toImageVector(),
             modifier = Modifier.courseNavSource(Page.CourseTableManage),
             onClick = {
@@ -149,7 +151,7 @@ internal fun BoxScope.ScheduleTopBarMenu(
             },
         )
         GlassPopupItem(
-            text = "课程管理",
+            text = L10n.get(R.string.course_management),
             icon = MiuixIcons.Symbol.GridView.toImageVector(),
             modifier = Modifier.courseNavSource(Page.CourseManage),
             onClick = {

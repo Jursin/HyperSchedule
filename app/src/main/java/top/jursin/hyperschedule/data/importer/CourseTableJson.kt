@@ -2,9 +2,11 @@ package top.jursin.hyperschedule.data.importer
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock.Companion.DAY_COUNT
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.schedule.parseMinutes
+import top.jursin.hyperschedule.ui.util.L10n
 
 
 /** 课程表单表导出 JSON，courses 必填，其余字段可缺省 */
@@ -118,11 +120,11 @@ fun CourseTableJson.requireValidForImport() {
 
 /** 星期与节次落在能显示出来的范围内，坏数据导入后会变成永远看不到的课 */
 private fun CourseJson.requireValidPlacement() {
-    require(day in 1..DAY_COUNT) { "「$name」的上课星期必须是 1~7" }
+    require(day in 1..DAY_COUNT) { L10n.get(R.string.class_weekday_invalid_arg, name) }
     if (isCustomTime) return
     val start = startSection ?: return
     val end = endSection ?: return
-    require(start in 1..end) { "「$name」的节次范围不正确" }
+    require(start in 1..end) { L10n.get(R.string.slot_range_invalid_arg, name) }
 }
 
 /** 自定义上课时间必须非空、格式合法且开始早于结束 */
@@ -130,12 +132,12 @@ private fun CourseJson.requireValidCustomTime() {
     if (!isCustomTime) return
     val start = customStartTime
     val end = customEndTime
-    require(!start.isNullOrBlank() && !end.isNullOrBlank()) { "「$name」缺少自定义上课时间" }
-    require(TimePattern.matches(start) && TimePattern.matches(end)) { "「$name」的自定义时间格式不正确，应为 HH:mm" }
+    require(!start.isNullOrBlank() && !end.isNullOrBlank()) { L10n.get(R.string.missing_custom_time_arg, name) }
+    require(TimePattern.matches(start) && TimePattern.matches(end)) { L10n.get(R.string.custom_time_format_invalid_arg, name) }
     val startMinutes = parseMinutes(start)
     val endMinutes = parseMinutes(end)
     require(startMinutes != null && endMinutes != null && startMinutes < endMinutes) {
-        "「$name」的自定义开始时间必须早于结束时间"
+        L10n.get(R.string.custom_start_before_end_arg, name)
     }
 }
 
@@ -143,19 +145,19 @@ private fun CourseJson.requireValidCustomTime() {
 private fun List<TimeSlotJson>.requireValidSlots() {
     val ordered = sortedBy { it.number }
     ordered.forEachIndexed { index, slot ->
-        require(slot.number == index + 1) { "节次编号不连续，必须从 1 开始依次递增" }
+        require(slot.number == index + 1) { L10n.get(R.string.slot_number_not_continuous) }
         require(TimePattern.matches(slot.startTime) && TimePattern.matches(slot.endTime)) {
-            "第${slot.number}节的时间格式不正确，应为 HH:mm"
+            L10n.get(R.string.slot_time_format_invalid_arg, slot.number)
         }
         val start = parseMinutes(slot.startTime)
         val end = parseMinutes(slot.endTime)
-        require(start != null && end != null && start < end) { "第${slot.number}节的开始时间必须早于结束时间" }
+        require(start != null && end != null && start < end) { L10n.get(R.string.slot_start_before_end_arg, slot.number) }
     }
     ordered.zipWithNext().forEach { [previous, next] ->
         val previousEnd = parseMinutes(previous.endTime)
         val nextStart = parseMinutes(next.startTime)
         require(previousEnd != null && nextStart != null && nextStart >= previousEnd) {
-            "第${next.number}节与上一节的时间重叠"
+            L10n.get(R.string.slot_overlap_arg, next.number)
         }
     }
 }
@@ -164,29 +166,29 @@ private fun List<TimeSlotJson>.requireValidSlots() {
 private fun PublicScheduleJson.requireValidSchedule() {
     val start = parseDateOrNull(startDate)
     val end = parseDateOrNull(endDate)
-    require(start != null && end != null) { "「$name」的生效日期格式不正确，应为 yyyy-MM-dd" }
-    require(!end.isBefore(start)) { "「$name」的生效结束日期不能早于开始日期" }
+    require(start != null && end != null) { L10n.get(R.string.effective_date_format_invalid_arg, name) }
+    require(!end.isBefore(start)) { L10n.get(R.string.effective_end_before_start_arg, name) }
     timeSlots.requireValidSlots()
     specials.orEmpty().requireValidSpecials()
 }
 
 private fun List<SpecialJson>.requireValidSpecials() {
     forEach { special ->
-        require(special.name.isNotBlank()) { "特殊节次缺少名称" }
+        require(special.name.isNotBlank()) { L10n.get(R.string.special_slot_missing_name) }
         require(TimePattern.matches(special.startTime) && TimePattern.matches(special.endTime)) {
-            "「${special.name}」的时间格式不正确"
+            L10n.get(R.string.special_time_format_invalid_arg, special.name)
         }
         val start = parseMinutes(special.startTime)
         val end = parseMinutes(special.endTime)
         require(start != null && end != null && start < end) {
-            "「${special.name}」的开始时间必须早于结束时间"
+            L10n.get(R.string.special_start_before_end_arg, special.name)
         }
         special.days
             .split(',')
             .filter { it.isNotBlank() }
             .forEach { day ->
                 val number = day.trim().toIntOrNull()
-                require(number != null && number in 1..DAY_COUNT) { "「${special.name}」的生效星期不正确" }
+                require(number != null && number in 1..DAY_COUNT) { L10n.get(R.string.special_weekday_invalid_arg, special.name) }
             }
     }
 }

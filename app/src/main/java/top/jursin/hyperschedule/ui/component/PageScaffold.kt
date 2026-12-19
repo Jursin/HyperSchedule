@@ -26,11 +26,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.theme.PageBottomInset
 import top.jursin.hyperschedule.theme.PageHorizontalMargin
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.effect.LocalPageGlassBackdrop
 import top.jursin.hyperschedule.ui.effect.captureForBlur
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
@@ -158,7 +160,7 @@ internal fun Modifier.clearFocusOnPress(focusManager: FocusManager): Modifier =
 fun SaveFab(canSave: Boolean, onClick: () -> Unit) {
     GlassFab(
         onClick = onClick,
-        tooltip = "保存",
+        tooltip = L10n.get(R.string.save),
         color =
             if (canSave) {
                 MiuixTheme.colorScheme.primary
@@ -168,7 +170,7 @@ fun SaveFab(canSave: Boolean, onClick: () -> Unit) {
     ) {
         Icon(
             painter = rememberSymbolPainter(MiuixIcons.Symbol.Ok),
-            contentDescription = "保存",
+            contentDescription = L10n.get(R.string.save),
             tint =
                 if (canSave) {
                     MiuixTheme.colorScheme.onPrimary

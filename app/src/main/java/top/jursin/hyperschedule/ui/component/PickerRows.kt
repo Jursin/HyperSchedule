@@ -15,8 +15,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
+import top.jursin.hyperschedule.ui.util.L10n
+import top.jursin.hyperschedule.ui.util.LocalAppLocale
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import java.time.Month
+import java.time.format.TextStyle
+import java.util.Locale
 
 val HourRange = 0..23
 val MinuteRange = 0..59
@@ -97,8 +103,8 @@ fun TimeRangeRow(
     onEndHourChange: (Int) -> Unit,
     onEndMinuteChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    startLabel: String = "开始时间",
-    endLabel: String = "结束时间",
+    startLabel: String = L10n.get(R.string.start_time),
+    endLabel: String = L10n.get(R.string.end_time),
 ) {
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(modifier = Modifier.weight(1f)) {
@@ -154,26 +160,50 @@ fun DatePickerRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        NumberWheelRow(
-            value = year,
-            range = DatePickerYearRange,
-            label = { it.toString() },
-            onValueChange = onYearChange,
-            modifier = Modifier.weight(1f),
-        )
-        NumberWheelRow(
-            value = month,
-            range = 1..12,
-            label = { "${it}月" },
-            onValueChange = onMonthChange,
-            modifier = Modifier.weight(1f),
-        )
-        NumberWheelRow(
-            value = day,
-            range = 1..31,
-            label = { "${it}日" },
-            onValueChange = onDayChange,
-            modifier = Modifier.weight(1f),
-        )
+        if (LocalAppLocale.current.startsWith("en")) {
+            NumberWheelRow(
+                value = month,
+                range = 1..12,
+                label = { Month.of(it).getDisplayName(TextStyle.SHORT, Locale.ENGLISH) },
+                onValueChange = onMonthChange,
+                modifier = Modifier.weight(1f),
+            )
+            NumberWheelRow(
+                value = day,
+                range = 1..31,
+                label = { it.toString() },
+                onValueChange = onDayChange,
+                modifier = Modifier.weight(1f),
+            )
+            NumberWheelRow(
+                value = year,
+                range = DatePickerYearRange,
+                label = { it.toString() },
+                onValueChange = onYearChange,
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            NumberWheelRow(
+                value = year,
+                range = DatePickerYearRange,
+                label = { it.toString() },
+                onValueChange = onYearChange,
+                modifier = Modifier.weight(1f),
+            )
+            NumberWheelRow(
+                value = month,
+                range = 1..12,
+                label = { L10n.get(R.string.arg_mo, it) },
+                onValueChange = onMonthChange,
+                modifier = Modifier.weight(1f),
+            )
+            NumberWheelRow(
+                value = day,
+                range = 1..31,
+                label = { L10n.get(R.string.arg_d, it) },
+                onValueChange = onDayChange,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }

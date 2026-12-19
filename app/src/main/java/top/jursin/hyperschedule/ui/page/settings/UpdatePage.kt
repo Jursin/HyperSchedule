@@ -1,6 +1,7 @@
 package top.jursin.hyperschedule.ui.page.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.SettingsStore
 import top.jursin.hyperschedule.getAppVersion
 import top.jursin.hyperschedule.getAppVersionCode
@@ -40,6 +42,7 @@ import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
 import top.jursin.hyperschedule.ui.component.rememberSyncedInput
+import top.jursin.hyperschedule.ui.util.L10n
 import top.jursin.hyperschedule.update.ChangelogEntry
 import top.jursin.hyperschedule.update.SourceSpeed
 import top.jursin.hyperschedule.update.UpdateController
@@ -87,11 +90,11 @@ fun UpdatePage(
     // 离开页面清掉测速结果
     DisposableEffect(Unit) { onDispose { UpdateSpeed.clear() } }
 
-    PreferenceScreen(title = "更新", appBlur = state.blur, onBack = onBack) {
+    PreferenceScreen(title = L10n.get(R.string.update), appBlur = state.blur, onBack = onBack) {
         PreferenceSection {
             ArrowPreference(
-                title = "检查更新",
-                summary = if (controller.checking) "正在检查" else "当前版本 v${getAppVersion(context)} (${getAppVersionCode(context)})",
+                title = L10n.get(R.string.check_for_updates),
+                summary = if (controller.checking) L10n.get(R.string.checking) else L10n.get(R.string.current_version_v_arg_arg, getAppVersion(context), getAppVersionCode(context)),
                 onClick = {
                     // 手动检查也记一次日期，避免重启后再静默查一遍
                     store.update { it.copy(lastUpdateCheck = LocalDate.now().toString()) }
@@ -99,23 +102,23 @@ fun UpdatePage(
                 },
             )
             ArrowPreference(
-                title = "更新日志",
+                title = L10n.get(R.string.update_log),
                 onClick = onOpenLog,
             )
             SwitchPreference(
                 checked = state.acceptPrerelease,
                 onCheckedChange = { store.update { it.copy(acceptPrerelease = it.acceptPrerelease.not()) } },
-                title = "接收测试版",
+                title = L10n.get(R.string.receive_beta_versions),
             )
             SwitchPreference(
                 checked = state.checkUpdateOnStart,
                 onCheckedChange = { store.update { it.copy(checkUpdateOnStart = it.checkUpdateOnStart.not()) } },
-                title = "自动检查更新",
-                summary = "打开应用时自动检查新版本",
+                title = L10n.get(R.string.auto_check_for_updates),
+                summary = L10n.get(R.string.check_for_new_versions_when_the_),
             )
         }
 
-        PreferenceItemSection("更新源") {
+        PreferenceItemSection(L10n.get(R.string.update_source)) {
             sources.forEach { source ->
                 val speed = UpdateSpeed.speedOf(source)
                 val custom = !source.builtIn
@@ -133,24 +136,26 @@ fun UpdatePage(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(SectionSpacing),
             ) {
-                WideActionButton(
-                    text = "添加镜像源",
-                    icon = MiuixIcons.Symbol.Add.toImageVector(),
-                    onClick = {
-                        editing = null
-                        mirrorInput = ""
-                        showMirrorDialog = true
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-                WideActionButton(
-                    text = if (UpdateSpeed.testing) "测速中" else "立即测速",
-                    icon = MiuixIcons.Symbol.ConnectionSpeed.toImageVector(),
-                    onClick = { UpdateSpeed.testAll(sources) },
-                    modifier = Modifier.weight(1f),
-                    containerColor = MiuixTheme.colorScheme.primary,
-                    contentColor = MiuixTheme.colorScheme.onPrimary,
-                )
+                Box(modifier = Modifier.weight(1f)) {
+                    WideActionButton(
+                        text = L10n.get(R.string.add_mirror_source),
+                        icon = MiuixIcons.Symbol.Add.toImageVector(),
+                        onClick = {
+                            editing = null
+                            mirrorInput = ""
+                            showMirrorDialog = true
+                        },
+                    )
+                }
+                Box(modifier = Modifier.weight(1f)) {
+                    WideActionButton(
+                        text = if (UpdateSpeed.testing) L10n.get(R.string.measuring_speed) else L10n.get(R.string.measure_speed_now),
+                        icon = MiuixIcons.Symbol.ConnectionSpeed.toImageVector(),
+                        onClick = { UpdateSpeed.testAll(sources) },
+                        containerColor = MiuixTheme.colorScheme.primary,
+                        contentColor = MiuixTheme.colorScheme.onPrimary,
+                    )
+                }
             }
         }
     }
@@ -159,7 +164,7 @@ fun UpdatePage(
         // 点确认才校验，不合法时提示并禁用确定，改了输入再恢复
         var problem by remember { mutableStateOf<String?>(null) }
         ConfirmDialog(
-            title = if (editing == null) "添加镜像源" else "编辑镜像源",
+            title = if (editing == null) L10n.get(R.string.add_mirror_source) else L10n.get(R.string.edit_mirror_source),
             appBlur = state.blur,
             confirmEnabled = problem == null,
             onDismiss = { showMirrorDialog = false },
@@ -167,9 +172,9 @@ fun UpdatePage(
                 val host = mirrorHost(mirrorInput)
                 val duplicated = host != null && sources.any { it.host == host && it.host != editing?.host }
                 if (host == null) {
-                    problem = "地址不合法"
+                    problem = L10n.get(R.string.invalid_address)
                 } else if (duplicated) {
-                    problem = "该镜像源已在列表中"
+                    problem = L10n.get(R.string.this_mirror_source_is_already_in)
                 } else {
                     val previous = editing
                     store.update { s ->
@@ -192,7 +197,7 @@ fun UpdatePage(
             Column(modifier = Modifier.fillMaxWidth()) {
                 GlassTextField(
                     state = input,
-                    label = "域名",
+                    label = L10n.get(R.string.domain),
                     lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier.fillMaxWidth(),
                     colors =
@@ -214,11 +219,11 @@ fun UpdatePage(
 
     pendingDelete?.let { target ->
         ConfirmDialog(
-            title = "删除镜像源",
-            message = "「${target.host}」删除后无法恢复，确定删除？",
+            title = L10n.get(R.string.delete_mirror_source),
+            message = L10n.get(R.string.arg_cannot_be_recovered_after_de, target.host),
             appBlur = state.blur,
             destructive = true,
-            confirmText = "删除",
+            confirmText = L10n.get(R.string.delete),
             onDismiss = { pendingDelete = null },
             onConfirm = {
                 pendingDelete = null
@@ -237,8 +242,8 @@ private fun isSelected(source: UpdateSource, current: String): Boolean = source.
 
 private fun speedText(speed: SourceSpeed): String =
     when (speed) {
-        SourceSpeed.Untested -> "未测速"
-        SourceSpeed.Testing -> "测速中"
+        SourceSpeed.Untested -> L10n.get(R.string.not_measured)
+        SourceSpeed.Testing -> L10n.get(R.string.measuring_speed)
         is SourceSpeed.Reachable -> formatSpeed(speed.bytesPerSecond)
         SourceSpeed.Timeout -> "timeout"
     }
@@ -269,10 +274,10 @@ fun UpdateDialogs(controller: UpdateController, appBlur: Boolean) {
     when (val dialog = controller.dialog) {
         is UpdateDialogState.Available ->
             ConfirmDialog(
-                title = "检测到新版本",
+                title = L10n.get(R.string.new_version_available),
                 summary = "v${dialog.version}",
                 appBlur = appBlur,
-                confirmText = "更新",
+                confirmText = L10n.get(R.string.update),
                 onConfirm = controller::startUpdate,
                 onDismiss = controller::dismissDialog,
             ) {
@@ -281,9 +286,9 @@ fun UpdateDialogs(controller: UpdateController, appBlur: Boolean) {
 
         is UpdateDialogState.Downloading ->
             ConfirmDialog(
-                title = "正在下载更新",
+                title = L10n.get(R.string.downloading_update),
                 appBlur = appBlur,
-                confirmText = "停止下载",
+                confirmText = L10n.get(R.string.stop_download),
                 cancelText = null,
                 destructive = true,
                 onConfirm = controller::stopUpdate,
@@ -293,7 +298,7 @@ fun UpdateDialogs(controller: UpdateController, appBlur: Boolean) {
                 LinearProgressIndicator(progress = dialog.progress, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "已下载${(dialog.progress * 100).toInt()}%",
+                    text = L10n.get(R.string.downloaded_arg, (dialog.progress * 100).toInt()),
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center,
                 )
@@ -309,7 +314,7 @@ private fun ReleaseNotesView(notes: List<ChangelogEntry>) {
     val maxHeight = (LocalWindowInfo.current.containerDpSize.height * 0.45f).coerceAtLeast(180.dp)
     if (notes.isEmpty()) {
         Text(
-            text = "该版本未提供更新日志",
+            text = L10n.get(R.string.no_changelog_provided_for_this_v),
             style = MiuixTheme.textStyles.body2,
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
         )

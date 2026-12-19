@@ -62,7 +62,7 @@ abstract class AppDatabase : RoomDatabase() {
                         .build()
                         .also {
                             instance = it
-                            AppLog.i("Database", "数据库打开，版本 $DB_VERSION")
+                            AppLog.i("Database", "Database opened, version $DB_VERSION")
                         }
             }
     }

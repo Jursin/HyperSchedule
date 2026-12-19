@@ -161,7 +161,7 @@ internal fun applyUidFirewallRule(
             .invoke(manager, 9, uid, if (enabled) 0 else 2)
         true
     }.getOrElse {
-        AppLog.w("CourseReminder", "切换 uid=$uid 网络失败", it)
+        AppLog.w("CourseReminder", "Failed to switch network for uid=$uid", it)
         false
     }
 
@@ -192,13 +192,13 @@ internal object ShizukuBypass {
     private fun setXmsfNetwork(context: Context, enabled: Boolean): Boolean {
         val uid =
             runCatching { context.packageManager.getPackageUid(XMSF_PACKAGE, 0) }
-                .onFailure { AppLog.w("CourseReminder", "取不到 $XMSF_PACKAGE 的 uid", it) }
+                .onFailure { AppLog.w("CourseReminder", "Failed to get uid for $XMSF_PACKAGE", it) }
                 .getOrNull() ?: return false
         val service = PrivilegedService.get(context)
         if (service != null) {
             val viaService = runCatching { service.setPackageNetworkingEnabled(uid, enabled) }
             if (viaService.getOrNull() == true) return true
-            AppLog.w("CourseReminder", "服务内切换 uid=$uid 网络失败", viaService.exceptionOrNull())
+            AppLog.w("CourseReminder", "Failed to switch network in service for uid=$uid", viaService.exceptionOrNull())
         }
         return setXmsfNetworkInProcess(uid, enabled)
     }

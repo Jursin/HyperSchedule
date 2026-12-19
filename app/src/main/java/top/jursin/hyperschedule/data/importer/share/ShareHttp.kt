@@ -3,15 +3,17 @@ package top.jursin.hyperschedule.data.importer.share
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.remote.AppHttp
 import top.jursin.hyperschedule.data.remote.readCapped
+import top.jursin.hyperschedule.ui.util.L10n
 
 /** 非 2xx 时抛出 */
 internal class ShareHttpException(
     val code: Int,
     val body: String = "",
-) : IllegalStateException("服务器返回 HTTP $code")
+) : IllegalStateException(L10n.get(R.string.http_error, code))
 
 /** 分享码导入用的最小 HTTP 封装 */
 internal object ShareHttp {
@@ -38,7 +40,7 @@ internal object ShareHttp {
         AppHttp.newCall(builder.build()).execute().use { response ->
             val text =
                 runCatching { response.body.readCapped().decodeToString() }
-                    .onFailure { AppLog.w("ShareHttp", "读取响应体失败", it) }
+                    .onFailure { AppLog.w("ShareHttp", "Failed to read response body", it) }
                     .getOrDefault("")
             if (!response.isSuccessful) throw ShareHttpException(response.code, text)
             return text

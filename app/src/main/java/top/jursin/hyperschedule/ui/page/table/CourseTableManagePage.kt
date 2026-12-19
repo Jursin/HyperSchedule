@@ -5,12 +5,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.repository.TableSummary
 import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.SelectableEditRow
 import top.jursin.hyperschedule.ui.component.TableNameDialog
 import top.jursin.hyperschedule.ui.component.pref.PreferenceItemSection
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
@@ -34,15 +36,15 @@ fun CourseTableManagePage(
     var pendingDelete by remember { mutableStateOf<TableSummary?>(null) }
 
     PreferenceScreen(
-        title = "课表管理",
+        title = L10n.get(R.string.timetable_management),
         appBlur = appBlur,
         onBack = onBack,
         floatingActionButton = {
             if (tables.size < 20) {
-                GlassFab(onClick = { showAddDialog = true }, tooltip = "添加") {
+                GlassFab(onClick = { showAddDialog = true }, tooltip = L10n.get(R.string.add)) {
                     Icon(
                         painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
-                        contentDescription = "添加课表",
+                        contentDescription = L10n.get(R.string.add_timetable),
                         tint = MiuixTheme.colorScheme.onPrimary,
                     )
                 }
@@ -55,8 +57,8 @@ fun CourseTableManagePage(
             tables.forEach { summary ->
                 val table = summary.table
                 SelectableEditRow(
-                    title = table.name.ifBlank { "未命名" },
-                    summary = "共${summary.courseCount}门课程",
+                    title = table.name.ifBlank { L10n.get(R.string.untitled) },
+                    summary = L10n.get(R.string.arg_courses, summary.courseCount),
                     selected = table.id == currentTableId,
                     onSelect = { onSwitch(table.id) },
                     onEdit = { editing = summary },
@@ -68,7 +70,7 @@ fun CourseTableManagePage(
 
     if (showAddDialog) {
         TableNameDialog(
-            title = "添加课表",
+            title = L10n.get(R.string.add_timetable),
             appBlur = appBlur,
             onDismiss = { showAddDialog = false },
             onConfirm = { name ->
@@ -80,7 +82,7 @@ fun CourseTableManagePage(
 
     editing?.let { summary ->
         TableNameDialog(
-            title = "编辑课表",
+            title = L10n.get(R.string.edit_timetable),
             initialName = summary.table.name,
             appBlur = appBlur,
             onDismiss = { editing = null },
@@ -93,7 +95,7 @@ fun CourseTableManagePage(
 
     pendingDelete?.let { summary ->
         DeleteConfirmDialog(
-            title = "删除课表",
+            title = L10n.get(R.string.delete_timetable),
             name = summary.table.name,
             appBlur = appBlur,
             onDismiss = { pendingDelete = null },

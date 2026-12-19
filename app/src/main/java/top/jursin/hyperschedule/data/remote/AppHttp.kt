@@ -3,6 +3,8 @@ package top.jursin.hyperschedule.data.remote
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.ResponseBody
+import top.jursin.hyperschedule.R
+import top.jursin.hyperschedule.ui.util.L10n
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -30,7 +32,7 @@ internal fun InputStream.readCapped(limit: Int = MaxReadBytes): ByteArray {
     while (true) {
         val read = read(chunk)
         if (read < 0) return buffer.toByteArray()
-        if (buffer.size() + read > limit) throw IOException("内容超过 ${limit / 1024 / 1024} MB，已停止读取")
+        if (buffer.size() + read > limit) throw IOException(L10n.get(R.string.content_too_large_arg, limit / 1024 / 1024))
         buffer.write(chunk, 0, read)
     }
 }
@@ -60,7 +62,7 @@ internal fun httpGetGiteeRaw(url: String): ByteArray {
     if (!head.startsWith("<") || !head.contains("raw.giteeusercontent.com")) return bytes
     val signed =
         Regex("href=\"([^\"]+)\"").find(head)?.groupValues?.get(1)?.replace("&amp;", "&")
-            ?: error("gitee 地址被拦截")
+            ?: error(L10n.get(R.string.gitee_blocked))
     return httpGetBytes(signed)
 }
 

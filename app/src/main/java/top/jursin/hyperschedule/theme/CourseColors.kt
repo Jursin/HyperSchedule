@@ -24,7 +24,7 @@ private val MaterialLightPalette: List<Color> =
         0xFF673AB7,
         0xFF795548,
         0xFF607D8B,
-    ).also { check(it.size == Course.COLOR_COUNT) { "色板数量要与 Course.COLOR_COUNT 一致" } }
+    ).also { check(it.size == Course.COLOR_COUNT) { "Palette size must match Course.COLOR_COUNT" } }
         .map { Color(it) }
 
 /** 默认色板的深色档 */
@@ -39,7 +39,7 @@ private val MaterialDarkPalette: List<Color> by lazy {
 /** Monet 取色用的 13 个色相，均分保证彼此好区分 */
 private val CourseHues =
     listOf(25, 164, 302, 80, 219, 358, 136, 274, 53, 192, 330, 108, 247)
-        .also { check(it.size == Course.COLOR_COUNT) { "课程色相数量要与 Course.COLOR_COUNT 一致" } }
+        .also { check(it.size == Course.COLOR_COUNT) { "Course hue count must match Course.COLOR_COUNT" } }
 
 /** 色相均分，彩度取主题主色那一档并夹在柔和区间 */
 private fun monetPalette(seed: Color, isDark: Boolean): List<Color> {

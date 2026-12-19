@@ -3,6 +3,7 @@ package top.jursin.hyperschedule.ui.page.settings.backup
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.backup.BACKUP_FOLDER
 import top.jursin.hyperschedule.data.backup.BackupFile
 import top.jursin.hyperschedule.data.backup.BackupPayload
@@ -14,6 +15,7 @@ import top.jursin.hyperschedule.data.backup.backupFolderError
 import top.jursin.hyperschedule.data.backup.normalizeBackupFolder
 import top.jursin.hyperschedule.data.backup.normalizeS3Name
 import top.jursin.hyperschedule.data.local.SettingsStore
+import top.jursin.hyperschedule.ui.util.L10n
 import java.net.URI
 
 /** 输入框草稿，负责校验、落盘与恢复 */
@@ -155,8 +157,8 @@ internal class RestoreTarget(
     val partialNotice: String?
         get() =
             when {
-                !parsed.hasPrefs -> "该备份的设置由更新版本的应用创建，只会恢复课表"
-                !parsed.hasData -> "该备份的课表由更新版本的应用创建，只会恢复设置"
+                !parsed.hasPrefs -> L10n.get(R.string.backup_settings_were_created_by_)
+                !parsed.hasData -> L10n.get(R.string.backup_timetables_were_created_b)
                 else -> null
             }
 }
@@ -194,6 +196,6 @@ internal class RemoteAccount(
 internal fun serverUrlError(url: String): String? {
     if (url.isBlank()) return null
     val uri = runCatching { URI(url.trim()) }.getOrNull()
-    if (uri != null && uri.scheme?.lowercase() !in setOf("http", "https")) return "需要以 http:// 或 https:// 开头"
-    return if (uri?.host?.contains('.') == true) null else "地址格式不正确"
+    if (uri != null && uri.scheme?.lowercase() !in setOf("http", "https")) return L10n.get(R.string.must_start_with_http_or_https)
+    return if (uri?.host?.contains('.') == true) null else L10n.get(R.string.invalid_address_format)
 }

@@ -11,26 +11,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.schedule.HolidayDay
 import top.jursin.hyperschedule.theme.BadgeFontSize
 import top.jursin.hyperschedule.theme.isDarkTheme
 import top.jursin.hyperschedule.theme.rememberCourseColor
 import top.jursin.hyperschedule.theme.subtleFillColor
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 放假当天，课程不上，卡片灰显并标这个字 */
-internal const val MarkHoliday = "假"
+internal fun markHoliday() = L10n.get(R.string.day_off)
 
 /** 补课当天，这一列是挪过来的课，标这个字 */
-internal const val MarkWorkSwap = "调"
+internal fun markWorkSwap() = L10n.get(R.string.make_up)
 
 /** 角标取值，放假「假」、补课「调」，都不是时为空 */
 internal fun markOf(isHoliday: Boolean, isWorkSwap: Boolean): String? =
     when {
-        isHoliday -> MarkHoliday
-        isWorkSwap -> MarkWorkSwap
+        isHoliday -> markHoliday()
+        isWorkSwap -> markWorkSwap()
         else -> null
     }
 
@@ -47,7 +49,7 @@ internal fun HolidayMarkBadge(
     fontSize: TextUnit = BadgeFontSize,
 ) {
     val isDark = isDarkTheme()
-    val useAccent = accent && mark == MarkWorkSwap
+    val useAccent = accent && mark == markWorkSwap()
     val tint = rememberCourseColor(course)
     val background =
         when {

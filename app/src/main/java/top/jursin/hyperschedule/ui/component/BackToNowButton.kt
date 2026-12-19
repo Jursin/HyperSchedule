@@ -56,9 +56,12 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.createBitmap
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.theme.isDarkTheme
 import top.jursin.hyperschedule.ui.effect.navBarBlur
 import top.jursin.hyperschedule.ui.effect.wallpaperVisible
+import top.jursin.hyperschedule.ui.util.L10n
+import top.jursin.hyperschedule.ui.util.LocalAppLocale
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -68,6 +71,7 @@ import kotlin.math.roundToInt
 @Composable
 fun BackToNowButton(
     visible: Boolean,
+    label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     blurBackdrop: Backdrop? = null,
@@ -82,12 +86,12 @@ fun BackToNowButton(
                 fadeOut(animationSpec = tween(100, easing = LinearEasing)),
         modifier = modifier,
     ) {
-        BackToNowButtonBody(onClick = onClick, blurBackdrop = blurBackdrop)
+        BackToNowButtonBody(label = label, onClick = onClick, blurBackdrop = blurBackdrop)
     }
 }
 
 @Composable
-private fun BackToNowButtonBody(onClick: () -> Unit, blurBackdrop: Backdrop?) {
+private fun BackToNowButtonBody(label: String, onClick: () -> Unit, blurBackdrop: Backdrop?) {
     val isDark = isDarkTheme()
     val haptics = rememberHaptics()
     val density = LocalDensity.current
@@ -213,7 +217,7 @@ private fun BackToNowButtonBody(onClick: () -> Unit, blurBackdrop: Backdrop?) {
                         }
                     }
                     .onSizeChanged { buttonSize = it }
-                    .semantics { contentDescription = "回到今天" }
+                    .semantics { contentDescription = L10n.get(R.string.back_to_today) }
                     .drawBehind {
                         val radius = BackToNowCornerRadius.toPx()
                         val s = 1.dp.toPx()
@@ -244,7 +248,7 @@ private fun BackToNowButtonBody(onClick: () -> Unit, blurBackdrop: Backdrop?) {
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = "今",
+                text = label,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Medium,
                 color = labelColor,
@@ -298,8 +302,12 @@ private fun buildGlowBitmap(
     return bitmap
 }
 
+@Composable
+fun backToNowLabel(number: Int): String =
+    if (LocalAppLocale.current.startsWith("en")) number.toString() else L10n.get(R.string.today)
+
 /** 单个 tab 上报给共享「今」按钮的状态，切页时宿主换槽位，按钮就地收起/展开 */
-class BackToNowSlot(val visible: State<Boolean>, val onClick: () -> Unit)
+class BackToNowSlot(val visible: State<Boolean>, val label: State<String>, val onClick: () -> Unit)
 
 class BackToNowHostState {
     internal val slots = mutableStateMapOf<Int, BackToNowSlot>()
@@ -314,12 +322,13 @@ val LocalTabPageIndex = compositionLocalOf { -1 }
 
 /** 把本页的「今」按钮状态挂到跨页宿主上，[visible] 须是稳定的 State */
 @Composable
-fun ProvideBackToNow(visible: State<Boolean>, onClick: () -> Unit) {
+fun ProvideBackToNow(visible: State<Boolean>, label: String, onClick: () -> Unit) {
     val host = LocalBackToNowHost.current ?: return
     val page = LocalTabPageIndex.current
-    // 点击闭包每次重组都会换实例，包一层避免宿主跟着重组
+    // 点击闭包与文案每次重组都会换实例，包一层避免宿主跟着重组
     val latestOnClick = rememberUpdatedState(onClick)
-    val slot = remember(page, visible) { BackToNowSlot(visible) { latestOnClick.value() } }
+    val latestLabel = rememberUpdatedState(label)
+    val slot = remember(page, visible) { BackToNowSlot(visible, latestLabel) { latestOnClick.value() } }
     DisposableEffect(page, host, slot) {
         host.slots[page] = slot
         onDispose {

@@ -21,8 +21,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
+import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock.Companion.DAY_COUNT
 import top.jursin.hyperschedule.data.db.entity.TimeSlot
 import top.jursin.hyperschedule.data.repository.HolidayRepository
 import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
@@ -34,7 +36,6 @@ import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
 import top.jursin.hyperschedule.ui.component.CenteredPill
 import top.jursin.hyperschedule.ui.component.CourseInfoFields
-import top.jursin.hyperschedule.ui.component.DAY_NAMES
 import top.jursin.hyperschedule.ui.component.HintText
 import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
 import top.jursin.hyperschedule.ui.component.collapseTopBarAfterJump
@@ -53,6 +54,7 @@ import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
 import top.jursin.hyperschedule.ui.state.CourseTableData
 import top.jursin.hyperschedule.ui.state.rememberHolidayPlan
 import top.jursin.hyperschedule.ui.state.rememberSystemTimeChanges
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -108,7 +110,7 @@ fun CourseWeeksPage(
         remember(placements, holidayPlan, startDate, lastWeek) {
             (1..lastWeek).mapNotNull { weekNumber ->
                 val rows =
-                    (1..DAY_NAMES.size).flatMap { day ->
+                    (1..DAY_COUNT).flatMap { day ->
                         val plan = holidayPlan.of(weekNumber, day)
                         val shownWeek = plan.weekOr(weekNumber)
                         val shownDay = plan.dayOr(day)
@@ -167,7 +169,7 @@ fun CourseWeeksPage(
                         contentAlignment = Alignment.Center,
                     ) {
                         HintText(
-                            text = "暂无周次数据",
+                            text = L10n.get(R.string.no_week_data),
                             style = MiuixTheme.textStyles.body1,
                         )
                     }
@@ -177,7 +179,7 @@ fun CourseWeeksPage(
                 item(key = weekNumber) {
                     // 标题与卡片紧贴，间距只由 SectionTitle 的内边距决定
                     Column {
-                        SectionTitle("第${weekNumber}周")
+                        SectionTitle(L10n.get(R.string.week_arg, weekNumber))
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             cornerRadius = CardCornerRadius,
@@ -198,7 +200,7 @@ fun CourseWeeksPage(
             }
             if (weekGroups.isNotEmpty()) {
                 item {
-                    CenteredPill(text = "共${totalCount}节，还剩${leftCount}节")
+                    CenteredPill(text = L10n.get(R.string.arg_slots_arg_left, totalCount, leftCount))
                 }
             }
         }
@@ -257,7 +259,7 @@ private fun WeekRow(course: Course, date: LocalDate?, slotMap: Map<Int, TimeSlot
                     modifier =
                         Modifier
                             .weight(1f, fill = false)
-                            .copyOnClick("日期与节次", header),
+                            .copyOnClick(L10n.get(R.string.date_and_slots), header),
                 )
                 if (mark != null) {
                     HolidayMarkBadge(
@@ -278,7 +280,7 @@ private fun WeekRow(course: Course, date: LocalDate?, slotMap: Map<Int, TimeSlot
                 text = timeRange,
                 style = MiuixTheme.textStyles.body1,
                 color = MiuixTheme.colorScheme.primary,
-                modifier = Modifier.copyOnClick("上课时间", timeRange),
+                modifier = Modifier.copyOnClick(L10n.get(R.string.class_time), timeRange),
             )
         }
     }

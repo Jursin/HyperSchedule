@@ -17,6 +17,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock.Companion.DAY_COUNT
@@ -27,6 +28,7 @@ import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.model.HolidayEntry
 import top.jursin.hyperschedule.schedule.HolidayPlan
 import top.jursin.hyperschedule.schedule.normalizeClock
+import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDate
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -294,13 +296,13 @@ private suspend fun <T : Any> Task<T>.await(): T? =
 
 /** 把穿戴 SDK 抛出的异常翻译成可读原因，原始信息同时打到 logcat */
 fun describeWearError(error: Throwable): String {
-    AppLog.w("WearPush", "穿戴接口失败：${error.javaClass.simpleName} ${error.message}", error)
+    AppLog.w("WearPush", "Wearable API failed: ${error.javaClass.simpleName} ${error.message}", error)
     return when (error) {
-        is SignatureVerifyFailedException -> "快应用签名与本应用不一致"
-        is AppNotInstalledException -> "未安装快应用"
-        is DeviceDisconnectedException -> "已断开连接"
-        is PermissionDeniedException -> "未授权本应用"
+        is SignatureVerifyFailedException -> L10n.get(R.string.quick_app_signature_mismatch)
+        is AppNotInstalledException -> L10n.get(R.string.quick_app_not_installed)
+        is DeviceDisconnectedException -> L10n.get(R.string.disconnected)
+        is PermissionDeniedException -> L10n.get(R.string.app_not_authorized)
         // 超时、中断等状态没有专属异常类，SDK 会原样抛回英文文案
-        else -> error.message?.takeIf { it.isNotBlank() } ?: "未知错误（${error.javaClass.simpleName}）"
+        else -> error.message?.takeIf { it.isNotBlank() } ?: L10n.get(R.string.unknown_error_arg, error.javaClass.simpleName)
     }
 }

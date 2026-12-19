@@ -13,10 +13,12 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import okhttp3.Request
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.remote.AppHttp
 import top.jursin.hyperschedule.data.remote.AppUserAgent
 import top.jursin.hyperschedule.data.remote.proxiedUrl
+import top.jursin.hyperschedule.ui.util.L10n
 import java.util.concurrent.TimeUnit
 
 data class UpdateSource(
@@ -24,7 +26,7 @@ data class UpdateSource(
     val prefix: String,
     val builtIn: Boolean,
 ) {
-    val title: String get() = if (prefix.isEmpty()) "$host（直连）" else host
+    val title: String get() = if (prefix.isEmpty()) L10n.get(R.string.update_source_direct, host) else host
 
     val key: String get() = prefix.removePrefix("https://")
 
@@ -32,7 +34,7 @@ data class UpdateSource(
         val Direct = UpdateSource(host = "github.com", prefix = "", builtIn = true)
         val BuiltIns: List<UpdateSource> =
             listOf(Direct) +
-                listOf("ghfast.top", "gh.dpik.top", "gh-proxy.net").map {
+                listOf("gh.acmsz.top", "gh-proxy.net", "gh.dpik.top").map {
                     UpdateSource(host = it, prefix = proxyPrefix(it), builtIn = true)
                 }
     }
@@ -147,13 +149,13 @@ object UpdateSpeed {
                 val elapsed = (SystemClock.elapsedRealtime() - start).coerceAtLeast(1L)
                 val speed =
                     if (read <= 0) SourceSpeed.Timeout else SourceSpeed.Reachable(read * 1000 / elapsed)
-                val detail = if (speed is SourceSpeed.Reachable) "${speed.bytesPerSecond} B/s" else "超时"
-                AppLog.d("Update", "${source.host} 测速：$detail")
+                val detail = if (speed is SourceSpeed.Reachable) "${speed.bytesPerSecond} B/s" else "Timeout"
+                AppLog.d("Update", "${source.host} speed test: $detail")
                 speed
             }
         } catch (e: Exception) {
             // 连不上、超时、被重置都归成超时
-            AppLog.w("Update", "${source.host} 测速失败，按超时处理：${e.message.orEmpty()}")
+            AppLog.w("Update", "${source.host} speed test failed, treating as timeout: ${e.message.orEmpty()}")
             SourceSpeed.Timeout
         }
     }

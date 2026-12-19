@@ -39,6 +39,7 @@ import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
 import top.jursin.hyperschedule.ui.component.rememberSyncedInput
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
@@ -90,17 +91,17 @@ internal fun WebDavBackupTab(
         fields =
             listOf(
                 RemoteField(
-                    label = "服务器地址",
+                    label = L10n.get(R.string.server_address),
                     value = draft.serverUrl,
                     icon = ImageVector.vectorResource(R.drawable.ic_cloud),
                     error = serverUrlError(draft.serverUrl),
                 ) { draft.serverUrl = it },
-                RemoteField(label = "用户名", value = draft.username, icon = MiuixIcons.Symbol.Contacts.toImageVector(), iconSize = 26.dp) { draft.username = it },
-                RemoteField(label = "密码", value = draft.password, icon = MiuixIcons.Symbol.Lock.toImageVector(), iconSize = 26.dp, secret = true) {
+                RemoteField(label = L10n.get(R.string.username), value = draft.username, icon = MiuixIcons.Symbol.Contacts.toImageVector(), iconSize = 26.dp) { draft.username = it },
+                RemoteField(label = L10n.get(R.string.password), value = draft.password, icon = MiuixIcons.Symbol.Lock.toImageVector(), iconSize = 26.dp, secret = true) {
                     draft.password = it
                 },
                 RemoteField(
-                    label = "备份路径",
+                    label = L10n.get(R.string.backup_path),
                     value = draft.folder,
                     icon = MiuixIcons.Symbol.Folder.toImageVector(),
                     iconSize = 26.dp,
@@ -137,29 +138,29 @@ internal fun S3BackupTab(
         fields =
             listOf(
                 RemoteField(
-                    label = "端点",
+                    label = L10n.get(R.string.endpoint),
                     value = draft.endpoint,
                     icon = ImageVector.vectorResource(R.drawable.ic_cloud),
                     error = serverUrlError(draft.endpoint),
                 ) { draft.endpoint = it },
-                RemoteField(label = "访问密钥 ID", value = draft.accessKeyId, icon = MiuixIcons.Symbol.Contacts.toImageVector(), iconSize = 26.dp) {
+                RemoteField(label = L10n.get(R.string.access_key_id), value = draft.accessKeyId, icon = MiuixIcons.Symbol.Contacts.toImageVector(), iconSize = 26.dp) {
                     draft.accessKeyId = it
                 },
                 RemoteField(
-                    label = "机密访问密钥",
+                    label = L10n.get(R.string.secret_access_key),
                     value = draft.secretAccessKey,
                     icon = MiuixIcons.Symbol.Lock.toImageVector(),
                     iconSize = 26.dp,
                     secret = true,
                 ) { draft.secretAccessKey = it },
                 RemoteField(
-                    label = "存储桶",
+                    label = L10n.get(R.string.bucket),
                     value = draft.bucket,
                     icon = ImageVector.vectorResource(R.drawable.ic_bucket),
                     onBlur = ::normalizeS3Name,
                 ) { draft.bucket = it },
                 RemoteField(
-                    label = "区域",
+                    label = L10n.get(R.string.region),
                     value = draft.region,
                     icon = MiuixIcons.Symbol.MapAlbum.toImageVector(),
                     iconSize = 26.dp,
@@ -167,7 +168,7 @@ internal fun S3BackupTab(
                     onBlur = ::normalizeS3Name,
                 ) { draft.region = it },
                 RemoteField(
-                    label = "备份路径",
+                    label = L10n.get(R.string.backup_path),
                     value = draft.folder,
                     icon = MiuixIcons.Symbol.Folder.toImageVector(),
                     iconSize = 26.dp,
@@ -180,8 +181,8 @@ internal fun S3BackupTab(
             SwitchPreference(
                 checked = settings.pathStyle,
                 onCheckedChange = onTogglePathStyle,
-                title = "路径风格地址",
-                summary = "桶名写在地址里，多数第三方服务需要，关闭则放进域名",
+                title = L10n.get(R.string.path_style_address),
+                summary = L10n.get(R.string.bucket_name_in_address_required_),
             )
         },
         onTest = onTest,
@@ -216,8 +217,8 @@ private fun RemoteBackupTab(
         }
         extraRows?.invoke()
         ArrowPreference(
-            title = "测试连接",
-            summary = if (busy) "正在连接" else null,
+            title = L10n.get(R.string.test_connection),
+            summary = if (busy) L10n.get(R.string.connecting) else null,
             enabled = !busy,
             onClick = onTest,
         )
@@ -233,9 +234,9 @@ private fun RemoteBackupTab(
     BackupFileSection(
         hint =
             when {
-                !summary.configured -> "还未配置账号信息"
+                !summary.configured -> L10n.get(R.string.account_information_not_configur)
                 list.error.isNotBlank() -> list.error
-                list.loading && list.files == null -> "正在读取…"
+                list.loading && list.files == null -> L10n.get(R.string.reading)
                 else -> null
             },
         files = list.files,
@@ -274,14 +275,14 @@ private fun RemoteFieldRow(field: RemoteField) {
     val trailingIcon: (@Composable () -> Unit)? =
         if (field.secret) {
             {
-                TooltipBox(text = if (revealed) "隐藏" else "显示") {
+                TooltipBox(text = if (revealed) L10n.get(R.string.hide) else L10n.get(R.string.show)) {
                     IconButton(
                         onClick = { revealed = !revealed },
                         modifier = Modifier.padding(end = 12.dp),
                     ) {
                         Icon(
                             painter = rememberSymbolPainter(if (revealed) MiuixIcons.Symbol.Show else MiuixIcons.Symbol.Hide),
-                            contentDescription = if (revealed) "隐藏" else "显示",
+                            contentDescription = if (revealed) L10n.get(R.string.hide) else L10n.get(R.string.show),
                         )
                     }
                 }

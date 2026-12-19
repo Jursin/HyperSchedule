@@ -32,12 +32,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
 import top.jursin.hyperschedule.schedule.formatMinutes
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.theme.useLargeScreenWindow
 import top.jursin.hyperschedule.ui.effect.LocalPageGlassBackdrop
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
@@ -60,9 +62,9 @@ fun ConfirmDialog(
     appBlur: Boolean,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
-    confirmText: String = "确定",
+    confirmText: String = L10n.get(R.string.ok),
     confirmEnabled: Boolean = true,
-    cancelText: String? = "取消",
+    cancelText: String? = L10n.get(R.string.cancel),
     destructive: Boolean = false,
     message: String? = null,
     summary: String? = null,
@@ -207,11 +209,11 @@ fun DiscardChangesDialog(
     onDiscard: () -> Unit,
 ) {
     ConfirmDialog(
-        title = "放弃修改",
-        message = "本次编辑尚未保存，返回后修改将丢失。",
+        title = L10n.get(R.string.discard_changes),
+        message = L10n.get(R.string.your_edits_are_not_saved_going_b),
         appBlur = appBlur,
         destructive = true,
-        confirmText = "放弃",
+        confirmText = L10n.get(R.string.discard),
         onDismiss = onDismiss,
         onConfirm = onDiscard,
     )
@@ -227,14 +229,14 @@ fun ConflictDialog(
     onOverwrite: () -> Unit,
 ) {
     ChoiceDialog(
-        title = "位置冲突",
+        title = L10n.get(R.string.position_conflict),
         appBlur = appBlur,
         onDismiss = onDismiss,
-        message = "目标位置已有课程，请选择操作",
+        message = L10n.get(R.string.target_position_already_has_a_co),
         choices =
             listOf(
-                DialogChoice(text = "交换", onClick = onSwap, enabled = canSwap),
-                DialogChoice(text = "覆盖", onClick = onOverwrite, destructive = true),
+                DialogChoice(text = L10n.get(R.string.swap), onClick = onSwap, enabled = canSwap),
+                DialogChoice(text = L10n.get(R.string.overwrite), onClick = onOverwrite, destructive = true),
             ),
     )
 }
@@ -258,7 +260,7 @@ fun TableNameDialog(
     ) {
         GlassTextField(
             state = nameInput,
-            label = "课表名称",
+            label = L10n.get(R.string.timetable_name),
             useLabelAsPlaceholder = true,
             lineLimits = TextFieldLineLimits.SingleLine,
             inputTransformation = maxLengthInput(20),
@@ -279,7 +281,7 @@ fun CreateTableDialog(
     val scope = rememberCoroutineScope()
     var creating by remember { mutableStateOf(false) }
     TableNameDialog(
-        title = "添加课表",
+        title = L10n.get(R.string.add_timetable),
         appBlur = appBlur,
         onDismiss = { if (!creating) onDismiss() },
         onConfirm = { name ->
@@ -290,7 +292,7 @@ fun CreateTableDialog(
                     .onSuccess(onCreated)
                     .onFailure {
                         creating = false
-                        context.toast("添加课表失败：${it.message ?: "未知错误"}")
+                        context.toast(L10n.get(R.string.failed_to_add_timetable_arg, it.message ?: "Unknown error"))
                         onFailed()
                     }
             }
@@ -326,7 +328,7 @@ fun ShareCodeDialog(
             modifier = Modifier.fillMaxWidth(),
         )
         if (busy) {
-            Text(text = "正在获取课表…", style = MiuixTheme.textStyles.body2)
+            Text(text = L10n.get(R.string.fetching_timetable), style = MiuixTheme.textStyles.body2)
         }
         error?.let {
             Text(
@@ -342,7 +344,7 @@ fun ShareCodeDialog(
 @Composable
 fun DialogDeleteAction(onClick: () -> Unit) {
     val haptics = rememberHaptics()
-    TooltipBox(text = "删除") {
+    TooltipBox(text = L10n.get(R.string.delete)) {
         IconButton(
             onClick = {
                 haptics.confirm()
@@ -351,7 +353,7 @@ fun DialogDeleteAction(onClick: () -> Unit) {
         ) {
             Icon(
                 painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-                contentDescription = "删除",
+                contentDescription = L10n.get(R.string.delete),
                 modifier = Modifier.size(24.dp),
                 tint = MiuixTheme.colorScheme.error,
             )
@@ -441,8 +443,8 @@ fun TimeRangeDialog(
     appBlur: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (start: String, end: String) -> Unit,
-    startLabel: String = "开始时间",
-    endLabel: String = "结束时间",
+    startLabel: String = L10n.get(R.string.start_time),
+    endLabel: String = L10n.get(R.string.end_time),
     durationMinutes: Int? = null,
     conflictRanges: List<Pair<Int, Int>> = emptyList(),
 ) {

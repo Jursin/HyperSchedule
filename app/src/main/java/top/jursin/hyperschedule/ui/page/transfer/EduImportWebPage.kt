@@ -41,6 +41,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.importer.edu.EduScriptRepository
 import top.jursin.hyperschedule.data.importer.edu.SchoolRepository
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
@@ -53,6 +54,7 @@ import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.ImportTablePickerDialog
 import top.jursin.hyperschedule.ui.component.TopBarIconButton
 import top.jursin.hyperschedule.ui.component.toast
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -132,10 +134,10 @@ fun EduImportWebPage(
             onCompleted = { tableId ->
                 if (!disposed.value) {
                     currentOnSwitchTable(tableId)
-                    context.toast("导入成功")
+                    context.toast(L10n.get(R.string.import_successful))
                     scope.launch {
                         if (repository.configOnce(tableId)?.semesterStartDate.isNullOrBlank()) {
-                            context.toast("请先设置开学日期", long = true)
+                            context.toast(L10n.get(R.string.please_set_semester_start_date_f), long = true)
                         }
                     }
                     currentOnImported()
@@ -259,7 +261,7 @@ fun EduImportWebPage(
 
     fun askTargetTable() {
         if (!pageReady) {
-            context.toast("页面正在加载，请稍候重试")
+            context.toast(L10n.get(R.string.page_is_loading_please_retry_lat))
             return
         }
         selectedTableId = currentTableId ?: tables.firstOrNull()?.table?.id
@@ -272,7 +274,7 @@ fun EduImportWebPage(
         scope.launch {
             val js = scriptRepository.script(school.resourceFolder, scriptName)
             if (js == null) {
-                context.toast("脚本获取失败")
+                context.toast(L10n.get(R.string.failed_to_get_script))
                 return@launch
             }
             // 脚本契约里通过 window.currentTableId 拿目标课表
@@ -288,8 +290,8 @@ fun EduImportWebPage(
                 scrollBehavior = scrollBehavior,
                 onBack = ::goBack,
                 actions = {
-                    TopBarIconButton(onClick = { if (!rendererGone) webView.reload() }, tooltip = "刷新") {
-                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh), contentDescription = "刷新")
+                    TopBarIconButton(onClick = { if (!rendererGone) webView.reload() }, tooltip = L10n.get(R.string.refresh)) {
+                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Refresh), contentDescription = L10n.get(R.string.refresh))
                     }
                 },
                 // 网页页用紧凑顶栏，把高度让给网页
@@ -301,7 +303,7 @@ fun EduImportWebPage(
             if (rendererGone) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        text = "网页渲染进程已退出，请返回重试",
+                        text = L10n.get(R.string.web_rendering_process_exited_ple),
                         style = MiuixTheme.textStyles.body1,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     )
@@ -326,20 +328,20 @@ fun EduImportWebPage(
                 ) {
                     GlassFab(
                         onClick = ::toggleDesktopMode,
-                        tooltip = if (desktopMode) "手机视图" else "电脑视图",
+                        tooltip = if (desktopMode) L10n.get(R.string.mobile_view) else L10n.get(R.string.desktop_view),
                         color = MiuixTheme.colorScheme.secondaryVariant,
                     ) {
                         Icon(
                             painter =
                                 rememberSymbolPainter(if (desktopMode) MiuixIcons.Symbol.PhoneBackupRestore else MiuixIcons.Symbol.PadDevice),
-                            contentDescription = if (desktopMode) "手机视图" else "电脑视图",
+                            contentDescription = if (desktopMode) L10n.get(R.string.mobile_view) else L10n.get(R.string.desktop_view),
                             modifier = Modifier.size(22.dp),
                             tint = MiuixTheme.colorScheme.onSecondaryVariant,
                         )
                     }
                     GlassFab(
                         onClick = ::askTargetTable,
-                        tooltip = "导入",
+                        tooltip = L10n.get(R.string.import_action),
                         color =
                             if (pageReady) {
                                 MiuixTheme.colorScheme.primary
@@ -349,7 +351,7 @@ fun EduImportWebPage(
                     ) {
                         Icon(
                             painter = rememberSymbolPainter(MiuixIcons.Symbol.Download),
-                            contentDescription = "导入课表",
+                            contentDescription = L10n.get(R.string.import_timetable),
                             modifier = Modifier.size(24.dp),
                             tint =
                                 if (pageReady) {
@@ -406,11 +408,11 @@ fun EduImportWebPage(
 
     alert?.let { data ->
         ConfirmDialog(
-            title = data.title.ifBlank { "提示" },
+            title = data.title.ifBlank { L10n.get(R.string.tip) },
             appBlur = appBlur,
             message = data.content,
-            confirmText = data.confirmText.ifBlank { "确定" },
-            cancelText = "取消",
+            confirmText = data.confirmText.ifBlank { L10n.get(R.string.ok) },
+            cancelText = L10n.get(R.string.cancel),
             onDismiss = {
                 alert = null
                 data.onResult(false)
@@ -424,7 +426,7 @@ fun EduImportWebPage(
 
     prompt?.let { data ->
         EduPromptDialog(
-            title = data.title.ifBlank { "请输入" },
+            title = data.title.ifBlank { L10n.get(R.string.please_enter) },
             tip = data.tip,
             initial = data.defaultText,
             appBlur = appBlur,
@@ -442,7 +444,7 @@ fun EduImportWebPage(
 
     selection?.let { data ->
         EduSelectionDialog(
-            title = data.title.ifBlank { "请选择" },
+            title = data.title.ifBlank { L10n.get(R.string.please_select) },
             items = data.items,
             defaultIndex = data.defaultIndex,
             appBlur = appBlur,
@@ -459,11 +461,11 @@ fun EduImportWebPage(
 
     sslError?.let { data ->
         ConfirmDialog(
-            title = "证书不受信任",
+            title = L10n.get(R.string.certificate_not_trusted),
             appBlur = appBlur,
-            message = "${data.failingUrl}\n\n该站点的证书校验未通过，继续访问可能不安全。",
-            confirmText = "继续访问",
-            cancelText = "取消",
+            message = L10n.get(R.string.arg_n_nthe_site_s_certificate_ve, data.failingUrl),
+            confirmText = L10n.get(R.string.continue_anyway),
+            cancelText = L10n.get(R.string.cancel),
             onDismiss = { data.onResult(false) },
             onConfirm = { data.onResult(true) },
         )

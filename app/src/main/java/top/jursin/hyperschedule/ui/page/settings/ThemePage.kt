@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.stringResource
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AccentColor
 import top.jursin.hyperschedule.data.local.PaletteStyle
 import top.jursin.hyperschedule.data.local.SettingsStore
@@ -18,6 +20,8 @@ import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
+import top.jursin.hyperschedule.ui.util.L10n
+import top.jursin.hyperschedule.ui.util.appLanguageOptions
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 
 @Composable
@@ -34,15 +38,27 @@ fun ThemePage(store: SettingsStore, onBack: () -> Unit) {
             AccentColor.entries.filter { it != AccentColor.Default }
         }
     }
-    PreferenceScreen(title = "外观与主题", appBlur = state.blur, onBack = onBack) {
-        PreferenceSection("颜色与主题") {
-            EnumDropdown("主题模式", ThemeMode.entries, state.themeMode, ThemeMode::title) { mode ->
+    PreferenceScreen(title = L10n.get(R.string.appearance_and_theme), appBlur = state.blur, onBack = onBack) {
+        PreferenceSection {
+            DropdownPreference(
+                title = stringResource(R.string.language),
+                items = appLanguageOptions.map { stringResource(it.labelRes) },
+                selectedIndex =
+                    appLanguageOptions.indexOfFirst { it.code == state.appLanguage }.takeIf { it >= 0 } ?: 0,
+                onSelectedIndexChange = { index ->
+                    store.update { settings -> settings.copy(appLanguage = appLanguageOptions[index].code) }
+                },
+            )
+        }
+
+        PreferenceSection(L10n.get(R.string.colors_and_theme)) {
+            EnumDropdown(L10n.get(R.string.theme_mode), ThemeMode.entries, state.themeMode, { L10n.get(it.titleRes) }) { mode ->
                 store.update { it.copy(themeMode = mode) }
             }
             SwitchPreference(
                 checked = state.useMonet,
                 onCheckedChange = { checked -> store.update { it.copy(useMonet = checked) } },
-                title = "Monet 取色",
+                title = L10n.get(R.string.monet_color),
             )
             AnimatedVisibility(
                 visible = state.useMonet,
@@ -50,37 +66,37 @@ fun ThemePage(store: SettingsStore, onBack: () -> Unit) {
                 exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
             ) {
                 Column {
-                    EnumDropdown("色彩风格", PaletteStyle.entries, state.paletteStyle, PaletteStyle::title) { style ->
+                    EnumDropdown(L10n.get(R.string.color_style), PaletteStyle.entries, state.paletteStyle, { L10n.get(it.titleRes) }) { style ->
                         store.update { it.copy(paletteStyle = style) }
                     }
-                    EnumDropdown("强调色", accents, state.accentColor, AccentColor::title) { accent ->
+                    EnumDropdown(L10n.get(R.string.accent_color), accents, state.accentColor, { L10n.get(it.titleRes) }) { accent ->
                         store.update { it.copy(accentColor = accent) }
                     }
                     SwitchPreference(
                         checked = state.pureBlack,
                         onCheckedChange = { checked -> store.update { it.copy(pureBlack = checked) } },
-                        title = "纯黑背景",
-                        summary = "深色模式下使用纯黑背景",
+                        title = L10n.get(R.string.pure_black_background),
+                        summary = L10n.get(R.string.use_pure_black_background_in_dar),
                     )
                 }
             }
         }
 
-        PreferenceSection("界面与效果") {
+        PreferenceSection(L10n.get(R.string.interface_and_effects)) {
             if (supportsBlur) {
                 SwitchPreference(
                     checked = state.blur,
                     onCheckedChange = { checked -> store.update { it.copy(blur = checked) } },
-                    title = "模糊效果",
-                    summary = "为应用启用模糊效果",
+                    title = L10n.get(R.string.blur_effect),
+                    summary = L10n.get(R.string.enable_blur_effect_for_the_app),
                 )
             }
             if (supportsPredictiveBack) {
                 SwitchPreference(
                     checked = state.predictiveBack,
                     onCheckedChange = { checked -> store.update { it.copy(predictiveBack = checked) } },
-                    title = "预测性返回动画",
-                    summary = "返回滑动前提前预览即将跳转至的界面",
+                    title = L10n.get(R.string.predictive_back_animation),
+                    summary = L10n.get(R.string.preview_the_upcoming_screen_befo),
                 )
             }
         }

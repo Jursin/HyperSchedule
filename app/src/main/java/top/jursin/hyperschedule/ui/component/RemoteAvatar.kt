@@ -25,10 +25,12 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.remote.AppHttp
 import top.jursin.hyperschedule.data.remote.AppUserAgent
 import top.jursin.hyperschedule.data.remote.readCapped
 import top.jursin.hyperschedule.theme.ContainerTintAlpha
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -85,6 +87,6 @@ private fun downloadAvatar(url: String): ImageBitmap {
         check(response.isSuccessful) { "HTTP ${response.code}" }
         val bytes = response.body.readCapped()
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-            ?: error("头像解码失败")
+            ?: error(L10n.get(R.string.avatar_decode_failed))
     }
 }

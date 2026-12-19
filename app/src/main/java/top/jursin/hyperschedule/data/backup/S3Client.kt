@@ -8,10 +8,12 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.xmlpull.v1.XmlPullParser
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.remote.AppHttp
 import top.jursin.hyperschedule.data.remote.AppUserAgent
 import top.jursin.hyperschedule.data.remote.readCapped
+import top.jursin.hyperschedule.ui.util.L10n
 import java.io.StringReader
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
@@ -59,7 +61,7 @@ class S3Client(
                 runCatching { request("GET", "", listQuery(maxKeys = 1)) }
                     .getOrElse { throw BackupException(networkMessage(it)) }
             if (!response.isSuccessful) throw BackupException(errorMessage(response))
-            "连接成功"
+            L10n.get(R.string.connected)
         }
 
     override suspend fun list(): List<BackupFile> =
@@ -114,16 +116,16 @@ class S3Client(
         val code = runCatching { parseErrorCode(response.text) }.getOrNull().orEmpty()
         return when {
             // 对象没了要单独说，否则用户会以为桶被删了
-            code == "NoSuchKey" -> "云端已经没有这份备份了"
-            response.code == 507 -> "云端空间已满"
+            code == "NoSuchKey" -> L10n.get(R.string.cloud_backup_gone)
+            response.code == 507 -> L10n.get(R.string.cloud_storage_full)
             response.code == 401 || response.code == 403 || code in AUTH_ERRORS ->
-                "认证失败，请检查访问密钥 ID、机密访问密钥与区域"
-            code == "NoSuchBucket" || response.code == 404 -> "存储桶 $bucket 不存在"
+                L10n.get(R.string.s3_auth_failed)
+            code == "NoSuchBucket" || response.code == 404 -> L10n.get(R.string.bucket_not_exist_arg, bucket)
             response.code == 301 || code == "PermanentRedirect" || code == "AuthorizationHeaderMalformed" ->
-                "区域不匹配，请检查区域设置"
-            code == "RequestTimeTooSkewed" -> "设备时间与服务器相差过大，请校准系统时间"
-            code.isNotEmpty() -> "服务器返回 ${response.code}（$code）"
-            else -> "服务器返回 ${response.code}"
+                L10n.get(R.string.region_mismatch)
+            code == "RequestTimeTooSkewed" -> L10n.get(R.string.device_time_skewed)
+            code.isNotEmpty() -> L10n.get(R.string.server_returned_arg_arg, response.code, code)
+            else -> L10n.get(R.string.server_returned_arg, response.code)
         }
     }
 
@@ -160,7 +162,7 @@ class S3Client(
                 }
                 parser.next()
             }
-        }.onFailure { AppLog.w("Backup", "S3 备份列表解析失败：${xml.take(200)}", it) }
+        }.onFailure { AppLog.w("Backup", "S3 backup list parse failed: ${xml.take(200)}", it) }
         return files to token
     }
 

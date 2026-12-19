@@ -1,10 +1,12 @@
 package top.jursin.hyperschedule.ui.page.settings.backup
 
 import androidx.compose.runtime.Composable
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.backup.BackupFile
 import top.jursin.hyperschedule.data.local.BackupSettings
 import top.jursin.hyperschedule.ui.component.pref.MultilineArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
+import top.jursin.hyperschedule.ui.util.L10n
 
 @Composable
 internal fun LocalBackupTab(
@@ -21,14 +23,14 @@ internal fun LocalBackupTab(
 ) {
     PreferenceSection {
         MultilineArrowPreference(
-            title = "备份路径",
-            summary = dirLabel.ifBlank { "点击选择备份文件夹" },
+            title = L10n.get(R.string.backup_path),
+            summary = dirLabel.ifBlank { L10n.get(R.string.tap_to_select_backup_folder) },
             onClick = onPickDir,
         )
         BackupActionsSection(
             stamp = backup.stamp,
             busy = busy,
-            blockedHint = if (dirUsable == false) "备份路径已失效，请重新选择" else null,
+            blockedHint = if (dirUsable == false) L10n.get(R.string.backup_path_is_no_longer_valid_p) else null,
             onBackupNow = onBackupNow,
             onToggleAuto = onToggleAuto,
             onKeepChange = onKeepChange,
@@ -37,8 +39,8 @@ internal fun LocalBackupTab(
     BackupFileSection(
         hint =
             when {
-                dirLabel.isBlank() -> "还未选择备份路径"
-                dirUsable == false -> "备份路径已失效（文件夹被删除或授权被系统回收），请重新选择"
+                dirLabel.isBlank() -> L10n.get(R.string.no_backup_path_selected)
+                dirUsable == false -> L10n.get(R.string.backup_path_is_no_longer_valid_f)
                 else -> null
             },
         files = files,

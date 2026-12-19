@@ -8,23 +8,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.SettingsStore
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
 import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.MAX_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.currentWeekOf
-import top.jursin.hyperschedule.schedule.formatDate
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.schedule.semesterStartMonday
 import top.jursin.hyperschedule.ui.component.DatePickerDialog
 import top.jursin.hyperschedule.ui.component.NumberPickerDialog
 import top.jursin.hyperschedule.ui.component.ValueLabel
+import top.jursin.hyperschedule.ui.component.localizedDate
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.state.CourseTableData
 import top.jursin.hyperschedule.ui.state.rememberToday
+import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDate
 
 @Composable
@@ -71,24 +73,24 @@ fun SettingsPage(
     val currentWeek = remember(startDate, today) { startDate?.let { currentWeekOf(it, today) } }
     val currentWeekLabel =
         when {
-            currentWeek == null -> "未设置"
-            currentWeek < 1 -> "未开学"
-            currentWeek > totalWeeks -> "学期已结束"
-            else -> "第${currentWeek}周"
+            currentWeek == null -> L10n.get(R.string.not_set)
+            currentWeek < 1 -> L10n.get(R.string.semester_not_started)
+            currentWeek > totalWeeks -> L10n.get(R.string.semester_ended)
+            else -> L10n.get(R.string.week_arg, currentWeek)
         }
 
     PreferenceScreen(
-        title = "设置",
+        title = L10n.get(R.string.settings),
         appBlur = state.blur,
         onBack = onBack,
     ) {
-        PreferenceSection("基本设置") {
+        PreferenceSection(L10n.get(R.string.basic_settings)) {
             ArrowPreference(
-                "开学日期",
+                L10n.get(R.string.semester_start_date),
                 endActions = {
                     startDate?.let {
-                        ValueLabel(formatDate(it))
-                    } ?: ValueLabel("未设置")
+                        ValueLabel(localizedDate(it))
+                    } ?: ValueLabel(L10n.get(R.string.not_set))
                 },
                 onClick = {
                     dateDraft = startDate ?: LocalDate.now()
@@ -96,7 +98,7 @@ fun SettingsPage(
                 },
             )
             ArrowPreference(
-                "当前周数",
+                L10n.get(R.string.current_week),
                 endActions = { ValueLabel(currentWeekLabel) },
                 onClick = {
                     weekDraft = currentWeek?.coerceIn(1, totalWeeks) ?: 1
@@ -104,16 +106,16 @@ fun SettingsPage(
                 },
             )
             ArrowPreference(
-                "本学期总周数",
-                endActions = { ValueLabel("共${totalWeeks}周") },
+                L10n.get(R.string.total_weeks_this_semester),
+                endActions = { ValueLabel(L10n.get(R.string.arg_weeks, totalWeeks)) },
                 onClick = {
                     totalWeeksDraft = totalWeeks
                     showTotalWeeksDialog = true
                 },
             )
             DropdownPreference(
-                title = "启动页面",
-                items = listOf("今日课程", "本周课程"),
+                title = L10n.get(R.string.launch_page),
+                items = listOf(L10n.get(R.string.today_courses), L10n.get(R.string.weekly_courses)),
                 selectedIndex = state.launchPage,
                 onSelectedIndexChange = { index ->
                     store.update { settings -> settings.copy(launchPage = index) }
@@ -121,31 +123,31 @@ fun SettingsPage(
             )
         }
 
-        PreferenceSection("数据管理") {
-            ArrowPreference("作息管理", onClick = onManageTimeTables)
-            ArrowPreference("课表管理", onClick = onManageTables)
-            ArrowPreference("课程管理", onClick = onManageCourses)
-            ArrowPreference("导入与导出", onClick = onOpenTransfer)
+        PreferenceSection(L10n.get(R.string.data_management)) {
+            ArrowPreference(L10n.get(R.string.schedule_management), onClick = onManageTimeTables)
+            ArrowPreference(L10n.get(R.string.timetable_management), onClick = onManageTables)
+            ArrowPreference(L10n.get(R.string.course_management), onClick = onManageCourses)
+            ArrowPreference(L10n.get(R.string.import_and_export), onClick = onOpenTransfer)
         }
 
-        PreferenceSection("高级功能") {
-            ArrowPreference("课程提醒", onClick = onOpenReminder)
-            ArrowPreference("节假日与调休", onClick = onOpenHoliday)
-            ArrowPreference("备份与恢复", onClick = onOpenBackup)
-            ArrowPreference("推送到手环", onClick = onOpenWearPush)
+        PreferenceSection(L10n.get(R.string.advanced_features)) {
+            ArrowPreference(L10n.get(R.string.class_reminders), onClick = onOpenReminder)
+            ArrowPreference(L10n.get(R.string.holidays_and_make_up_workdays), onClick = onOpenHoliday)
+            ArrowPreference(L10n.get(R.string.backup_and_restore), onClick = onOpenBackup)
+            ArrowPreference(L10n.get(R.string.push_to_band), onClick = onOpenWearPush)
         }
 
-        PreferenceSection("更多") {
-            ArrowPreference("外观与主题", onClick = onAppearanceClick)
-            ArrowPreference("更新", onClick = onUpdateClick)
-            ArrowPreference("日志", onClick = onOpenLog)
-            ArrowPreference("关于", onClick = onAboutClick)
+        PreferenceSection(L10n.get(R.string.more)) {
+            ArrowPreference(L10n.get(R.string.appearance_and_theme), onClick = onAppearanceClick)
+            ArrowPreference(L10n.get(R.string.update), onClick = onUpdateClick)
+            ArrowPreference(L10n.get(R.string.logs), onClick = onOpenLog)
+            ArrowPreference(L10n.get(R.string.about), onClick = onAboutClick)
         }
     }
 
     if (showStartDateDialog) {
         DatePickerDialog(
-            title = "开学日期",
+            title = L10n.get(R.string.semester_start_date),
             date = dateDraft,
             onDateChange = { dateDraft = it },
             appBlur = state.blur,
@@ -158,11 +160,11 @@ fun SettingsPage(
     }
     if (showCurrentWeekDialog) {
         NumberPickerDialog(
-            title = "当前周数",
+            title = L10n.get(R.string.current_week),
             value = weekDraft,
             onValueChange = { weekDraft = it },
             range = 1..totalWeeks,
-            label = { "第${it}周" },
+            label = { L10n.get(R.string.week_arg, it) },
             appBlur = state.blur,
             onDismiss = { showCurrentWeekDialog = false },
             onConfirm = {
@@ -175,11 +177,11 @@ fun SettingsPage(
     }
     if (showTotalWeeksDialog) {
         NumberPickerDialog(
-            title = "本学期总周数",
+            title = L10n.get(R.string.total_weeks_this_semester),
             value = totalWeeksDraft,
             onValueChange = { totalWeeksDraft = it },
             range = 1..MAX_TOTAL_WEEKS,
-            label = { "共${it}周" },
+            label = { L10n.get(R.string.arg_weeks, it) },
             appBlur = state.blur,
             onDismiss = { showTotalWeeksDialog = false },
             onConfirm = {

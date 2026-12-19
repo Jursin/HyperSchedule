@@ -55,6 +55,7 @@ import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.effect.LocalFabBackdrop
 import top.jursin.hyperschedule.ui.effect.captureForBlur
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
@@ -111,7 +112,7 @@ fun CourseManagePage(
     BackHandler(enabled = selecting) { selected = emptySet() }
 
     Scaffold(
-        topBar = { BlurredTopAppBar("课程管理", blurBackdrop, scrollBehavior, onBack = onBack) },
+        topBar = { BlurredTopAppBar(L10n.get(R.string.course_management), blurBackdrop, scrollBehavior, onBack = onBack) },
         floatingActionButton = {
             CompositionLocalProvider(LocalFabBackdrop provides blurBackdrop) {
                 Column(
@@ -121,12 +122,12 @@ fun CourseManagePage(
                     if (selecting) {
                         GlassFab(
                             onClick = { deleteConfirm = true },
-                            tooltip = "删除",
+                            tooltip = L10n.get(R.string.delete),
                             color = MiuixTheme.colorScheme.error,
                         ) {
                             Icon(
                                 painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-                                contentDescription = "删除",
+                                contentDescription = L10n.get(R.string.delete),
                                 tint = MiuixTheme.colorScheme.onError,
                             )
                         }
@@ -134,7 +135,7 @@ fun CourseManagePage(
                     if (selecting || groups.size < 30) {
                         GlassFab(
                             onClick = { if (selecting) selected = emptySet() else onAddCourse() },
-                            tooltip = if (selecting) "取消" else "添加",
+                            tooltip = if (selecting) L10n.get(R.string.cancel) else L10n.get(R.string.add),
                             color =
                                 if (selecting) {
                                     MiuixTheme.colorScheme.secondaryVariant
@@ -144,7 +145,7 @@ fun CourseManagePage(
                         ) {
                             Icon(
                                 painter = rememberSymbolPainter(if (selecting) MiuixIcons.Symbol.Close1 else MiuixIcons.Symbol.Add),
-                                contentDescription = if (selecting) "取消选择" else "添加课程",
+                                contentDescription = if (selecting) L10n.get(R.string.cancel_selection) else L10n.get(R.string.add_course),
                                 tint =
                                     if (selecting) {
                                         MiuixTheme.colorScheme.onSecondaryVariant
@@ -169,13 +170,13 @@ fun CourseManagePage(
                 verticalArrangement = Arrangement.Center,
             ) {
                 HintText(
-                    text = "暂无课程",
+                    text = L10n.get(R.string.no_courses),
                     style = MiuixTheme.textStyles.headline1,
                     fontWeight = FontWeight.Medium,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 HintText(
-                    text = "点击右下角添加课程",
+                    text = L10n.get(R.string.tap_the_bottom_right_button_to_a),
                     style = MiuixTheme.textStyles.body2,
                 )
             }
@@ -205,7 +206,7 @@ fun CourseManagePage(
                     )
                 }
                 item(span = StaggeredGridItemSpan.FullLine, key = "courseCount") {
-                    CenteredPill(text = "共${groups.size}门课程")
+                    CenteredPill(text = L10n.get(R.string.arg_courses, groups.size))
                 }
             }
         }
@@ -213,10 +214,10 @@ fun CourseManagePage(
 
     if (deleteConfirm) {
         ConfirmDialog(
-            title = "删除课程",
+            title = L10n.get(R.string.delete_course),
             appBlur = appBlur,
-            message = "选中的${selected.size}门课程删除后无法恢复，确定删除？",
-            confirmText = "删除",
+            message = L10n.get(R.string.arg_selected_courses_cannot_be_r, selected.size),
+            confirmText = L10n.get(R.string.delete),
             destructive = true,
             onDismiss = { deleteConfirm = false },
             onConfirm = {
@@ -271,7 +272,7 @@ private fun CourseManageCard(
                     if (slotCount > 1) {
                         Spacer(modifier = Modifier.width(6.dp))
                         SmallBadge(
-                            text = "${slotCount}个时段",
+                            text = L10n.get(R.string.arg_slots, slotCount),
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             containerColor = color.copy(alpha = CourseTintAlpha),
                         )
@@ -283,7 +284,7 @@ private fun CourseManageCard(
                 }
                 if (credit != null) {
                     Spacer(modifier = Modifier.height(if (teacher.isNotBlank()) 4.dp else 10.dp))
-                    MetaRow(icon = ImageVector.vectorResource(R.drawable.ic_award_star), text = "${formatCredit(credit)}学分")
+                    MetaRow(icon = ImageVector.vectorResource(R.drawable.ic_award_star), text = L10n.get(R.string.arg_credits, formatCredit(credit)))
                 }
             }
         }

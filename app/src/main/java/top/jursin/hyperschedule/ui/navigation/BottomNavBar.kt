@@ -14,8 +14,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.ui.effect.glassStyle
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.TooltipBox
@@ -36,14 +38,18 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal data class Tab(val label: String, val icon: ImageVector)
 
+internal const val TAB_COUNT = 2
+
 /** 分页 tab */
-internal val tabs =
+@Composable
+internal fun tabs() =
     listOf(
-        Tab("今日课程", MiuixIcons.Symbol.Months.toImageVector()),
-        Tab("本周课程", MiuixIcons.Symbol.Years.toImageVector()),
+        Tab(stringResource(R.string.today_courses), MiuixIcons.Symbol.Months.toImageVector()),
+        Tab(stringResource(R.string.weekly_courses), MiuixIcons.Symbol.Years.toImageVector()),
     )
 
-internal val settingsTab = Tab("设置", MiuixIcons.Symbol.Settings.toImageVector())
+@Composable
+internal fun settingsTab() = Tab(stringResource(R.string.settings), MiuixIcons.Symbol.Settings.toImageVector())
 
 /** 底栏尺寸与间距 */
 private object NavBarMetrics {
@@ -84,6 +90,7 @@ internal fun BottomNavBar(
     modifier: Modifier = Modifier,
 ) {
     val materialStyle = glassStyle()
+    val settings = settingsTab()
     BoxWithConstraints(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center,
@@ -91,19 +98,19 @@ internal fun BottomNavBar(
         // 每个 tab 一个固定宽度，整组按内容宽度居中，屏幕窄到装不下时收窄到可用宽度
         val groupWidth =
             (
-                NavBarMetrics.itemWidth * tabs.size +
+                NavBarMetrics.itemWidth * TAB_COUNT +
                     GlassNavigationBarDefaults.ActionSpacing +
                     NavBarMetrics.settingsSize
                 ).coerceAtMost((maxWidth - NavBarMetrics.sideMargin * 2).coerceAtLeast(0.dp))
         GlassNavigationBar(
-            items = tabs.map { GlassNavigationItem(it.icon, it.label) },
+            items = tabs().map { GlassNavigationItem(it.icon, it.label) },
             selectedIndex = targetPage.value,
             onSelect = onSelect,
             backdrop = blurBackdrop,
             modifier = Modifier.width(groupWidth),
             style = materialStyle,
             trailingAction = {
-                TooltipBox(text = settingsTab.label) {
+                TooltipBox(text = settings.label) {
                     GlassIconButton(
                         onClick = onOpenSettings,
                         modifier = Modifier.settingsNavSource(),
@@ -115,8 +122,8 @@ internal fun BottomNavBar(
                         size = NavBarMetrics.settingsSize,
                     ) {
                         Icon(
-                            imageVector = settingsTab.icon,
-                            contentDescription = settingsTab.label,
+                            imageVector = settings.icon,
+                            contentDescription = settings.label,
                             modifier = Modifier.size(26.dp),
                             tint = MiuixTheme.colorScheme.onSurface,
                         )
@@ -137,9 +144,11 @@ internal fun SideNavBar(
     state: GlassNavigationRailState,
     modifier: Modifier = Modifier,
 ) {
+    val tabs = tabs()
+    val settings = settingsTab()
     GlassNavigationRail(
         items = tabs.map { GlassNavigationItem(it.icon, it.label) },
-        secondaryItems = listOf(GlassNavigationItem(settingsTab.icon, settingsTab.label)),
+        secondaryItems = listOf(GlassNavigationItem(settings.icon, settings.label)),
         selectedIndex = selectedPage,
         onSelect = { index -> if (index >= tabs.size) onOpenSettings() else onSelect(index) },
         backdrop = blurBackdrop,

@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.importer.share.ShareCodeImport
 import top.jursin.hyperschedule.data.importer.share.ShareCodePayload
 import top.jursin.hyperschedule.data.importer.share.ShareCodeSource
@@ -30,6 +31,7 @@ import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.toast
 import top.jursin.hyperschedule.ui.state.CourseTableData
+import top.jursin.hyperschedule.ui.util.L10n
 
 /** 文件导入来源，决定用哪个解析器 */
 private enum class ImportSource {
@@ -114,14 +116,14 @@ internal fun ImportTab(
                         } else {
                             val head = warnings.take(2).joinToString("；")
                             val tail = if (warnings.size > 2) "…" else ""
-                            "，跳过${warnings.size}门（$head$tail）"
+                            L10n.get(R.string.skipped_arg_arg_arg, warnings.size, head, tail)
                         }
-                    context.toast("已导入${count}门课程$skipped", long = true)
+                    context.toast(L10n.get(R.string.imported_arg_courses_arg, count, skipped), long = true)
                     if (repository.configOnce(tableId)?.semesterStartDate.isNullOrBlank()) {
-                        context.toast("请先设置开学日期", long = true)
+                        context.toast(L10n.get(R.string.please_set_semester_start_date_f), long = true)
                     }
                 },
-                onFailure = { context.toast("导入失败：${it.message ?: "内容格式不正确"}", long = true) },
+                onFailure = { context.toast(L10n.get(R.string.import_failed_arg, it.message ?: "Invalid content format"), long = true) },
             )
         }
     }
@@ -141,7 +143,7 @@ internal fun ImportTab(
                     shareSource = null
                     askTargetTable(PendingImport.Share(payload))
                 },
-                onFailure = { shareError = it.message ?: "没有获取到课表数据" },
+                onFailure = { shareError = it.message ?: L10n.get(R.string.no_timetable_data_retrieved) },
             )
         }
     }
@@ -156,49 +158,49 @@ internal fun ImportTab(
                         context.contentResolver
                             .openInputStream(uri)
                             ?.use { it.readCapped().decodeToString() }
-                            ?: error("无法读取文件")
+                            ?: error(L10n.get(R.string.cannot_read_file))
                     }
                 }.fold(
                     onSuccess = { text ->
                         if (text.isBlank()) {
-                            context.toast("文件为空", long = true)
+                            context.toast(L10n.get(R.string.file_is_empty), long = true)
                         } else {
                             askTargetTable(PendingImport.File(source, text))
                         }
                     },
-                    onFailure = { context.toast("读取失败：${it.message ?: "无法读取文件"}", long = true) },
+                    onFailure = { context.toast(L10n.get(R.string.read_failed_arg, it.message ?: "Cannot read file"), long = true) },
                 )
             }
         }
 
     PreferenceSection {
         ArrowPreference(
-            title = "教务系统导入",
-            summary = "从学校教务系统抓取课表导入",
+            title = L10n.get(R.string.educational_system_import),
+            summary = L10n.get(R.string.fetch_timetable_from_school_educ),
             onClick = onOpenEduImport,
         )
     }
 
-    PreferenceSection("文件") {
+    PreferenceSection(L10n.get(R.string.file)) {
         ArrowPreference(
-            title = "JSON 文件导入",
-            summary = "从本应用/拾光课程表 JSON 文件导入",
+            title = L10n.get(R.string.json_file_import),
+            summary = L10n.get(R.string.import_from_this_app_shiguang_sc),
             onClick = {
                 launching = ImportSource.JSON
                 filePicker.launch(arrayOf("*/*"))
             },
         )
         ArrowPreference(
-            title = "ICS 文件导入",
-            summary = "从 ICS 日历文件导入",
+            title = L10n.get(R.string.ics_file_import),
+            summary = L10n.get(R.string.import_from_ics_calendar_file),
             onClick = {
                 launching = ImportSource.ICS
                 filePicker.launch(arrayOf("*/*"))
             },
         )
         ArrowPreference(
-            title = "CSES 格式文件导入",
-            summary = "从 CSES 格式课表文件导入",
+            title = L10n.get(R.string.cses_format_import),
+            summary = L10n.get(R.string.import_from_cses_format_timetabl),
             onClick = {
                 launching = ImportSource.CSES
                 filePicker.launch(arrayOf("*/*"))
@@ -206,11 +208,11 @@ internal fun ImportTab(
         )
     }
 
-    PreferenceSection("口令") {
+    PreferenceSection(L10n.get(R.string.shared_code)) {
         ShareCodeSource.entries.forEach { source ->
             ArrowPreference(
-                title = "${source.label}${source.codeName}导入",
-                summary = source.hint,
+                title = L10n.get(R.string.arg_arg_import, L10n.get(source.labelRes), L10n.get(source.codeNameRes)),
+                summary = L10n.get(source.hintRes),
                 onClick = {
                     shareError = null
                     shareSource = source
@@ -238,8 +240,8 @@ internal fun ImportTab(
 
     shareSource?.let { source ->
         ShareCodeDialog(
-            title = "${source.label}导入",
-            hint = source.hint,
+            title = L10n.get(R.string.arg_import, L10n.get(source.labelRes)),
+            hint = L10n.get(source.hintRes),
             appBlur = appBlur,
             busy = shareBusy,
             error = shareError,

@@ -10,10 +10,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.importer.CourseJson
 import top.jursin.hyperschedule.data.importer.CourseTableConfigJson
 import top.jursin.hyperschedule.data.importer.CourseTableJson
 import top.jursin.hyperschedule.data.importer.TimeSlotJson
+import top.jursin.hyperschedule.ui.util.L10n
 import java.security.SecureRandom
 
 internal object WakeUpShare {
@@ -67,13 +69,13 @@ internal object WakeUpShare {
         val response = ShareHttp.postForm(HOST + ANTISPAM_PATH, body, headers)
         val signB =
             extractSignB(runCatching { ShareJson.parseToJsonElement(response) }.getOrNull())
-                ?: throw IllegalStateException("WakeUp 服务没有返回签名数据")
+                ?: throw IllegalStateException(L10n.get(R.string.wakeup_no_sign_data))
 
         val decrypted =
             WakeUpCrypto.desDecrypt(WakeUpCrypto.nativeHexDecode(signB), "${rand10.take(5)}#G4".toByteArray())
         val text = decrypted.toString(Charsets.ISO_8859_1)
         if (text.length < 12 + RANDOM_LENGTH || !text.startsWith(rand10)) {
-            throw IllegalStateException("WakeUp 服务的签名校验没有通过")
+            throw IllegalStateException(L10n.get(R.string.wakeup_sign_failed))
         }
         // 前 12 字节是随机串与其后的填充，紧跟的 10 位才是 token
         return text.substring(12, 12 + RANDOM_LENGTH)
@@ -110,32 +112,32 @@ internal object WakeUpShare {
         val response = ShareHttp.postForm(HOST + SHARE_PATH, body, headers)
         val root =
             runCatching { ShareJson.parseToJsonElement(response).jsonObject }
-                .getOrElse { throw IllegalStateException("WakeUp 课表的返回格式无法识别") }
+                .getOrElse { throw IllegalStateException(L10n.get(R.string.wakeup_format_invalid)) }
         val payload = root["data"].let { if (it is JsonObject) it["data"] else it }
         val cipherText = (payload as? JsonPrimitive)?.contentOrNull
-        if (cipherText.isNullOrEmpty()) throw IllegalStateException("WakeUp 没有返回课表数据")
+        if (cipherText.isNullOrEmpty()) throw IllegalStateException(L10n.get(R.string.wakeup_no_data))
 
         val decrypted =
             runCatching {
                 WakeUpCrypto.rc4(WakeUpCrypto.base64Decode(cipherText), rc4Key.toByteArray()).decodeToString()
-            }.getOrElse { throw IllegalStateException("WakeUp 课表解密失败") }
+            }.getOrElse { throw IllegalStateException(L10n.get(R.string.wakeup_decrypt_failed)) }
         val shareData =
             runCatching {
                 ShareJson.parseToJsonElement(decrypted).jsonObject["shareData"]?.jsonPrimitive?.contentOrNull
             }.getOrNull()
-        return shareData?.takeIf { it.isNotBlank() } ?: throw IllegalStateException("分享口令无效或已过期")
+        return shareData?.takeIf { it.isNotBlank() } ?: throw IllegalStateException(L10n.get(R.string.share_token_expired))
     }
 
     /** 课表原文由 5 段 JSON 用换行分隔，逐段解析 */
     private fun parseShareData(raw: String): CourseTableJson {
         val parts = raw.trim().lines()
-        if (parts.size < 5) throw IllegalStateException("WakeUp 课表数据结构不完整")
+        if (parts.size < 5) throw IllegalStateException(L10n.get(R.string.wakeup_data_incomplete))
         fun <T> decode(
             index: Int,
             deserializer: DeserializationStrategy<T>,
         ): T =
             runCatching { ShareJson.decodeFromString(deserializer, parts[index]) }
-                .getOrElse { throw IllegalStateException("WakeUp 课表数据的第${index + 1}段无法解析") }
+                .getOrElse { throw IllegalStateException(L10n.get(R.string.wakeup_part_invalid, index + 1)) }
 
         val baseConfig = decode(0, BaseConfig.serializer())
         val rawSlots = decode(1, ListSerializer(RawSlot.serializer()))
@@ -168,7 +170,7 @@ internal object WakeUpShare {
                     customEndTime = normalizeTime(detail.endTime).takeIf { customTime },
                 )
             }
-        if (courses.isEmpty()) throw IllegalStateException("分享口令里没有课程数据")
+        if (courses.isEmpty()) throw IllegalStateException(L10n.get(R.string.share_token_no_course))
 
         val validNodes = uiConfig.nodes.nodeSet()
         val slots =

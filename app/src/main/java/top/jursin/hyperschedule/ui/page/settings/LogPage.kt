@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.local.LogKeep
 import top.jursin.hyperschedule.data.local.LogLevel
@@ -30,6 +31,7 @@ import top.jursin.hyperschedule.ui.component.pref.PreferenceItemSection
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.toast
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
@@ -72,34 +74,34 @@ fun LogPage(
             runCatching { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file) }
                 .getOrNull()
         if (uri == null) {
-            context.toast("分享失败")
+            context.toast(L10n.get(R.string.share_failed))
             return
         }
         val intent =
             Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "HyperSchedule 日志 ${file.logLabel()}")
+                putExtra(Intent.EXTRA_SUBJECT, L10n.get(R.string.hyperschedule_log_arg, file.logLabel()))
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
         runCatching {
-            context.startActivity(Intent.createChooser(intent, "分享日志").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }.onFailure { context.toast("分享失败：${it.message ?: "未知错误"}") }
+            context.startActivity(Intent.createChooser(intent, L10n.get(R.string.share_log)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.onFailure { context.toast(L10n.get(R.string.share_failed_arg, it.message ?: "Unknown error")) }
     }
 
     PreferenceScreen(
-        title = "日志",
+        title = L10n.get(R.string.logs),
         appBlur = appBlur,
         onBack = onBack,
         floatingActionButton = {
             GlassFab(
                 onClick = { showClearDialog = true },
-                tooltip = "清空",
+                tooltip = L10n.get(R.string.clear),
                 color = MiuixTheme.colorScheme.error,
             ) {
                 Icon(
                     painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-                    contentDescription = "清空日志",
+                    contentDescription = L10n.get(R.string.clear_logs),
                     tint = MiuixTheme.colorScheme.onPrimary,
                 )
             }
@@ -107,8 +109,8 @@ fun LogPage(
     ) {
         PreferenceSection {
             DropdownPreference(
-                title = "日志级别",
-                items = LogLevel.entries.map { it.title },
+                title = L10n.get(R.string.log_level),
+                items = LogLevel.entries.map { L10n.get(it.titleRes) },
                 selectedIndex = LogLevel.entries.indexOf(state.logLevel),
                 onSelectedIndexChange = { index ->
                     store.update { it.copy(logLevel = LogLevel.entries[index]) }
@@ -116,8 +118,8 @@ fun LogPage(
                 },
             )
             DropdownPreference(
-                title = "保留数量",
-                items = LogKeep.LABELS,
+                title = L10n.get(R.string.keep_count),
+                items = LogKeep.labels(),
                 selectedIndex = LogKeep.indexOf(state.logKeep),
                 onSelectedIndexChange = { index ->
                     store.update { it.copy(logKeep = LogKeep.OPTIONS[index]) }
@@ -127,7 +129,7 @@ fun LogPage(
             )
         }
 
-        PreferenceItemSection(title = "日志文件") {
+        PreferenceItemSection(title = L10n.get(R.string.log_files)) {
             if (files.isEmpty()) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -135,7 +137,7 @@ fun LogPage(
                     colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
                 ) {
                     HintText(
-                        text = "暂无日志文件",
+                        text = L10n.get(R.string.no_log_files),
                         modifier = Modifier.padding(16.dp),
                         style = MiuixTheme.textStyles.main,
                     )
@@ -162,12 +164,12 @@ fun LogPage(
                                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                 )
                             }
-                            TooltipBox(text = "分享") {
+                            TooltipBox(text = L10n.get(R.string.share)) {
                                 IconButton(onClick = { shareLog(file) }) {
-                                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Share), contentDescription = "分享日志")
+                                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Share), contentDescription = L10n.get(R.string.share_log))
                                 }
                             }
-                            TooltipBox(text = "删除") {
+                            TooltipBox(text = L10n.get(R.string.delete)) {
                                 IconButton(
                                     onClick = {
                                         deleteTarget = file
@@ -176,7 +178,7 @@ fun LogPage(
                                 ) {
                                     Icon(
                                         painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-                                        contentDescription = "删除日志",
+                                        contentDescription = L10n.get(R.string.delete_log),
                                         tint = MiuixTheme.colorScheme.error,
                                     )
                                 }
@@ -190,11 +192,11 @@ fun LogPage(
 
     ConfirmDialog(
         show = showClearDialog,
-        title = "清空日志",
-        message = "全部日志文件将被删除，确定清空？",
+        title = L10n.get(R.string.clear_logs),
+        message = L10n.get(R.string.all_log_files_will_be_deleted_cl),
         appBlur = appBlur,
         destructive = true,
-        confirmText = "清空",
+        confirmText = L10n.get(R.string.clear),
         onDismiss = { showClearDialog = false },
         onConfirm = {
             showClearDialog = false
@@ -205,11 +207,11 @@ fun LogPage(
 
     ConfirmDialog(
         show = showDeleteDialog,
-        title = "删除日志",
-        message = "「${deleteTarget?.logLabel().orEmpty()}」删除后无法恢复，确定删除？",
+        title = L10n.get(R.string.delete_log),
+        message = L10n.get(R.string.arg_cannot_be_recovered_after_de, deleteTarget?.logLabel().orEmpty()),
         appBlur = appBlur,
         destructive = true,
-        confirmText = "删除",
+        confirmText = L10n.get(R.string.delete),
         onDismiss = { showDeleteDialog = false },
         onConfirm = {
             deleteTarget?.let { runCatching { AppLog.delete(it) } }

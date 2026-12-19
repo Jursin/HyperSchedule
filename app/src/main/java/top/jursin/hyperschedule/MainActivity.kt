@@ -28,6 +28,7 @@ import top.jursin.hyperschedule.theme.AppTheme
 import top.jursin.hyperschedule.ui.navigation.MainScaffold
 import top.jursin.hyperschedule.ui.navigation.RootOverlayHost
 import top.jursin.hyperschedule.ui.page.settings.UpdateDialogs
+import top.jursin.hyperschedule.ui.util.AppLocaleProvider
 import top.jursin.hyperschedule.update.AppForeground
 import top.jursin.hyperschedule.update.proxyPrefix
 import java.time.LocalDate
@@ -39,9 +40,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         ShizukuAccess.init(applicationContext)
         enableEdgeToEdge(navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT))
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-        }
+        window.isNavigationBarContrastEnforced = false
         val graph = (application as HyperScheduleApp).graph
         setContent {
             CompositionLocalProvider(LocalAppGraph provides graph) {
@@ -94,20 +93,22 @@ class MainActivity : ComponentActivity() {
                     BackupAuto.runIfNeeded(applicationContext, store, graph.backup)
                 }
                 AppTheme(settings = settings) {
-                    RootOverlayHost {
-                        MainScaffold(
-                            appBlur = settings.blur,
-                            predictiveBackEnabled = settings.predictiveBack,
-                            initialPage = settings.launchPage,
-                            wallpaper = settings.wallpaper,
-                            wallpaperBlur = settings.wallpaperBlur,
-                            // 裁剪页存好图后把设置指向新文件，这时才能删旧图
-                            onWallpaperSaved = { path ->
-                                store.update { it.copy(wallpaper = path) }
-                                WallpaperStore.prune(applicationContext, path)
-                            },
-                        )
-                        UpdateDialogs(updateController, settings.blur)
+                    AppLocaleProvider(localeTag = settings.appLanguage) {
+                        RootOverlayHost {
+                            MainScaffold(
+                                appBlur = settings.blur,
+                                predictiveBackEnabled = settings.predictiveBack,
+                                initialPage = settings.launchPage,
+                                wallpaper = settings.wallpaper,
+                                wallpaperBlur = settings.wallpaperBlur,
+                                // 裁剪页存好图后把设置指向新文件，这时才能删旧图
+                                onWallpaperSaved = { path ->
+                                    store.update { it.copy(wallpaper = path) }
+                                    WallpaperStore.prune(applicationContext, path)
+                                },
+                            )
+                            UpdateDialogs(updateController, settings.blur)
+                        }
                     }
                 }
             }

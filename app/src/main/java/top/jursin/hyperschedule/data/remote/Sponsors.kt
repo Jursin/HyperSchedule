@@ -36,6 +36,6 @@ private val SponsorsJson =
 internal suspend fun fetchSponsors(): List<Sponsor> =
     withContext(Dispatchers.IO) {
         runCatching { SponsorsJson.decodeFromString<SponsorResponse>(httpGet(SponsorsUrl)).sponsors }
-            .onFailure { AppLog.w("Sponsor", "加载赞助名单失败", it) }
+            .onFailure { AppLog.w("Sponsor", "Failed to load sponsors", it) }
             .getOrDefault(emptyList())
     }

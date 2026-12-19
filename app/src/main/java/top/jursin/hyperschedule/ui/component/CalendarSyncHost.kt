@@ -11,7 +11,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.exporter.CalendarSync
+import top.jursin.hyperschedule.ui.util.L10n
 
 /** 长按 ICS 导出条目触发，[request] 打开确认弹窗 */
 @Stable
@@ -37,25 +39,25 @@ fun CalendarSyncHost(state: CalendarSyncState, appBlur: Boolean, tableId: String
         scope.launch {
             CalendarSync.sync(context, tableId).fold(
                 onSuccess = { count ->
-                    val text = if (count == 0) "课表里没有可同步的课程" else "已同步${count}节课到系统日历"
+                    val text = if (count == 0) L10n.get(R.string.no_courses_in_timetable_to_sync) else L10n.get(R.string.synced_arg_courses_to_system_cal, count)
                     context.toast(text)
                 },
-                onFailure = { context.toast("同步失败：${it.message ?: "无法写入日历"}") },
+                onFailure = { context.toast(L10n.get(R.string.sync_failed_arg, it.message ?: "Cannot write calendar")) },
             )
         }
     }
 
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
-            if (grants.values.all { it }) run() else context.toast("未授予日历权限")
+            if (grants.values.all { it }) run() else context.toast(L10n.get(R.string.calendar_permission_not_granted))
         }
 
     if (!state.visible) return
     ConfirmDialog(
-        title = "同步到系统日历",
-        message = "将课表写入到系统日历，重复同步会覆盖上一次的数据。",
+        title = L10n.get(R.string.sync_to_system_calendar),
+        message = L10n.get(R.string.write_timetable_to_system_calend),
         appBlur = appBlur,
-        confirmText = "同步",
+        confirmText = L10n.get(R.string.sync),
         onDismiss = { state.visible = false },
         onConfirm = {
             if (CalendarSync.hasPermission(context)) run() else permission.launch(CalendarSync.permissions)

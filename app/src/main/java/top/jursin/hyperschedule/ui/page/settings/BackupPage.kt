@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.backup.BackupDirs
 import top.jursin.hyperschedule.data.backup.BackupRepository
 import top.jursin.hyperschedule.data.local.BackupSettings
@@ -31,6 +32,7 @@ import top.jursin.hyperschedule.ui.page.settings.backup.openBackup
 import top.jursin.hyperschedule.ui.page.settings.backup.reload
 import top.jursin.hyperschedule.ui.page.settings.backup.test
 import top.jursin.hyperschedule.ui.page.settings.backup.upload
+import top.jursin.hyperschedule.ui.util.L10n
 import kotlin.time.Duration.Companion.milliseconds
 
 /** 备份与恢复页 */
@@ -67,7 +69,7 @@ fun BackupPage(
                     }
                     .getOrDefault(false)
             if (!granted) {
-                context.toast("无法持久访问该目录，请重新选择")
+                context.toast(L10n.get(R.string.cannot_access_this_directory_per))
                 actions.resumeAfterPick = false
                 return@rememberLauncherForActivityResult
             }
@@ -153,7 +155,7 @@ fun BackupPage(
     }
 
     PreferenceScreen(
-        title = "备份与恢复",
+        title = L10n.get(R.string.backup_and_restore),
         appBlur = appBlur,
         refreshing = actions.refreshing,
         onRefresh = actions::refreshCurrent,
@@ -166,7 +168,7 @@ fun BackupPage(
         },
         bottomContent = { backdrop ->
             JoinedGlassTabs(
-                tabs = listOf("本地", "WebDAV", "S3"),
+                tabs = listOf(L10n.get(R.string.local), "WebDAV", "S3"),
                 selectedIndex = actions.selectedTab,
                 onSelect = { actions.selectedTab = it },
                 modifier =

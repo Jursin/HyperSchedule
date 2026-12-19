@@ -5,8 +5,10 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.core.net.toUri
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.remote.readCapped
+import top.jursin.hyperschedule.ui.util.L10n
 import java.io.IOException
 
 data class BackupEntry(
@@ -45,9 +47,9 @@ private const val PATH_FORBIDDEN = "\\?#%*:\"<>|"
 internal fun backupFolderError(path: String): String? {
     if (path.isBlank()) return null
     val segments = path.trim('/').split('/')
-    if (segments.any { it.isEmpty() }) return "备份路径不能有连续的 /"
-    if (segments.any { it == "." || it == ".." }) return "备份路径不能包含 . 或 .."
-    if (path.any { it in PATH_FORBIDDEN || it.isISOControl() }) return "备份路径不能包含 \\ ? # % * : \" < > | 等字符"
+    if (segments.any { it.isEmpty() }) return L10n.get(R.string.backup_path_consecutive_slash)
+    if (segments.any { it == "." || it == ".." }) return L10n.get(R.string.backup_path_dot_segment)
+    if (path.any { it in PATH_FORBIDDEN || it.isISOControl() }) return L10n.get(R.string.backup_path_forbidden_chars)
     return null
 }
 
@@ -66,7 +68,6 @@ internal fun backupFolderSegments(folder: String): List<String> =
 /** 外部存储提供者与内部存储卷的标识，用来把 document id 还原成看得懂的路径 */
 private const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
 private const val INTERNAL_VOLUME = "primary:"
-private const val INTERNAL_VOLUME_LABEL = "内部存储"
 
 object BackupDirs {
 
@@ -81,12 +82,15 @@ object BackupDirs {
                         ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
                 }
                 .getOrNull()
+        // 英文系统下内部存储根名为 sdcard，统一改成本地化标签
+        val internalLabel = L10n.get(R.string.internal_storage)
+        val shownName = if (name == "sdcard" || name == "内部存储" || name == internalLabel) internalLabel else name
         val path = pathOf(treeUri)
         return when {
-            path != null -> if (name == BACKUP_FOLDER) path else "$path/$BACKUP_FOLDER"
-            name.isNullOrBlank() -> null
-            name == BACKUP_FOLDER -> name
-            else -> "$name/$BACKUP_FOLDER"
+            path != null -> if (shownName == BACKUP_FOLDER) path else "$path/$BACKUP_FOLDER"
+            shownName.isNullOrBlank() -> null
+            shownName == BACKUP_FOLDER -> shownName
+            else -> "$shownName/$BACKUP_FOLDER"
         }
     }
 
@@ -95,7 +99,8 @@ object BackupDirs {
         val documentId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull() ?: return null
         if (!documentId.startsWith(INTERNAL_VOLUME)) return null
         val relative = documentId.removePrefix(INTERNAL_VOLUME)
-        return if (relative.isBlank()) INTERNAL_VOLUME_LABEL else "$INTERNAL_VOLUME_LABEL/$relative"
+        val label = L10n.get(R.string.internal_storage)
+        return if (relative.isBlank()) label else "$label/$relative"
     }
 
     @Volatile private var lastInvalidReason: String? = null
@@ -114,16 +119,16 @@ object BackupDirs {
         }
         val uri =
             runCatching { location.toUri() }
-                .onFailure { warnOnce("备份目录位置无法解析", it) }
+                .onFailure { warnOnce("Cannot resolve backup directory location", it) }
                 .getOrNull() ?: return null
         if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
-            warnOnce("备份目录位置协议不受支持：${uri.scheme}")
+            warnOnce("Unsupported backup directory scheme: ${uri.scheme}")
             return null
         }
         // 展示名每次现算，存下来的旧值可能已不合适
-        val shown = labelOf(context, uri) ?: label.ifBlank { "已选择的文件夹" }
+        val shown = labelOf(context, uri) ?: label.ifBlank { L10n.get(R.string.selected_folder) }
         return runCatching { SafBackupDir(context, uri, shown) }
-            .onFailure { warnOnce("备份目录已失效，自动备份跳过", it) }
+            .onFailure { warnOnce("Backup directory is no longer valid, skipping auto backup", it) }
             .getOrNull().also { if (it != null) lastInvalidReason = null }
     }
 }
@@ -189,7 +194,7 @@ class SafBackupDir(
                             documentUri(rootDocId),
                             DocumentsContract.Document.MIME_TYPE_DIR,
                             BACKUP_FOLDER,
-                        ) ?: throw IOException("无法在所选目录下创建 $BACKUP_FOLDER")
+                        ) ?: throw IOException(L10n.get(R.string.cannot_create_in_selected_dir_arg, BACKUP_FOLDER))
                     DocumentsContract.getDocumentId(created)
                 }
         return id.also { folderDocId = it }
@@ -224,18 +229,18 @@ class SafBackupDir(
         fileId(tempName)?.let { runCatching { DocumentsContract.deleteDocument(resolver, documentUri(it)) } }
         val created =
             DocumentsContract.createDocument(resolver, documentUri(folder), "application/json", tempName)
-                ?: throw IOException("无法创建 $name")
+                ?: throw IOException(L10n.get(R.string.cannot_create_arg, name))
         var written = false
         try {
             resolver.openOutputStream(created)?.use { output ->
                 output.write(text.toByteArray(Charsets.UTF_8))
                 output.flush()
-            } ?: throw IOException("无法写入 $name")
+            } ?: throw IOException(L10n.get(R.string.cannot_write_arg, name))
             written = true
             // 新文件写完后再删旧备份，最后改成正式文件名
             fileId(name)?.let { DocumentsContract.deleteDocument(resolver, documentUri(it)) }
             if (DocumentsContract.renameDocument(resolver, created, name) == null) {
-                throw IOException("无法保存 $name，已保留临时文件")
+                throw IOException(L10n.get(R.string.cannot_save_temp_kept_arg, name))
             }
         } catch (e: Exception) {
             // 新文件还没写完才删临时文件，写完后就留着方便恢复
@@ -245,10 +250,10 @@ class SafBackupDir(
     }
 
     override fun read(name: String): String {
-        val id = fileId(name) ?: throw IOException("找不到 $name")
+        val id = fileId(name) ?: throw IOException(L10n.get(R.string.cannot_find_arg, name))
         return resolver.openInputStream(documentUri(id))?.use { input ->
             input.readCapped().toString(Charsets.UTF_8)
-        } ?: throw IOException("无法读取 $name")
+        } ?: throw IOException(L10n.get(R.string.cannot_read_arg, name))
     }
 
     override fun delete(name: String) {

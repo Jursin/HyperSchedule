@@ -16,6 +16,7 @@ import androidx.core.graphics.createBitmap
 import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.ReminderSettings
 import top.jursin.hyperschedule.data.local.SettingsStore
+import top.jursin.hyperschedule.ui.util.L10n
 import java.time.Duration
 import java.time.LocalDateTime
 import kotlin.math.ceil
@@ -27,10 +28,10 @@ internal object WidgetItemRenderer {
     private const val INFO_SIZE_SP = 12f
     private const val NOW_SIZE_DP = 12f
     private const val ENDED_ALPHA = 0.45f
-    private const val STATUS_NOT_STARTED = "未开始"
-    private const val STATUS_UPCOMING = "即将上课"
-    private const val STATUS_ONGOING = "正在上课"
-    private const val STATUS_ENDED = "已结束"
+    private val STATUS_NOT_STARTED get() = L10n.get(R.string.not_started)
+    private val STATUS_UPCOMING get() = L10n.get(R.string.class_starting_soon)
+    private val STATUS_ONGOING get() = L10n.get(R.string.class_in_progress)
+    private val STATUS_ENDED get() = L10n.get(R.string.class_ended)
 
     private val INFO_ROW_IDS = intArrayOf(R.id.widget_info_row0, R.id.widget_info_row1, R.id.widget_info_row2)
     private val INFO_ICON_IDS =
@@ -234,7 +235,7 @@ internal object WidgetItemRenderer {
     private fun widgetRemainingLabel(left: Duration): String {
         val minutes = ceil(left.seconds / 60.0).toInt().coerceAtLeast(1)
         val hours = minutes / 60
-        return if (hours == 0) "还剩${minutes}分钟" else "剩${hours}小时${minutes % 60}分钟"
+        return if (hours == 0) L10n.get(R.string.arg_min_left, minutes) else L10n.get(R.string.arg_hr_arg_min_left_2, hours, minutes % 60)
     }
 
     private fun fillFinished(

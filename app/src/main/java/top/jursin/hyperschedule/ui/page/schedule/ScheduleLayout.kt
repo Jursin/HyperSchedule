@@ -3,11 +3,13 @@ package top.jursin.hyperschedule.ui.page.schedule
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock
 import top.jursin.hyperschedule.data.db.entity.TimeTable
 import top.jursin.hyperschedule.schedule.SectionPeriod
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.schedule.sectionPeriodOf
+import top.jursin.hyperschedule.ui.util.L10n
 
 private const val FallbackSectionMinutes = 45
 
@@ -260,8 +262,8 @@ internal fun breakMarks(
         }
     }
     return buildList {
-        if (morningCount in 1 until count) add(BreakMark("午休", morningAt))
-        if (afternoonEnd in (morningCount + 1) until count) add(BreakMark("晚休", eveningAt))
+        if (morningCount in 1 until count) add(BreakMark(L10n.get(R.string.lunch_break), morningAt))
+        if (afternoonEnd in (morningCount + 1) until count) add(BreakMark(L10n.get(R.string.evening_break), eveningAt))
     }
 }
 

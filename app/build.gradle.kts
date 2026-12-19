@@ -102,9 +102,8 @@ android {
         }
     }
 
-    // 只保留中文与英文资源，其余语言不参与编译
     androidResources {
-        localeFilters += listOf("zh", "en")
+        localeFilters += listOf("zh", "b+zh+Hant", "zh-rTW", "zh-rHK", "en")
     }
 
     packaging {

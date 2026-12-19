@@ -33,7 +33,7 @@ class EduScriptRepository(
             val remote =
                 url?.let {
                     runCatching { httpGetGiteeRaw(it) }
-                        .onFailure { error -> AppLog.w("Edu", "远端脚本拉取失败，回落到本地：$scriptPath ${error.message.orEmpty()}") }
+                        .onFailure { error -> AppLog.w("Edu", "Remote script fetch failed, falling back to local: $scriptPath ${error.message.orEmpty()}") }
                         .getOrNull()
                 }
             when {
@@ -46,7 +46,7 @@ class EduScriptRepository(
                 else ->
                     assetScript("$EduScriptAssets/$resourceFolder/$scriptPath")
                         ?: run {
-                            AppLog.w("Edu", "脚本三级来源均不可用：$resourceFolder/$scriptPath")
+                            AppLog.w("Edu", "All three script sources unavailable: $resourceFolder/$scriptPath")
                             null
                         }
             }

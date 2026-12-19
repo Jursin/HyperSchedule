@@ -10,13 +10,18 @@ import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.currentWeekOf
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.ui.component.sectionLabel
+import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 internal object WidgetDataLoader {
     private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
-    private val weekDays = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
+    private fun weekDays() =
+    listOf(
+        L10n.get(R.string.mon), L10n.get(R.string.tue), L10n.get(R.string.wed),
+        L10n.get(R.string.thu), L10n.get(R.string.fri), L10n.get(R.string.sat), L10n.get(R.string.sun),
+    )
 
     suspend fun load(
         context: Context,
@@ -32,17 +37,17 @@ internal object WidgetDataLoader {
         val week = startDate?.let { currentWeekOf(it, today) }
         val weekLabel =
             when {
-                startDate == null -> "未设置开学日期"
-                week == null || week < 1 -> "未开学"
-                week > totalWeeks -> "学期已结束"
-                else -> "第${week}/${totalWeeks}周"
+                startDate == null -> L10n.get(R.string.semester_start_date_not_set)
+                week == null || week < 1 -> L10n.get(R.string.semester_not_started)
+                week > totalWeeks -> L10n.get(R.string.semester_ended)
+                else -> L10n.get(R.string.week_arg_arg, week, totalWeeks)
             }
 
         val courses = loadCourses(context, repository, tableId, palette, today, week, totalWeeks)
         val now = LocalDateTime.now()
         val focus = courses.indexOfFirst { it.end == null || it.end.isAfter(now) }
         return WidgetData(
-            dateLabel = "${today.monthValue}月${today.dayOfMonth}日 ${weekDays[today.dayOfWeek.value - 1]}",
+            dateLabel = L10n.get(R.string.arg_arg_arg, today.monthValue, today.dayOfMonth, weekDays()[today.dayOfWeek.value - 1]),
             weekLabel = weekLabel,
             courses = courses,
             focusIndex = if (focus >= 0) focus else courses.size,

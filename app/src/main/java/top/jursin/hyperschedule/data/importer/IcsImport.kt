@@ -1,5 +1,6 @@
 package top.jursin.hyperschedule.data.importer
 
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.TimeSlot
 import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.MAX_TOTAL_WEEKS
@@ -8,6 +9,7 @@ import top.jursin.hyperschedule.schedule.formatMinutes
 import top.jursin.hyperschedule.schedule.normalizeClock
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.schedule.semesterStartMonday
+import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -27,7 +29,7 @@ object IcsImport {
         slots: List<TimeSlot> = emptyList(),
     ): CourseTableJson {
         val events = readEvents(text)
-        require(events.isNotEmpty()) { "文件里没有找到课程事件" }
+        require(events.isNotEmpty()) { L10n.get(R.string.no_course_events_found) }
 
         val startMonday = resolveStartMonday(events)
         val grouped = LinkedHashMap<LessonKey, MutableList<IcsEvent>>()
@@ -48,7 +50,7 @@ object IcsImport {
                 )
             grouped.getOrPut(key) { mutableListOf() } += event.copy(week = week)
         }
-        require(grouped.isNotEmpty()) { "文件里的课程事件都不在有效学期范围内" }
+        require(grouped.isNotEmpty()) { L10n.get(R.string.course_events_out_of_semester) }
 
         val courses =
             grouped.map { [key, list] ->

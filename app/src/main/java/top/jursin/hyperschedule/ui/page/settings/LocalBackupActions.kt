@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.backup.BackupCleanupException
 import top.jursin.hyperschedule.data.backup.BackupDir
 import top.jursin.hyperschedule.data.backup.BackupDirs
@@ -31,6 +32,7 @@ import top.jursin.hyperschedule.ui.page.settings.backup.S3Draft
 import top.jursin.hyperschedule.ui.page.settings.backup.WebDavDraft
 import top.jursin.hyperschedule.ui.page.settings.backup.deleteBackup
 import top.jursin.hyperschedule.ui.page.settings.backup.reload
+import top.jursin.hyperschedule.ui.util.L10n
 
 /** 备份页的状态与业务动作 */
 internal class LocalBackupActions(
@@ -60,8 +62,8 @@ internal class LocalBackupActions(
     init {
         dav =
             RemoteAccount(
-                name = "云端",
-                hint = "请先填写服务器地址、用户名和密码",
+                name = L10n.get(R.string.cloud),
+                hint = L10n.get(R.string.please_enter_server_address_user),
                 list = davList,
                 draft = webDav,
                 configured = { store.state.webDav.configured },
@@ -74,8 +76,8 @@ internal class LocalBackupActions(
             )
         s3Account =
             RemoteAccount(
-                name = "对象存储",
-                hint = "请先填写端点、访问密钥 ID、机密访问密钥和存储桶",
+                name = L10n.get(R.string.object_storage),
+                hint = L10n.get(R.string.please_enter_endpoint_access_key),
                 list = s3List,
                 draft = s3,
                 configured = { store.state.s3.configured },
@@ -149,12 +151,12 @@ internal class LocalBackupActions(
             result.fold(
                 onSuccess = { migrated ->
                     when {
-                        migrated.failed > 0 -> context.toast("已迁移${migrated.moved}份备份，${migrated.failed}份未能迁移")
-                        migrated.moved > 0 -> context.toast("已迁移${migrated.moved}份备份")
+                        migrated.failed > 0 -> context.toast(L10n.get(R.string.migrated_arg_backups_arg_failed, migrated.moved, migrated.failed))
+                        migrated.moved > 0 -> context.toast(L10n.get(R.string.migrated_arg_backups, migrated.moved))
                         else -> Unit
                     }
                 },
-                onFailure = { context.toast("原路径读取失败，备份未迁移") },
+                onFailure = { context.toast(L10n.get(R.string.failed_to_read_original_path_bac)) },
             )
         }
     }
@@ -179,11 +181,11 @@ internal class LocalBackupActions(
             reload(target)
             saved.fold(
                 onSuccess = { name ->
-                    if (name == null) context.toast("内容与上次相同，未新增备份") else context.toast("已备份：$name")
+                    if (name == null) context.toast(L10n.get(R.string.content_unchanged_no_new_backup)) else context.toast(L10n.get(R.string.backed_up_arg, name))
                 },
                 onFailure = {
-                    val error = it.message ?: "无法写入文件"
-                    context.toast(if (it is BackupCleanupException) error else "备份失败：$error")
+                    val error = it.message ?: L10n.get(R.string.cannot_write_file)
+                    context.toast(if (it is BackupCleanupException) error else L10n.get(R.string.backup_failed_arg, error))
                 },
             )
         }
@@ -228,7 +230,7 @@ internal class LocalBackupActions(
             busy = false
             result.fold(
                 onSuccess = { restoreTarget = it },
-                onFailure = { context.toast(it.message ?: "读取备份失败") },
+                onFailure = { context.toast(it.message ?: L10n.get(R.string.failed_to_read_backup)) },
             )
         }
     }
@@ -259,15 +261,15 @@ internal class LocalBackupActions(
                 onSuccess = { restored ->
                     val text =
                         if (target.parsed.hasData) {
-                            "已恢复${restored.tableCount}张课表、${restored.courseCount}门课程"
+                            L10n.get(R.string.restored_arg_timetables_arg_cour, restored.tableCount, restored.courseCount)
                         } else {
-                            "已恢复设置，课表未变动"
+                            L10n.get(R.string.settings_restored_timetables_unc)
                         }
                     context.toast(text)
                 },
                 onFailure = { error ->
                     val reason = error.message
-                    if (reason.isNullOrBlank()) context.toast("数据未变动") else context.toast("恢复失败：$reason")
+                    if (reason.isNullOrBlank()) context.toast(L10n.get(R.string.data_unchanged)) else context.toast(L10n.get(R.string.restore_failed_arg, reason))
                 },
             )
         }
@@ -282,7 +284,7 @@ internal class LocalBackupActions(
                 val dir = currentDir() ?: return
                 scope.launch {
                     runCatching { repository.delete(dir, target.file.name) }
-                        .onFailure { context.toast(it.message ?: "删除失败") }
+                        .onFailure { context.toast(it.message ?: L10n.get(R.string.delete_failed)) }
                     reload(dir)
                 }
             }

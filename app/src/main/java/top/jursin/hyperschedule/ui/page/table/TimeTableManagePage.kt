@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.CourseTimeBinding
 import top.jursin.hyperschedule.data.repository.ScheduleOverview
 import top.jursin.hyperschedule.ui.component.ChoiceDialog
@@ -14,6 +15,7 @@ import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.SelectableEditRow
 import top.jursin.hyperschedule.ui.component.pref.PreferenceItemSection
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
@@ -38,10 +40,10 @@ internal fun DeleteConfirmDialog(
 ) {
     ConfirmDialog(
         title = title,
-        message = "「${name}」删除后无法恢复，确定删除？",
+        message = L10n.get(R.string.arg_cannot_be_recovered_after_de, name),
         appBlur = appBlur,
         destructive = true,
-        confirmText = "删除",
+        confirmText = L10n.get(R.string.delete),
         onDismiss = onDismiss,
         onConfirm = onConfirm,
     )
@@ -69,15 +71,15 @@ fun TimeTableManagePage(
             overview?.combos.orEmpty().size
 
     PreferenceScreen(
-        title = "作息管理",
+        title = L10n.get(R.string.schedule_management),
         appBlur = appBlur,
         onBack = onBack,
         floatingActionButton = {
             if (scheduleCount < 20) {
-                GlassFab(onClick = { showAddDialog = true }, tooltip = "添加") {
+                GlassFab(onClick = { showAddDialog = true }, tooltip = L10n.get(R.string.add)) {
                     Icon(
                         painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
-                        contentDescription = "添加作息",
+                        contentDescription = L10n.get(R.string.add_schedule),
                         tint = MiuixTheme.colorScheme.onPrimary,
                     )
                 }
@@ -89,10 +91,10 @@ fun TimeTableManagePage(
         val courseTableId = overview.exclusive?.id.orEmpty()
 
         overview.exclusive?.let { exclusive ->
-            PreferenceItemSection("专属作息") {
+            PreferenceItemSection(L10n.get(R.string.exclusive_schedule)) {
                 SelectableEditRow(
-                    title = "专属作息",
-                    summary = "共${overview.slotCounts[exclusive.id] ?: 0}节",
+                    title = L10n.get(R.string.exclusive_schedule),
+                    summary = L10n.get(R.string.arg_slots_4, overview.slotCounts[exclusive.id] ?: 0),
                     selected = overview.isActive(CourseTimeBinding.TARGET_SINGLE, exclusive.id, courseTableId),
                     onSelect = { onBind(CourseTimeBinding.TARGET_SINGLE, exclusive.id) },
                     onEdit = { onOpenPlan(exclusive.id) },
@@ -102,12 +104,12 @@ fun TimeTableManagePage(
         }
 
         if (overview.publics.isNotEmpty()) {
-            PreferenceItemSection("公共作息") {
+            PreferenceItemSection(L10n.get(R.string.public_schedule)) {
                 overview.publics.forEach { plan ->
-                    val title = plan.name.orEmpty().ifBlank { "未命名" }
+                    val title = plan.name.orEmpty().ifBlank { L10n.get(R.string.untitled) }
                     SelectableEditRow(
                         title = title,
-                        summary = "共${overview.slotCounts[plan.id] ?: 0}节",
+                        summary = L10n.get(R.string.arg_slots_5, overview.slotCounts[plan.id] ?: 0),
                         selected = overview.isActive(CourseTimeBinding.TARGET_SINGLE, plan.id, courseTableId),
                         onSelect = { onBind(CourseTimeBinding.TARGET_SINGLE, plan.id) },
                         onEdit = { onOpenPlan(plan.id) },
@@ -118,12 +120,12 @@ fun TimeTableManagePage(
         }
 
         if (overview.combos.isNotEmpty()) {
-            PreferenceItemSection("组合作息") {
+            PreferenceItemSection(L10n.get(R.string.combo_schedule)) {
                 overview.combos.forEach { combo ->
-                    val title = combo.name.ifBlank { "未命名" }
+                    val title = combo.name.ifBlank { L10n.get(R.string.untitled) }
                     SelectableEditRow(
                         title = title,
-                        summary = "${overview.ruleCounts[combo.id] ?: 0}条切换规则",
+                        summary = L10n.get(R.string.arg_switch_rules, overview.ruleCounts[combo.id] ?: 0),
                         selected = overview.isActive(CourseTimeBinding.TARGET_COMBO, combo.id, courseTableId),
                         onSelect = { onBind(CourseTimeBinding.TARGET_COMBO, combo.id) },
                         onEdit = { onOpenCombo(combo.id) },
@@ -136,20 +138,20 @@ fun TimeTableManagePage(
 
     if (showAddDialog) {
         ChoiceDialog(
-            title = "添加作息",
+            title = L10n.get(R.string.add_schedule),
             appBlur = appBlur,
             onDismiss = { showAddDialog = false },
             choices =
                 listOf(
-                    DialogChoice(text = "公共作息", onClick = onCreatePublic),
-                    DialogChoice(text = "组合作息", onClick = onCreateCombo),
+                    DialogChoice(text = L10n.get(R.string.public_schedule), onClick = onCreatePublic),
+                    DialogChoice(text = L10n.get(R.string.combo_schedule), onClick = onCreateCombo),
                 ),
         )
     }
 
     pendingDelete?.let { target ->
         DeleteConfirmDialog(
-            title = if (target.isCombo) "删除组合作息" else "删除公共作息",
+            title = if (target.isCombo) L10n.get(R.string.delete_combo_schedule) else L10n.get(R.string.delete_public_schedule),
             name = target.name,
             appBlur = appBlur,
             onDismiss = { pendingDelete = null },

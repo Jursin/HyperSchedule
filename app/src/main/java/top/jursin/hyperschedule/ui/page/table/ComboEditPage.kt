@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.TimeTable
 import top.jursin.hyperschedule.data.db.entity.TimeTableComboRule
 import top.jursin.hyperschedule.data.repository.ComboDetail
@@ -29,7 +30,6 @@ import top.jursin.hyperschedule.data.repository.loadCombo
 import top.jursin.hyperschedule.data.repository.newComboDraft
 import top.jursin.hyperschedule.data.repository.publicSchedulesOnce
 import top.jursin.hyperschedule.data.repository.saveCombo
-import top.jursin.hyperschedule.schedule.formatDate
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.component.AddFab
@@ -38,14 +38,16 @@ import top.jursin.hyperschedule.ui.component.LoadingPlaceholder
 import top.jursin.hyperschedule.ui.component.SaveFab
 import top.jursin.hyperschedule.ui.component.ValueLabel
 import top.jursin.hyperschedule.ui.component.WideActionButton
+import top.jursin.hyperschedule.ui.component.localizedDate
 import top.jursin.hyperschedule.ui.component.maxLengthInput
-import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.rememberEditBackGuard
+import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.toast
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Delete
@@ -164,7 +166,7 @@ private fun ComboEditContent(
     val onSave: () -> Unit = {
         if (canSave) {
             if (rulesOverlap(rules)) {
-                context.toast("存在日期重叠的切换规则")
+                context.toast(L10n.get(R.string.overlapping_switch_rules_exist))
             } else {
                 val sorted = rules.sortedBy { it.startDate }
                 scope.launch {
@@ -172,7 +174,7 @@ private fun ComboEditContent(
                         combo = detail.combo.copy(name = nameInput.text.toString().trim(), baseTimeTableId = baseId),
                         rules = sorted.map { it.copy(comboId = detail.combo.id) },
                     )
-                    context.toast("已保存")
+                    context.toast(L10n.get(R.string.saved))
                     onBack()
                 }
             }
@@ -180,7 +182,7 @@ private fun ComboEditContent(
     }
 
     PreferenceScreen(
-        title = if (isNew) "添加组合作息" else "编辑组合作息",
+        title = if (isNew) L10n.get(R.string.add_combo_schedule) else L10n.get(R.string.edit_combo_schedule),
         appBlur = appBlur,
         onBack = requestBack,
         floatingActionButton = {
@@ -190,7 +192,7 @@ private fun ComboEditContent(
             ) {
                 AddFab(
                     enabled = publics.isNotEmpty(),
-                    description = "添加规则",
+                    description = L10n.get(R.string.add_rule),
                     onClick = ::addRule,
                 )
                 SaveFab(canSave = canSave, onClick = onSave)
@@ -199,7 +201,7 @@ private fun ComboEditContent(
     ) {
         TextField(
             state = nameInput,
-            label = "组合作息名称",
+            label = L10n.get(R.string.combo_schedule_name),
             lineLimits = TextFieldLineLimits.SingleLine,
             inputTransformation = maxLengthInput(20),
             textStyle = MiuixTheme.textStyles.main.copy(fontWeight = FontWeight.Medium),
@@ -207,15 +209,15 @@ private fun ComboEditContent(
         )
 
         val baseOptions =
-            remember(publics) {
-                listOf("专属作息") + publics.map { it.name.orEmpty().ifBlank { "未命名" } }
+            remember(publics, L10n.revision) {
+                listOf(L10n.get(R.string.exclusive_schedule)) + publics.map { it.name.orEmpty().ifBlank { L10n.get(R.string.untitled) } }
             }
-        val targetOptions = remember(publics) { publics.map { it.name.orEmpty().ifBlank { "未命名" } } }
+        val targetOptions = remember(publics, L10n.revision) { publics.map { it.name.orEmpty().ifBlank { L10n.get(R.string.untitled) } } }
 
         PreferenceSection {
             DropdownPreference(
-                title = "基准作息",
-                summary = "规则都不匹配时的回退作息",
+                title = L10n.get(R.string.base_schedule),
+                summary = L10n.get(R.string.fallback_schedule_when_no_rules_),
                 items = baseOptions,
                 selectedIndex = publics.indexOfFirst { it.id == baseId } + 1,
                 onSelectedIndexChange = { index ->
@@ -226,10 +228,10 @@ private fun ComboEditContent(
 
         val noTarget = targetOptions.isEmpty()
         rules.forEachIndexed { index, rule ->
-            PreferenceSection("切换规则${index + 1}") {
+            PreferenceSection(L10n.get(R.string.switch_rule_arg, index + 1)) {
                 DropdownPreference(
-                    title = "目标作息",
-                    items = if (noTarget) listOf("请先创建公共作息") else targetOptions,
+                    title = L10n.get(R.string.target_schedule),
+                    items = if (noTarget) listOf(L10n.get(R.string.please_create_a_public_schedule_)) else targetOptions,
                     selectedIndex = publics.indexOfFirst { it.id == rule.targetTimeTableId }.coerceAtLeast(0),
                     enabled = !noTarget,
                     onSelectedIndexChange = { selected ->
@@ -239,8 +241,8 @@ private fun ComboEditContent(
                     },
                 )
                 ArrowPreference(
-                    title = "开始日期",
-                    endActions = { ValueLabel(formatDate(dateOfOrToday(rule.startDate)), Modifier.padding(start = 8.dp)) },
+                    title = L10n.get(R.string.start_date),
+                    endActions = { ValueLabel(localizedDate(dateOfOrToday(rule.startDate)), Modifier.padding(start = 8.dp)) },
                     onClick = {
                         dateRuleIndex = index
                         dateIsStart = true
@@ -248,8 +250,8 @@ private fun ComboEditContent(
                     },
                 )
                 ArrowPreference(
-                    title = "结束日期",
-                    endActions = { ValueLabel(formatDate(dateOfOrToday(rule.endDate)), Modifier.padding(start = 8.dp)) },
+                    title = L10n.get(R.string.end_date),
+                    endActions = { ValueLabel(localizedDate(dateOfOrToday(rule.endDate)), Modifier.padding(start = 8.dp)) },
                     onClick = {
                         dateRuleIndex = index
                         dateIsStart = false
@@ -259,7 +261,7 @@ private fun ComboEditContent(
             }
             if (rules.size > 1) {
                 WideActionButton(
-                    text = "删除",
+                    text = L10n.get(R.string.delete),
                     icon = MiuixIcons.Symbol.Delete.toImageVector(),
                     onClick = {
                         haptics.confirm()
@@ -275,7 +277,7 @@ private fun ComboEditContent(
         val startDate = parseDateOrNull(rules[dateRuleIndex].startDate)
         val endDate = parseDateOrNull(rules[dateRuleIndex].endDate)
         DatePickerDialog(
-            title = if (dateIsStart) "开始日期" else "结束日期",
+            title = if (dateIsStart) L10n.get(R.string.start_date) else L10n.get(R.string.end_date),
             date = dateDraft,
             onDateChange = { dateDraft = it },
             appBlur = appBlur,

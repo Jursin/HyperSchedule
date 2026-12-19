@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.local.SettingsStore
+import top.jursin.hyperschedule.ui.util.L10n
 import top.jursin.hyperschedule.widget.WidgetDataObserver
 
 class HyperScheduleApp : Application() {
@@ -14,6 +15,7 @@ class HyperScheduleApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        L10n.bind(this)
         AppLog.init(this, SettingsStore.get(this))
         graph = AppGraph(this)
         WidgetDataObserver.start(this)

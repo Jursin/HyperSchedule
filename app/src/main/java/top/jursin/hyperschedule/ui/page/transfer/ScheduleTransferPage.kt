@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.ReminderSettings
 import top.jursin.hyperschedule.data.repository.HolidayRepository
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
@@ -12,6 +13,7 @@ import top.jursin.hyperschedule.data.repository.TableSummary
 import top.jursin.hyperschedule.ui.component.JoinedGlassTabs
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.state.CourseTableData
+import top.jursin.hyperschedule.ui.util.L10n
 
 private const val TAB_IMPORT = 0
 
@@ -31,9 +33,9 @@ fun ScheduleTransferPage(
 ) {
     var selectedTab by remember { mutableIntStateOf(TAB_IMPORT) }
 
-    PreferenceScreen(title = "导入与导出", appBlur = appBlur, onBack = onBack) {
+    PreferenceScreen(title = L10n.get(R.string.import_and_export), appBlur = appBlur, onBack = onBack) {
         JoinedGlassTabs(
-            tabs = listOf("导入", "导出"),
+            tabs = listOf(L10n.get(R.string.import_action), L10n.get(R.string.export)),
             selectedIndex = selectedTab,
             onSelect = { selectedTab = it },
         )

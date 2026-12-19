@@ -28,4 +28,4 @@ class AppGraph(base: Context) {
     val update: UpdateController = UpdateController.of(context)
 }
 
-val LocalAppGraph = staticCompositionLocalOf<AppGraph> { error("AppGraph 未注入") }
+val LocalAppGraph = staticCompositionLocalOf<AppGraph> { error("AppGraph not injected") }

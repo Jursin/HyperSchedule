@@ -11,9 +11,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.model.HolidayEntry
 import top.jursin.hyperschedule.data.remote.httpGet
 import top.jursin.hyperschedule.schedule.parseDateOrNull
+import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDate
 
 /** 节假日与调休，按年份缓存在本机 */
@@ -68,7 +70,7 @@ class HolidayRepository private constructor(context: Context) {
                 remote = runCatching { parseRemote(httpGet(url)) }.getOrNull().orEmpty()
                 if (remote.isNotEmpty()) break
             }
-            if (remote.isEmpty()) error("未获取到 $year 年的节假日数据")
+            if (remote.isEmpty()) error(L10n.get(R.string.no_holiday_data_arg, year))
             mergeRemote(year, remote)
             remote.size
         }
@@ -121,7 +123,7 @@ class HolidayRepository private constructor(context: Context) {
                 if (yearOf(date) == null) return@mapNotNull null
                 HolidayEntry(
                     date = date,
-                    name = item.optString("name").ifBlank { "节假日" },
+                    name = item.optString("name").ifBlank { L10n.get(R.string.holidays) },
                     type = item.optInt("type", HolidayEntry.TYPE_HOLIDAY),
                     endDate = item.optString("endDate"),
                     followDate = item.optString("followDate"),

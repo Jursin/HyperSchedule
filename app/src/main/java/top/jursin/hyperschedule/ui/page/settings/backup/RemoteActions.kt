@@ -4,10 +4,12 @@ import android.content.Context
 import androidx.compose.runtime.MutableState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.backup.BackupCleanupException
 import top.jursin.hyperschedule.data.backup.BackupFile
 import top.jursin.hyperschedule.data.backup.BackupRepository
 import top.jursin.hyperschedule.ui.component.toast
+import top.jursin.hyperschedule.ui.util.L10n
 
 /** 重读远端列表，配置不全时直接清空 */
 internal suspend fun RemoteAccount.reload() {
@@ -25,7 +27,7 @@ internal suspend fun RemoteAccount.reload() {
         },
         onFailure = {
             list.files = emptyList()
-            list.error = it.message ?: "读取云端备份失败"
+            list.error = it.message ?: L10n.get(R.string.failed_to_read_cloud_backups)
         },
     )
 }
@@ -63,7 +65,7 @@ internal fun RemoteAccount.test(
                 context.toast(it)
                 reload()
             },
-            onFailure = { context.toast(it.message ?: "连接失败") },
+            onFailure = { context.toast(it.message ?: L10n.get(R.string.connection_failed)) },
         )
     }
 }
@@ -80,16 +82,16 @@ internal fun RemoteAccount.upload(
         saved.fold(
             onSuccess = { fileName ->
                 if (fileName == null) {
-                    context.toast("内容与上次相同，未新增备份")
+                    context.toast(L10n.get(R.string.content_unchanged_no_new_backup))
                 } else {
-                    context.toast("已备份到${name}：$fileName")
+                    context.toast(L10n.get(R.string.backed_up_to_arg_arg, name, fileName))
                     reload()
                 }
             },
             onFailure = {
-                val error = it.message ?: "无法上传"
+                val error = it.message ?: L10n.get(R.string.cannot_upload)
                 mark(null, error)
-                context.toast(if (it is BackupCleanupException) error else "备份失败：$error")
+                context.toast(if (it is BackupCleanupException) error else L10n.get(R.string.backup_failed_arg, error))
             },
         )
     }
@@ -111,7 +113,7 @@ internal fun RemoteAccount.openBackup(
         busy.value = false
         result.fold(
             onSuccess = onRestore,
-            onFailure = { context.toast(it.message ?: "读取云端备份失败") },
+            onFailure = { context.toast(it.message ?: L10n.get(R.string.failed_to_read_cloud_backups)) },
         )
     }
 }
@@ -123,7 +125,7 @@ internal fun RemoteAccount.deleteBackup(
 ) {
     if (!configured()) return
     scope.launch {
-        runCatching { client().delete(fileName) }.onFailure { context.toast(it.message ?: "删除云端备份失败") }
+        runCatching { client().delete(fileName) }.onFailure { context.toast(it.message ?: L10n.get(R.string.failed_to_delete_cloud_backup)) }
         reload()
     }
 }

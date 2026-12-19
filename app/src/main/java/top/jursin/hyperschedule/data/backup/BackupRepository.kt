@@ -6,6 +6,7 @@ import androidx.room.withTransaction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.AppDatabase
 import top.jursin.hyperschedule.data.db.entity.CourseTimeBinding
 import top.jursin.hyperschedule.data.importer.edu.EduFavoritePrefsName
@@ -16,6 +17,7 @@ import top.jursin.hyperschedule.data.local.BackupSettings
 import top.jursin.hyperschedule.data.local.SettingsStore
 import top.jursin.hyperschedule.data.repository.HolidayRepository
 import top.jursin.hyperschedule.getAppVersion
+import top.jursin.hyperschedule.ui.util.L10n
 import java.io.IOException
 import java.security.MessageDigest
 import java.time.LocalDateTime
@@ -59,7 +61,7 @@ data class MigrateResult(
 
 /** 网络异常转成能直接显示的提示 */
 internal fun networkMessage(error: Throwable): String =
-    if (error is IOException) "连接失败：${error.message ?: "网络不可用"}" else (error.message ?: "连接失败")
+    if (error is IOException) L10n.get(R.string.connection_failed_reason_arg, error.message ?: L10n.get(R.string.network_unavailable)) else (error.message ?: L10n.get(R.string.connection_failed))
 
 /** 远端备份的公共动作，WebDAV 与 S3 各按自家协议实现 */
 interface RemoteBackupClient {
@@ -143,17 +145,17 @@ class BackupRepository(
     fun parse(text: String): ParsedBackup {
         val payload =
             runCatching { json.decodeFromString<BackupPayload>(text) }
-                .getOrElse { throw BackupException("不是有效的备份文件") }
-        if (payload.format != BACKUP_FORMAT) throw BackupException("这不是本应用导出的备份")
-        if (payload.formatVersion > BACKUP_FORMAT_VERSION) throw BackupException("备份由更新版本的应用创建，请先升级")
-        if (payload.formatVersion <= 0) throw BackupException("备份文件的格式版本无效")
+                .getOrElse { throw BackupException(L10n.get(R.string.not_valid_backup_file)) }
+        if (payload.format != BACKUP_FORMAT) throw BackupException(L10n.get(R.string.not_this_app_backup))
+        if (payload.formatVersion > BACKUP_FORMAT_VERSION) throw BackupException(L10n.get(R.string.backup_from_newer_app))
+        if (payload.formatVersion <= 0) throw BackupException(L10n.get(R.string.invalid_backup_format_version))
         val parsed =
             ParsedBackup(
                 payload = payload,
                 hasData = payload.dataVersion <= BACKUP_DATA_VERSION,
                 hasPrefs = payload.prefsVersion <= BACKUP_PREFS_VERSION,
             )
-        if (!parsed.hasData && !parsed.hasPrefs) throw BackupException("备份由更新版本的应用创建，请先升级")
+        if (!parsed.hasData && !parsed.hasPrefs) throw BackupException(L10n.get(R.string.backup_from_newer_app))
         return parsed
     }
 
@@ -194,14 +196,14 @@ class BackupRepository(
     suspend fun read(dir: BackupDir, name: String): ParsedBackup =
         withContext(Dispatchers.IO) {
             val text =
-                runCatching { dir.read(name) }.getOrElse { throw BackupException("读取备份失败：${it.message ?: "无法读取文件"}") }
+                runCatching { dir.read(name) }.getOrElse { throw BackupException(L10n.get(R.string.failed_to_read_backup_reason_arg, it.message ?: L10n.get(R.string.cannot_read_file))) }
             parse(text)
         }
 
     suspend fun delete(dir: BackupDir, name: String) =
         withContext(Dispatchers.IO) {
             runCatching { dir.delete(name) }
-                .getOrElse { throw BackupException("删除备份失败：${it.message ?: "无法访问存储目录"}") }
+                .getOrElse { throw BackupException(L10n.get(R.string.failed_to_delete_backup_reason_arg, it.message ?: L10n.get(R.string.cannot_access_storage_dir))) }
         }
 
     /** 换目录时搬运备份，先写新的再删旧的 */
@@ -219,7 +221,7 @@ class BackupRepository(
                     onSuccess = { moved++ },
                     onFailure = { error ->
                         failed++
-                        AppLog.w("Backup", "搬运备份失败：${entry.name}", error)
+                        AppLog.w("Backup", "Failed to move backup: ${entry.name}", error)
                     },
                 )
             }
@@ -242,7 +244,7 @@ class BackupRepository(
             deleteOldBackups(
                 existing.drop((keep - 1).coerceAtLeast(0)).map { it.name },
                 delete = { client.delete(it) },
-                hint = "备份已上传，但清理旧备份失败",
+                hint = L10n.get(R.string.backup_uploaded_cleanup_failed),
             )
         }
         return name
@@ -256,8 +258,8 @@ class BackupRepository(
     suspend fun restore(parsed: ParsedBackup): RestoreResult =
         withContext(Dispatchers.IO) {
             val payload = parsed.payload
-            if (!parsed.hasData && !parsed.hasPrefs) throw BackupException("备份里没有可恢复的数据，未做改动")
-            if (parsed.hasData && payload.tables.isEmpty()) throw BackupException("备份里没有课表，未做改动")
+            if (!parsed.hasData && !parsed.hasPrefs) throw BackupException(L10n.get(R.string.no_recoverable_data))
+            if (parsed.hasData && payload.tables.isEmpty()) throw BackupException(L10n.get(R.string.no_schedule_in_backup))
             if (!parsed.hasData) {
                 // 只写设置，课表原样留着
                 restorePrefs(payload.prefs, validTableIds = null)
@@ -386,7 +388,7 @@ class BackupRepository(
                 .drop(keep.coerceAtLeast(1))
                 .map { it.name },
             delete = { dir.delete(it) },
-            hint = "备份已保存，但清理旧备份失败",
+            hint = L10n.get(R.string.backup_saved_cleanup_failed),
         )
     }
 

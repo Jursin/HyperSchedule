@@ -4,8 +4,10 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.util.Log
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.getAppVersion
 import top.jursin.hyperschedule.getAppVersionCode
+import top.jursin.hyperschedule.ui.util.L10n
 import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -15,7 +17,7 @@ object LogKeep {
     const val UNLIMITED = -1
     const val DEFAULT = 7
     val OPTIONS = listOf(3, 7, 30, 90, UNLIMITED)
-    val LABELS = listOf("3", "7", "30", "90", "无限制")
+    fun labels() = listOf("3", "7", "30", "90", L10n.get(R.string.unlimited))
 
     fun coerce(value: Int): Int = if (value in OPTIONS) value else DEFAULT
 
@@ -145,11 +147,11 @@ object AppLog {
     private fun installCrashHandler() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            runCatching { e("Crash", "未捕获异常 ${thread.name}", error) }
+            runCatching { e("Crash", "Uncaught exception on ${thread.name}", error) }
             if (previous != null) {
                 previous.uncaughtException(thread, error)
             } else {
-                Log.e("AppLog", "未捕获异常 ${thread.name}", error)
+                Log.e("AppLog", "Uncaught exception on ${thread.name}", error)
                 android.os.Process.killProcess(android.os.Process.myPid())
                 kotlin.system.exitProcess(2)
             }

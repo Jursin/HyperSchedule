@@ -14,9 +14,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.getAppVersion
 import top.jursin.hyperschedule.reminder.ShizukuAccess
+import top.jursin.hyperschedule.ui.util.L10n
 import java.io.File
 
 sealed interface UpdateDialogState {
@@ -82,23 +84,23 @@ class UpdateController private constructor(private val context: Context) {
                         AppUpdate.fetchRelease(acceptPrerelease, proxy, currentVersion)
                     }
                 if (AppUpdate.compareVersions(release.version, currentVersion) <= 0) {
-                    if (!silent) toast("已是最新版")
+                    if (!silent) toast(L10n.get(R.string.already_latest))
                     return@launch
                 }
                 val asset = AppUpdate.selectAsset(release.assets, Build.SUPPORTED_ABIS.toList())
                 if (asset == null) {
-                    if (!silent) toast("没有适用于本设备的安装包")
+                    if (!silent) toast(L10n.get(R.string.no_compatible_package))
                     return@launch
                 }
                 pending = asset
                 pendingVersion = release.version
-                AppLog.i("Update", "发现新版本 ${release.version}，安装包 ${asset.name}")
+                AppLog.i("Update", "New version ${release.version} found, APK ${asset.name}")
                 dialog = UpdateDialogState.Available(release.version, release.notes)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                AppLog.e("Update", "检查更新失败（当前版本 $currentVersion，含预发布=$acceptPrerelease）", e)
-                if (!silent) toast("检查更新失败：${e.message ?: "网络错误"}")
+                AppLog.e("Update", "Update check failed (current version $currentVersion, include prerelease=$acceptPrerelease)", e)
+                if (!silent) toast(L10n.get(R.string.check_update_failed_arg, e.message ?: L10n.get(R.string.network_error)))
             } finally {
                 checking = false
             }
@@ -133,9 +135,9 @@ class UpdateController private constructor(private val context: Context) {
                     UpdateNotification.cancel(context)
                     throw e
                 } catch (e: Exception) {
-                    AppLog.e("Update", "下载更新失败：${asset.name} -> ${pendingVersion.ifBlank { "未知版本" }}", e)
+                    AppLog.e("Update", "Update download failed: ${asset.name} -> ${pendingVersion.ifBlank { "unknown version" }}", e)
                     UpdateNotification.cancel(context)
-                    toast("下载失败：${e.message ?: "网络错误"}")
+                    toast(L10n.get(R.string.download_failed_arg, e.message ?: L10n.get(R.string.network_error)))
                     if (dialog is UpdateDialogState.Downloading) dialog = UpdateDialogState.None
                 } finally {
                     downloading = false
@@ -188,7 +190,7 @@ class UpdateController private constructor(private val context: Context) {
             scope.launch {
                 val error = UpdateApk.installSilently(context, file)
                 if (error != null) {
-                    AppLog.w("Update", "静默安装失败，回落系统安装器：$error")
+                    AppLog.w("Update", "Silent install failed, falling back to system installer: $error")
                     installBySystem(file)
                 }
             }
@@ -206,10 +208,10 @@ class UpdateController private constructor(private val context: Context) {
         UpdateNotification.cancel(context)
         if (!UpdateApk.canInstall(context)) {
             dialog = UpdateDialogState.None
-            if (!UpdateApk.openPermissionSettings(context)) toast("请在系统设置中授予本应用安装应用权限")
+            if (!UpdateApk.openPermissionSettings(context)) toast(L10n.get(R.string.grant_install_permission))
             return
         }
-        if (!UpdateApk.install(context, file)) toast("没有可用的安装程序")
+        if (!UpdateApk.install(context, file)) toast(L10n.get(R.string.no_installer))
         dialog = UpdateDialogState.None
     }
 

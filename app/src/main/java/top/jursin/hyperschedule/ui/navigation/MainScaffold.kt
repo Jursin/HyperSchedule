@@ -29,6 +29,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.LocalAppGraph
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.reminder.ReminderScheduler
 import top.jursin.hyperschedule.theme.WideLayoutMinWidth
 import top.jursin.hyperschedule.theme.useWindowedPages
@@ -48,6 +49,7 @@ import top.jursin.hyperschedule.ui.effect.rememberPageBackdrop
 import top.jursin.hyperschedule.ui.effect.rememberWallpaperState
 import top.jursin.hyperschedule.ui.state.rememberCourseTableData
 import top.jursin.hyperschedule.ui.state.rememberCoursesWithWeeks
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
 import top.yukonga.miuix.kmp.glass.GlassNavigationRailState
 import top.yukonga.miuix.kmp.glass.rememberGlassNavigationRailState
@@ -97,7 +99,7 @@ fun MainScaffold(
     val navBackStack = rememberNavBackStack<Page>(Page.Home)
     val backStack: MutableList<NavKey> = navBackStack
     val coroutineScope = rememberCoroutineScope()
-    val mainPagerState = rememberMainPagerState(tabs.size, initialPage)
+    val mainPagerState = rememberMainPagerState(TAB_COUNT, initialPage)
     // 「今」按钮跨页共享，切 tab 时按钮不随页面滑走，只就地收起/展开
     val backToNowHost = remember { BackToNowHostState() }
     val overlayHost = remember { OverlayHostState() }
@@ -282,7 +284,7 @@ fun MainScaffold(
                                         ) {
                                             // 侧栏展开时上下、折叠成顶部导航条或窄屏时左右切换
                                             TabPager(
-                                                pageCount = tabs.size,
+                                                pageCount = TAB_COUNT,
                                                 position = { mainPagerState.position },
                                                 vertical = wide && railState.expanded,
                                                 modifier = Modifier.fillMaxSize(),
@@ -295,6 +297,7 @@ fun MainScaffold(
                                         val navBarBottom = navBarBottomMargin()
                                         BackToNowButton(
                                             visible = !mainPagerState.isNavigating && backToNowSlot?.visible?.value == true,
+                                            label = backToNowSlot?.label?.value ?: L10n.get(R.string.today),
                                             onClick = { backToNowSlot?.onClick?.invoke() },
                                             modifier =
                                                 Modifier

@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.importer.TimeSlotJson
 import top.jursin.hyperschedule.data.importer.edu.EduImportJson
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
@@ -19,6 +20,7 @@ import top.jursin.hyperschedule.data.repository.importEduConfig
 import top.jursin.hyperschedule.data.repository.importEduCourses
 import top.jursin.hyperschedule.data.repository.importEduTimeSlots
 import top.jursin.hyperschedule.ui.component.toast
+import top.jursin.hyperschedule.ui.util.L10n
 
 /** 教务脚本桥，对应页面里的 window.AndroidBridge，方法名与参数顺序是脚本契约 */
 @Keep
@@ -98,7 +100,7 @@ class EduWebBridge(
     @JavascriptInterface
     fun savePresetTimeSlots(json: String, promiseId: String) {
         if (comboImported) {
-            fail(promiseId, IllegalStateException("已导入作息方案，无法再导入节次时间"))
+            fail(promiseId, IllegalStateException(L10n.get(R.string.schedule_plan_already_imported_c)))
             return
         }
         val slots =
@@ -189,7 +191,7 @@ class EduWebBridge(
         scope.launch {
             val id = importTableId
             if (id.isNullOrBlank()) {
-                fail(promiseId, IllegalStateException("尚未选择课表"), toast = false)
+                fail(promiseId, IllegalStateException(L10n.get(R.string.no_timetable_selected)), toast = false)
                 return@launch
             }
             runCatching { action(id) }
@@ -207,7 +209,7 @@ class EduWebBridge(
         error: Throwable,
         toast: Boolean = true,
     ) {
-        val message = error.message?.takeIf { it.isNotBlank() } ?: "导入失败"
+        val message = error.message?.takeIf { it.isNotBlank() } ?: L10n.get(R.string.import_failed)
         if (toast) handler.post { context.toast(message) }
         handler.post {
             runCatching {
@@ -284,7 +286,7 @@ internal val EduPromiseBridgeScript =
                     if (typeof fn === 'function') {
                         window[validator] = fn;
                     } else {
-                        try { AndroidBridge.showToast("校验器 '" + validator + "' 未找到或不是函数"); } catch (_) {}
+                        try { AndroidBridge.showToast(L10n.get(R.string.validator) + validator + L10n.get(R.string.not_found_or_is_not_a_function)); } catch (_) {}
                     }
                 }
                 AndroidBridge.showPrompt(title || '', tip || '', defaultText || '', validator, key);

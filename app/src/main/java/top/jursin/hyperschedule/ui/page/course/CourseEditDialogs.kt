@@ -24,6 +24,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.state.ToggleableState
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.schedule.formatMinutes
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.theme.SelectCellCorner
@@ -33,12 +34,13 @@ import top.jursin.hyperschedule.theme.SelectCellSpacing
 import top.jursin.hyperschedule.theme.subtleFillColor
 import top.jursin.hyperschedule.ui.component.CheckLabel
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
-import top.jursin.hyperschedule.ui.component.DAY_NAMES
 import top.jursin.hyperschedule.ui.component.NumberWheelRow
 import top.jursin.hyperschedule.ui.component.TimeWheelLabel
 import top.jursin.hyperschedule.ui.component.TimeWheelRow
 import top.jursin.hyperschedule.ui.component.cellDragSelect
+import top.jursin.hyperschedule.ui.component.fullDayNames
 import top.jursin.hyperschedule.ui.component.rememberHaptics
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -57,8 +59,9 @@ internal fun DayPickerDialog(
     onConfirm: (Int) -> Unit,
 ) {
     var day by remember { mutableIntStateOf(current) }
+    val dayLabels = fullDayNames()
     ConfirmDialog(
-        title = "上课星期",
+        title = L10n.get(R.string.class_weekdays),
         appBlur = appBlur,
         onDismiss = onDismiss,
         onConfirm = { onConfirm(day) },
@@ -66,7 +69,7 @@ internal fun DayPickerDialog(
         NumberWheelRow(
             value = day - 1,
             range = 0..6,
-            label = { DAY_NAMES[it] },
+            label = { dayLabels[it] },
             onValueChange = { day = it + 1 },
         )
     }
@@ -107,7 +110,7 @@ internal fun TimeDialog(
     val timeOrderOk = !isCustomTime || startHour * 60 + startMinute < endHour * 60 + endMinute
 
     ConfirmDialog(
-        title = "上课时间",
+        title = L10n.get(R.string.class_time),
         appBlur = appBlur,
         confirmEnabled = timeOrderOk,
         onDismiss = onDismiss,
@@ -127,14 +130,14 @@ internal fun TimeDialog(
         ) {
             CheckLabel(
                 state = if (isCustomTime) ToggleableState.On else ToggleableState.Off,
-                label = "自定义时间",
+                label = L10n.get(R.string.custom_time),
                 onClick = { isCustomTime = !isCustomTime },
             )
         }
 
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             SectionPickColumn(
-                label = if (isCustomTime) "开始时间" else "开始节次",
+                label = if (isCustomTime) L10n.get(R.string.start_time) else L10n.get(R.string.start_slot),
                 modifier = Modifier.weight(1f),
             ) {
                 if (isCustomTime) {
@@ -148,13 +151,13 @@ internal fun TimeDialog(
                     NumberWheelRow(
                         value = startSection,
                         range = 1..sectionCount,
-                        label = { "第${it}节" },
+                        label = { L10n.get(R.string.slot_arg, it) },
                         onValueChange = { startSection = it },
                     )
                 }
             }
             SectionPickColumn(
-                label = if (isCustomTime) "结束时间" else "结束节次",
+                label = if (isCustomTime) L10n.get(R.string.end_time) else L10n.get(R.string.end_slot),
                 modifier = Modifier.weight(1f),
             ) {
                 if (isCustomTime) {
@@ -168,7 +171,7 @@ internal fun TimeDialog(
                     NumberWheelRow(
                         value = endSection,
                         range = startSection..sectionCount,
-                        label = { "第${it}节" },
+                        label = { L10n.get(R.string.slot_arg, it) },
                         onValueChange = { endSection = it },
                     )
                 }
@@ -199,7 +202,7 @@ internal fun WeeksDialog(
     val mixed = someOddSelected && someEvenSelected
 
     ConfirmDialog(
-        title = "上课周次",
+        title = L10n.get(R.string.class_weeks),
         appBlur = appBlur,
         confirmEnabled = selected.isNotEmpty(),
         onDismiss = onDismiss,
@@ -217,7 +220,7 @@ internal fun WeeksDialog(
                         selected.isNotEmpty() -> ToggleableState.Indeterminate
                         else -> ToggleableState.Off
                     },
-                label = "全部",
+                label = L10n.get(R.string.all),
                 onClick = {
                     selected.clear()
                     if (!allSelected) selected.addAll(allWeeks)
@@ -230,7 +233,7 @@ internal fun WeeksDialog(
                         someOddSelected -> ToggleableState.Indeterminate
                         else -> ToggleableState.Off
                     },
-                label = "单周",
+                label = L10n.get(R.string.odd_weeks),
                 onClick = {
                     val wasAll = allOddSelected && !mixed
                     selected.clear()
@@ -244,7 +247,7 @@ internal fun WeeksDialog(
                         someEvenSelected -> ToggleableState.Indeterminate
                         else -> ToggleableState.Off
                     },
-                label = "双周",
+                label = L10n.get(R.string.even_weeks),
                 onClick = {
                     val wasAll = allEvenSelected && !mixed
                     selected.clear()

@@ -12,6 +12,7 @@ import kotlinx.serialization.json.Json
 import top.jursin.hyperschedule.MainActivity
 import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.SettingsStore
+import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDateTime
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
@@ -60,7 +61,7 @@ internal object SuperIsland {
                 params(
                     component = component(context),
                     course = course,
-                    hintContent = "即将上课",
+                    hintContent = L10n.get(R.string.class_starting_soon),
                     timerTarget = start,
                     nowMillis = now.toEpochMillis(),
                     collapsedRight = course.position,
@@ -88,7 +89,7 @@ internal object SuperIsland {
                 params(
                     component = component(context),
                     course = course,
-                    hintContent = "距离下课",
+                    hintContent = L10n.get(R.string.time_until_class_ends),
                     timerTarget = end,
                     nowMillis = System.currentTimeMillis(),
                     collapsedRight = inClassTail(endAt),
@@ -174,9 +175,9 @@ internal object SuperIsland {
         val rest = minutes % 60
         val duration =
             when {
-                hours <= 0L -> "${rest}分钟"
-                rest == 0L -> "${hours}小时"
-                else -> "${hours}小时${rest}分钟"
+                hours <= 0L -> L10n.get(R.string.duration_min_arg, rest)
+                rest == 0L -> L10n.get(R.string.duration_hour_arg, hours)
+                else -> L10n.get(R.string.duration_hour_min_arg, hours, rest)
             }
         return "$prefix：$duration"
     }
@@ -270,9 +271,9 @@ internal object SuperIsland {
         ensureNotificationChannel(
             context = context,
             id = CHANNEL,
-            name = "超级岛",
+            name = L10n.get(R.string.super_island),
             importance = NotificationManager.IMPORTANCE_HIGH,
-            description = "课前与课中常驻显示倒计时",
+            description = L10n.get(R.string.live_countdown_channel_desc),
             configure = { asLiveCountdown() },
         )
     }
@@ -324,7 +325,7 @@ private data class TimerInfo(
 /** actionIntentType = 2 表示发广播 */
 @Serializable
 private data class ActionInfo(
-    val actionTitle: String = "上课勿扰",
+    val actionTitle: String = L10n.get(R.string.class_dnd),
     val actionIntentType: Int = 2,
     val actionIntent: String,
 )

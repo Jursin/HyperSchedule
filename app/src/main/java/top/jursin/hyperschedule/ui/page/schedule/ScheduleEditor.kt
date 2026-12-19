@@ -12,7 +12,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
-import top.jursin.hyperschedule.ui.component.DAY_NAMES
+import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock.Companion.DAY_COUNT
 import top.jursin.hyperschedule.ui.component.Haptics
 import top.jursin.hyperschedule.ui.component.rememberHaptics
 import java.util.UUID
@@ -134,7 +134,7 @@ internal class ScheduleEditor(
         val item = allCourses.firstOrNull { it.course.id == course.id } ?: return false
         val range = course.sectionRange()
         if (range.isEmpty()) return false
-        val columnWidth = grid.width / DAY_NAMES.size
+        val columnWidth = grid.width / DAY_COUNT
         val cardOrigin =
             Offset(
                 grid.left + (course.day - 1) * columnWidth,
@@ -162,7 +162,7 @@ internal class ScheduleEditor(
     private fun DragSession.resolved(finger: Offset): DragSession {
         val grid = gridNow()
         val range = course.sectionRange()
-        val columnWidth = grid.width / DAY_NAMES.size
+        val columnWidth = grid.width / DAY_COUNT
         val day = floor((finger.x - grid.left) / columnWidth).toInt() + 1
         val section = with(density) { layoutOf().sectionAt((finger.y - grid.top).toDp()) }
         // 按抓取那一节的差量整体平移
@@ -172,7 +172,7 @@ internal class ScheduleEditor(
         val valid = start >= 1 && end <= layoutOf().sectionCount
         return copy(
             // 横向超出网格贴最近一列，边缘翻周才有落点
-            targetDay = if (valid) day.coerceIn(1, DAY_NAMES.size) else 0,
+            targetDay = if (valid) day.coerceIn(1, DAY_COUNT) else 0,
             targetStart = if (valid) start else 0,
         )
     }
@@ -188,7 +188,7 @@ internal class ScheduleEditor(
     /** 浮层卡片中心的 root 横坐标 */
     fun dragCardCenterX(finger: Offset): Float? {
         val session = drag ?: return null
-        return finger.x - session.grab.x + session.grid.width / DAY_NAMES.size / 2f
+        return finger.x - session.grab.x + session.grid.width / DAY_COUNT / 2f
     }
 
     fun releaseDrag() {
@@ -288,7 +288,7 @@ internal class ScheduleEditor(
         val session = drag ?: return null
         if (session.released) return null
         val grid = session.gridNow()
-        val columnWidth = grid.width / DAY_NAMES.size
+        val columnWidth = grid.width / DAY_COUNT
         val range = session.course.sectionRange()
         // 预览按落点算高度，长短节混排时才对得上真正落下的卡片
         val previewFirst = if (session.targetStart > 0) session.targetStart else range.first

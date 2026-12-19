@@ -23,11 +23,13 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.theme.PanelCorner
 import top.jursin.hyperschedule.ui.effect.appBarBand
 import top.jursin.hyperschedule.ui.effect.glassStyle
 import top.jursin.hyperschedule.ui.effect.glassTint
 import top.jursin.hyperschedule.ui.effect.wallpaperVisible
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
@@ -117,7 +119,7 @@ fun BlurredTopAppBar(
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 TopBarIconButton(onClick = onBack) {
-                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.ChevronBackward), contentDescription = "返回")
+                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.ChevronBackward), contentDescription = L10n.get(R.string.back))
                 }
             }
             if (leading != null) {

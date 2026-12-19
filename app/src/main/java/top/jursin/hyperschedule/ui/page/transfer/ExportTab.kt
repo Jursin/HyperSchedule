@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.exporter.buildIcs
 import top.jursin.hyperschedule.data.exporter.buildTableJson
 import top.jursin.hyperschedule.data.exporter.loadEvents
@@ -30,6 +31,7 @@ import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.rememberCalendarSyncState
 import top.jursin.hyperschedule.ui.component.toast
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -75,12 +77,12 @@ internal fun ExportTab(
                 runCatching {
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) }
-                            ?: error("无法写入文件")
+                            ?: error(L10n.get(R.string.cannot_write_file))
                     }
                 }
             result.fold(
-                onSuccess = { context.toast("已导出 ${format.extension.uppercase()} 文件", long = true) },
-                onFailure = { context.toast("导出失败：${it.message ?: "无法写入文件"}", long = true) },
+                onSuccess = { context.toast(L10n.get(R.string.exported_arg_file, format.extension.uppercase()), long = true) },
+                onFailure = { context.toast(L10n.get(R.string.export_failed_arg, it.message ?: "Cannot write file"), long = true) },
             )
         }
     }
@@ -104,7 +106,7 @@ internal fun ExportTab(
                     withContext(Dispatchers.IO) {
                         val data = repository.loadExportData(tableId)
                         // 空课表不生成文件，导出的内容再导回来会被判定为无效
-                        require(data.courses.isNotEmpty()) { "课表为空" }
+                        require(data.courses.isNotEmpty()) { L10n.get(R.string.timetable_is_empty) }
                         when (format) {
                             ExportFormat.JSON -> buildTableJson(data)
                             ExportFormat.ICS -> buildIcs(data.loadEvents(holidayRepository), reminder.icsAlarmMinutes)
@@ -122,37 +124,37 @@ internal fun ExportTab(
                         ExportFormat.ICS -> icsSaver.launch(fileName)
                     }
                 },
-                onFailure = { context.toast("导出失败：${it.message ?: "生成文件出错"}", long = true) },
+                onFailure = { context.toast(L10n.get(R.string.export_failed_arg, it.message ?: "Failed to generate file"), long = true) },
             )
         }
     }
 
-    PreferenceSection("导出课表") {
+    PreferenceSection(L10n.get(R.string.export_timetable)) {
         if (tables.isEmpty()) {
             HintText(
-                text = "暂无课表，请先创建或导入后再导出",
+                text = L10n.get(R.string.no_timetable_please_create_or_im),
                 modifier = Modifier.padding(16.dp),
                 style = MiuixTheme.textStyles.main,
             )
         } else {
             DropdownPreference(
-                title = "选择课表",
-                items = tables.map { it.table.name.ifBlank { "未命名" } },
+                title = L10n.get(R.string.select_timetable),
+                items = tables.map { it.table.name.ifBlank { L10n.get(R.string.untitled) } },
                 selectedIndex = selectedIndex,
                 onSelectedIndexChange = { selectedId = ids[it] },
             )
         }
     }
 
-    PreferenceSection("导出格式") {
+    PreferenceSection(L10n.get(R.string.export_format)) {
         ArrowPreference(
-            title = "JSON 文件导出",
-            summary = "导出课表为 JSON 文件",
+            title = L10n.get(R.string.json_export),
+            summary = L10n.get(R.string.export_timetable_as_json_file),
             onClick = { export(ExportFormat.JSON) },
         )
         ArrowPreference(
-            title = "ICS 文件导出",
-            summary = "导出课表为 iCalendar 格式文件，长按直接同步到系统日历",
+            title = L10n.get(R.string.ics_export),
+            summary = L10n.get(R.string.export_as_icalendar_file_long_pr),
             onClick = { export(ExportFormat.ICS) },
             onLongClick = { calendarSync.request() },
         )
@@ -161,6 +163,6 @@ internal fun ExportTab(
 
 /** 文件名，课表名_日期.扩展名，去掉路径不允许的字符 */
 private fun exportFileName(tableName: String, extension: String): String {
-    val base = tableName.ifBlank { "课表" }.replace(UnsupportedFileNameChars, "_").take(30)
+    val base = tableName.ifBlank { L10n.get(R.string.timetable) }.replace(UnsupportedFileNameChars, "_").take(30)
     return "${base}_${LocalDate.now().format(FileNameDate)}.$extension"
 }

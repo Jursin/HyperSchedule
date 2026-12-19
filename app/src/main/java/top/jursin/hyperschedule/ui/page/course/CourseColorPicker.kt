@@ -24,12 +24,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.CardInsidePadding
 import top.jursin.hyperschedule.theme.courseColorAt
 import top.jursin.hyperschedule.theme.rememberCoursePalette
 import top.jursin.hyperschedule.theme.subtleFillColor
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
@@ -71,7 +73,7 @@ internal fun ColorCard(
             FieldIcon(MiuixIcons.Symbol.Background.toImageVector(weight = SymbolWeights.Medium), InfoIconSize)
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "课程颜色",
+                text = L10n.get(R.string.course_colors),
                 style = MiuixTheme.textStyles.headline1,
                 fontWeight = FontWeight.Medium,
                 color = MiuixTheme.colorScheme.onSurface,
@@ -110,7 +112,7 @@ internal fun ColorCard(
                                     color = if (colorArgb != null) Color(colorArgb) else null,
                                     selected = colorArgb != null,
                                     isDark = isDark,
-                                    tooltipText = "自定义",
+                                    tooltipText = L10n.get(R.string.custom),
                                     inset = inset,
                                     onClick = onPickCustom,
                                     modifier = Modifier.weight(1f),
@@ -188,7 +190,7 @@ internal fun ColorCell(
                 if (color == null) {
                     Icon(
                         painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
-                        contentDescription = "自定义颜色",
+                        contentDescription = L10n.get(R.string.custom_color),
                         modifier = Modifier.size(16.dp),
                         tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     )

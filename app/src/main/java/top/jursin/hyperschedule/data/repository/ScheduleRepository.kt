@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.AppDatabase
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseTable
@@ -25,6 +26,7 @@ import top.jursin.hyperschedule.data.exporter.PublicScheduleExport
 import top.jursin.hyperschedule.data.exporter.TableExportData
 import top.jursin.hyperschedule.schedule.DEFAULT_SECTION_TIMES
 import top.jursin.hyperschedule.schedule.parseDateOrNull
+import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDate
 import java.util.UUID
 
@@ -299,7 +301,7 @@ class ScheduleRepository(
     suspend fun bind(courseTableId: String, targetType: String, targetId: String) =
         withContext(Dispatchers.IO) {
             require(targetType == CourseTimeBinding.TARGET_SINGLE || targetType == CourseTimeBinding.TARGET_COMBO) {
-                "未知作息绑定类型"
+                L10n.get(R.string.unknown_routine_binding_type)
             }
             require(
                 when (targetType) {
@@ -307,7 +309,7 @@ class ScheduleRepository(
                     else -> comboDao.getComboOnce(targetId) != null
                 }
             ) {
-                "作息不存在"
+                L10n.get(R.string.routine_not_found)
             }
             timeTableDao.upsertBinding(CourseTimeBinding(courseTableId, targetType, targetId))
         }
@@ -380,6 +382,6 @@ class ScheduleRepository(
         }
 
     companion object {
-        const val DEFAULT_TABLE_NAME = "我的课表"
+        val DEFAULT_TABLE_NAME get() = L10n.get(R.string.my_schedule)
     }
 }

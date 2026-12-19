@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.backup.BackupFile
 import top.jursin.hyperschedule.data.backup.sizeLabel
 import top.jursin.hyperschedule.data.backup.title
@@ -16,11 +17,12 @@ import top.jursin.hyperschedule.theme.ContainerTintAlpha
 import top.jursin.hyperschedule.theme.accentBlueColor
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
 import top.jursin.hyperschedule.ui.component.HintText
-import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
+import top.jursin.hyperschedule.ui.component.rememberHaptics
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
@@ -35,11 +37,11 @@ internal fun BackupFileSection(
     files: List<BackupFile>?,
     onOpenFile: (BackupFile) -> Unit,
 ) {
-    PreferenceSection("备份文件") {
+    PreferenceSection(L10n.get(R.string.backup_file)) {
         when {
             hint != null -> SectionHint(hint)
-            files == null -> SectionHint("正在读取…")
-            files.isEmpty() -> SectionHint("暂无备份文件")
+            files == null -> SectionHint(L10n.get(R.string.reading))
+            files.isEmpty() -> SectionHint(L10n.get(R.string.no_backup_files))
             else ->
                 files.forEach { file ->
                     ArrowPreference(
@@ -63,13 +65,13 @@ internal fun BackupActionsSection(
     onKeepChange: (Int) -> Unit,
 ) {
     ArrowPreference(
-        title = "立即备份",
+        title = L10n.get(R.string.backup_now),
         summary =
             when {
-                busy -> "正在处理"
+                busy -> L10n.get(R.string.processing)
                 blockedHint != null -> blockedHint
                 stamp.lastError.isNotBlank() -> stamp.lastError
-                stamp.lastTime.isNotBlank() -> "上次备份${stamp.lastTime}"
+                stamp.lastTime.isNotBlank() -> L10n.get(R.string.last_backup_arg, stamp.lastTime)
                 else -> null
             },
         enabled = !busy,
@@ -78,13 +80,13 @@ internal fun BackupActionsSection(
     SwitchPreference(
         checked = stamp.autoBackup,
         onCheckedChange = onToggleAuto,
-        title = "启动时自动备份",
-        summary = "启动时检查一次，内容有变化时新增备份",
+        title = L10n.get(R.string.auto_backup_on_startup),
+        summary = L10n.get(R.string.check_once_on_startup_add_a_back),
     )
     DropdownPreference(
-        title = "备份保留数量",
-        summary = if (stamp.keepCount == BackupSettings.KEEP_UNLIMITED) "保留全部备份" else "超出后删除最旧的一份",
-        items = BackupSettings.KEEP_OPTIONS.map { if (it == BackupSettings.KEEP_UNLIMITED) "无限制" else "${it}份" },
+        title = L10n.get(R.string.backups_to_keep),
+        summary = if (stamp.keepCount == BackupSettings.KEEP_UNLIMITED) L10n.get(R.string.keep_all_backups) else L10n.get(R.string.delete_oldest_when_exceeded),
+        items = BackupSettings.KEEP_OPTIONS.map { if (it == BackupSettings.KEEP_UNLIMITED) L10n.get(R.string.unlimited) else L10n.get(R.string.arg_copies, it) },
         selectedIndex = BackupSettings.keepIndexOf(stamp.keepCount),
         onSelectedIndexChange = onKeepChange,
     )
@@ -104,7 +106,7 @@ internal fun RestoreHint() {
         colors = colors,
     ) {
         Text(
-            text = "恢复会覆盖当前全部课表与设置，覆盖前会自动备份一次。",
+            text = L10n.get(R.string.restore_will_overwrite_all_curre),
             modifier = Modifier.padding(16.dp),
             style = MiuixTheme.textStyles.body2,
             color = colors.contentColor,
@@ -137,14 +139,14 @@ internal fun RestoreConfirmDialog(
             if (target.payload.appVersion.isNotBlank()) append(" · v${target.payload.appVersion}")
             append("\n")
             if (target.parsed.hasData) {
-                append("${target.payload.tableCount}张课表 · ${target.payload.courseCount}门课程")
+                append(L10n.get(R.string.arg_timetables_arg_courses, target.payload.tableCount, target.payload.courseCount))
             } else {
-                append("仅包含设置")
+                append(L10n.get(R.string.settings_only))
             }
             target.partialNotice?.let { append("\n").append(it) }
         }
     ConfirmDialog(
-        title = "恢复备份",
+        title = L10n.get(R.string.restore_backup),
         message = detail,
         appBlur = appBlur,
         onDismiss = onDismiss,
@@ -156,13 +158,13 @@ internal fun RestoreConfirmDialog(
                     haptics.confirm()
                     onDelete()
                 },
-                text = "删除",
+                text = L10n.get(R.string.delete),
                 colors = ButtonDefaults.textButtonColors(textColor = MiuixTheme.colorScheme.error),
             )
             TextButton(
                 modifier = Modifier.weight(1f),
                 onClick = onRestore,
-                text = "恢复",
+                text = L10n.get(R.string.restore),
                 colors = ButtonDefaults.textButtonColorsPrimary(),
             )
         },

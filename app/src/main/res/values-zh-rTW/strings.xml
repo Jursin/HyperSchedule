@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="write_timetable_to_system_calend">將課表寫入到系統日曆，重複同步會覆蓋上一次的資料。</string>
+    <string name="battery_optimization">電池最佳化</string>
+    <string name="disable_battery_optimization_for">關閉電池最佳化以確保提醒準時送達</string>
+    <string name="no_week_data">暫無週次資料</string>
+    <string name="updated_arg_entries">已更新%1$s條資料</string>
+    <string name="please_enter_server_address_user">請先填寫伺服器地址、使用者名稱和密碼</string>
+    <string name="object_storage">對象儲存</string>
+    <string name="please_enter_endpoint_access_key">請先填寫端點、訪問金鑰 ID、機密訪問金鑰和儲存桶</string>
+    <string name="data_unchanged">資料未變動</string>
+    <string name="current_week">目前週數</string>
+    <string name="data_management">資料管理</string>
+    <string name="storage_permission_is_required_t">保存圖片需要儲存權限</string>
+    <string name="current_version_v_arg_arg">目前版本 v%1$s (%2$s)</string>
+    <string name="new_version_available">偵測到新版本</string>
+    <string name="restore_will_overwrite_all_curre">還原會覆蓋目前全部課表與設定，覆蓋前會自動備份一次。</string>
+    <string name="username">使用者名稱</string>
+    <string name="access_key_id">訪問金鑰 ID</string>
+    <string name="secret_access_key">機密訪問金鑰</string>
+    <string name="bucket">儲存桶</string>
+    <string name="no_school_data">暫無學校資料</string>
+    <string name="no_timetable_data_retrieved">沒有取得到課表資料</string>
+    <string name="network_error">網路錯誤</string>
+    <string name="no_compatible_package">沒有適用於本裝置的安裝包</string>
+    <string name="network_unavailable">網路不可用</string>
+</resources>

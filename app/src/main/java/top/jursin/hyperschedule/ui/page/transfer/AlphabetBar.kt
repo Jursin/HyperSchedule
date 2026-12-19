@@ -48,8 +48,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.theme.isDarkTheme
 import top.jursin.hyperschedule.ui.component.rememberHaptics
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -295,7 +297,7 @@ internal fun AlphabetBar(
                     ) {
                         Icon(
                             painter = rememberSymbolPainter(MiuixIcons.Symbol.Favorites),
-                            contentDescription = "收藏的学校",
+                            contentDescription = L10n.get(R.string.favorite_schools),
                             modifier = Modifier.size(starSize),
                             tint =
                                 if (favoriteActive) {

@@ -1,6 +1,7 @@
 package top.jursin.hyperschedule.ui.page.course
 
 import androidx.compose.ui.graphics.Color
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.schedule.parseMinutes
@@ -8,6 +9,7 @@ import top.jursin.hyperschedule.schedule.startMinutesOf
 import top.jursin.hyperschedule.schedule.timeRangeText
 import top.jursin.hyperschedule.ui.component.dayLabel
 import top.jursin.hyperschedule.ui.component.formatCredit
+import top.jursin.hyperschedule.ui.util.L10n
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.UUID
@@ -204,13 +206,13 @@ internal fun findConflict(
             val other = groups[otherIndex].toSlot()
             if (!slot.overlaps(other, sectionTimes)) continue
             val week = (slot.weeks intersect other.weeks).minOrNull() ?: continue
-            return "第${week}周${dayLabel(group.day)}与另一个时段重叠"
+            return L10n.get(R.string.week_arg_arg_overlaps_with_anoth, week, dayLabel(group.day))
         }
         others
             .firstOrNull { [_, other] -> slot.overlaps(other, sectionTimes) && slot.weeks.any { it in other.weeks } }
             ?.let { [name, other] ->
                 val week = slot.weeks.filter { it in other.weeks }.min()
-                return "第${week}周${dayLabel(group.day)}与「$name」冲突"
+                return L10n.get(R.string.week_arg_arg_conflicts_with_arg, week, dayLabel(group.day), name)
             }
     }
     return null
@@ -250,7 +252,7 @@ internal fun timeText(group: GroupDraft): String =
     } else {
         val start = group.startSection
         val end = group.endSection
-        if (start == end) "第${start}节" else "第${start}-${end}节"
+        if (start == end) L10n.get(R.string.slot_arg, start) else L10n.get(R.string.slots_arg_arg, start, end)
     }
 
 /** 学分只保留数字与一个小数点，最多三位整数、两位小数，空输入保持未设置 */

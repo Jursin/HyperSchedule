@@ -1,4 +1,6 @@
 package top.jursin.hyperschedule.data.importer.edu
+import top.jursin.hyperschedule.R
+import top.jursin.hyperschedule.ui.util.L10n
 
 /** 演示与分享工具所在的保留学校，没有具体学校的入口 */
 const val GLOBAL_TOOL_SCHOOL_ID = "GLOBAL_TOOLS"
@@ -112,12 +114,12 @@ object SchoolIndexParser {
             var result = 0L
             var shift = 0
             while (true) {
-                require(pos < end) { "索引数据不完整" }
+                require(pos < end) { L10n.get(R.string.index_data_incomplete) }
                 val byte = data[pos++].toInt()
                 result = result or ((byte.toLong() and 0x7F) shl shift)
                 if (byte and 0x80 == 0) break
                 shift += 7
-                require(shift <= 63) { "索引数据损坏" }
+                require(shift <= 63) { L10n.get(R.string.index_data_corrupt) }
             }
             return result
         }
@@ -126,14 +128,14 @@ object SchoolIndexParser {
 
         fun bytes(length: Int): ByteArray {
             checkLength(length)
-            require(pos + length <= end) { "索引数据不完整" }
+            require(pos + length <= end) { L10n.get(R.string.index_data_incomplete) }
             return data.copyOfRange(pos, pos + length).also { pos += length }
         }
 
         fun message(): Reader {
             val length = varint().toInt()
             checkLength(length)
-            require(pos + length <= end) { "索引数据不完整" }
+            require(pos + length <= end) { L10n.get(R.string.index_data_incomplete) }
             return Reader(data, pos, pos + length).also { pos += length }
         }
 
@@ -143,18 +145,18 @@ object SchoolIndexParser {
                 1 -> skipBytes(8)
                 2 -> skipBytes(varint().toInt())
                 5 -> skipBytes(4)
-                else -> throw IllegalArgumentException("未知的 wire type $wireType")
+                else -> throw IllegalArgumentException(L10n.get(R.string.unknown_wire_type_arg, wireType))
             }
         }
 
         private fun skipBytes(length: Int) {
             checkLength(length)
-            require(pos + length <= end) { "索引数据不完整" }
+            require(pos + length <= end) { L10n.get(R.string.index_data_incomplete) }
             pos += length
         }
 
         private fun checkLength(length: Int) {
-            require(length in 0..MAX_FIELD_BYTES) { "索引字段长度异常" }
+            require(length in 0..MAX_FIELD_BYTES) { L10n.get(R.string.index_field_length_invalid) }
         }
     }
 }

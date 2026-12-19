@@ -49,6 +49,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.WallpaperStore
 import top.jursin.hyperschedule.theme.isDarkTheme
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
@@ -56,6 +57,7 @@ import top.jursin.hyperschedule.ui.component.SaveFab
 import top.jursin.hyperschedule.ui.effect.LocalFabBackdrop
 import top.jursin.hyperschedule.ui.effect.captureForBlur
 import top.jursin.hyperschedule.ui.effect.rememberPageBackdrop
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
@@ -98,16 +100,16 @@ fun WallpaperCropPage(
 
     val hint =
         when {
-            saving -> "正在保存…"
-            unavailable -> "无法读取这张图片"
-            saveFailed -> "保存失败，请重试"
+            saving -> L10n.get(R.string.saving)
+            unavailable -> L10n.get(R.string.cannot_read_this_image)
+            saveFailed -> L10n.get(R.string.save_failed_please_retry)
             else -> null
         }
 
     Scaffold(
         topBar = {
             BlurredTopAppBar(
-                title = "裁剪壁纸",
+                title = L10n.get(R.string.crop_wallpaper),
                 blurBackdrop = blurBackdrop,
                 scrollBehavior = scrollBehavior,
                 pinnedTitle = true,

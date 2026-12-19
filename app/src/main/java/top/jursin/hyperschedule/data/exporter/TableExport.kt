@@ -1,5 +1,6 @@
 package top.jursin.hyperschedule.data.exporter
 
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.data.db.entity.TimeSlot
 import top.jursin.hyperschedule.data.importer.ComboScheduleJson
@@ -12,6 +13,7 @@ import top.jursin.hyperschedule.data.importer.TimeSlotJson
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.schedule.semesterStartMonday
 import top.jursin.hyperschedule.schedule.startMinutesOf
+import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDate
 
 /** 导出用的整张课表快照，[slotsFor] 给出某一天生效的作息（组合作息按日期切换） */
@@ -47,7 +49,7 @@ data class PublicScheduleExport(
     val slots: List<TimeSlot>,
 ) {
     companion object {
-        const val DEFAULT_NAME = "公共作息"
+        val DEFAULT_NAME get() = L10n.get(R.string.public_schedule)
     }
 }
 

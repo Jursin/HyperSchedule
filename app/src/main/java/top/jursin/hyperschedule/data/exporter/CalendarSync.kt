@@ -14,17 +14,19 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.AppDatabase
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.local.SettingsStore
 import top.jursin.hyperschedule.data.repository.HolidayRepository
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
+import top.jursin.hyperschedule.ui.util.L10n
 import java.time.ZoneId
 
 /** 把当前课表写进系统日历，写入的账户与日历都是本应用独占的 */
 object CalendarSync {
     private const val ACCOUNT_NAME = "HyperSchedule"
-    private const val CALENDAR_NAME = "课程表"
+    private val CALENDAR_NAME get() = L10n.get(R.string.calendar_name)
     private const val CALENDAR_COLOR = 0xFF2196F3.toInt()
 
     /** 单批事件数，一整批走一次 binder，太大触发 TransactionTooLargeException */
@@ -43,19 +45,19 @@ object CalendarSync {
                 val appContext = context.applicationContext
                 val state = SettingsStore.get(appContext).state
                 val repository = ScheduleRepository(AppDatabase.get(appContext))
-                val id = repository.existingTableIdOnce(tableId ?: state.currentTableId) ?: error("课表不存在")
+                val id = repository.existingTableIdOnce(tableId ?: state.currentTableId) ?: error(L10n.get(R.string.schedule_not_found))
                 val data = repository.loadExportData(id)
-                if (data.courses.isEmpty()) error("课表为空，未做改动")
+                if (data.courses.isEmpty()) error(L10n.get(R.string.schedule_empty_no_changes))
                 val events = data.loadEvents(HolidayRepository.get(appContext))
                 val calendarId = ensureCalendar(appContext)
                 clearEvents(appContext, calendarId)
                 val written = writeEvents(appContext, calendarId, events, state.reminder.icsAlarmMinutes)
-                AppLog.i("CalendarSync", "日历同步成功，写入 $written 个事件")
+                AppLog.i("CalendarSync", "Calendar synced, $written events written")
                 Result.success(written)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                AppLog.e("CalendarSync", "日历同步失败", e)
+                AppLog.e("CalendarSync", "Calendar sync failed", e)
                 Result.failure(e)
             }
         }
@@ -86,7 +88,7 @@ object CalendarSync {
             }
         val inserted = context.contentResolver.insert(CalendarContract.Calendars.CONTENT_URI.asSyncAdapter(), values)
         if (inserted != null) return ContentUris.parseId(inserted)
-        return findCalendar(context) ?: error("无法创建日历")
+        return findCalendar(context) ?: error(L10n.get(R.string.cannot_create_calendar))
     }
 
     private fun findCalendar(context: Context): Long? =

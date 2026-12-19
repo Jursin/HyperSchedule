@@ -5,8 +5,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.local.SettingsStore
+import top.jursin.hyperschedule.ui.util.L10n
 
 /** 自动备份的落点，本地与两个云端各记一份状态 */
 private enum class Target { Local, WebDav, S3 }
@@ -36,8 +38,8 @@ object BackupAuto {
 
             val payload =
                 runCatching { repository.build() }.getOrElse { error ->
-                    AppLog.e("Backup", "构建备份数据失败", error)
-                    val message = error.message ?: "读取数据失败"
+                    AppLog.e("Backup", "Failed to build backup data", error)
+                    val message = error.message ?: L10n.get(R.string.failed_to_read_data)
                     if (dir != null) record(store, Target.Local, error = message)
                     if (webDavOn) record(store, Target.WebDav, error = message)
                     if (s3On) record(store, Target.S3, error = message)
@@ -75,19 +77,19 @@ object BackupAuto {
         keep: Int,
     ) {
         if (!dir.isAccessible()) {
-            record(store, Target.Local, error = "备份路径已失效，请重新选择")
+            record(store, Target.Local, error = L10n.get(R.string.backup_path_is_no_longer_valid_p))
             return
         }
         // 内容没变、目录里那份还在，就不必再写一份
         if (hash == store.state.backup.stamp.lastHash && repository.hasBackup(dir)) return
         runCatching { repository.save(dir, payload, keep) }
             .onSuccess { name ->
-                AppLog.i("Backup", "本地备份成功：$name")
+                AppLog.i("Backup", "Local backup succeeded: $name")
                 record(store, Target.Local, hash = hash)
             }
             .onFailure {
-                AppLog.e("Backup", "本地备份失败", it)
-                record(store, Target.Local, error = it.message ?: "备份失败")
+                AppLog.e("Backup", "Local backup failed", it)
+                record(store, Target.Local, error = it.message ?: L10n.get(R.string.backup_failed))
             }
     }
 
@@ -104,19 +106,19 @@ object BackupAuto {
         // 云端那份还在不在只能列一次，列不出来就当失败，别在启动时反复重试
         val files =
             runCatching { client.list() }.getOrElse {
-                AppLog.e("Backup", "$target 连接云端失败", it)
-                record(store, target, error = it.message ?: "连接云端失败")
+                AppLog.e("Backup", "$target failed to connect to cloud", it)
+                record(store, target, error = it.message ?: L10n.get(R.string.failed_to_connect_cloud))
                 return
             }
         if (hash == lastHash && files.isNotEmpty()) return
         runCatching { repository.saveTo(client, payload, keep, files) }
             .onSuccess { name ->
-                AppLog.i("Backup", "$target 云端备份成功：$name")
+                AppLog.i("Backup", "$target cloud backup succeeded: $name")
                 record(store, target, hash = hash)
             }
             .onFailure {
-                AppLog.e("Backup", "$target 云端备份失败", it)
-                record(store, target, error = it.message ?: "云端备份失败")
+                AppLog.e("Backup", "$target cloud backup failed", it)
+                record(store, target, error = it.message ?: L10n.get(R.string.cloud_backup_failed))
             }
     }
 

@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.ReminderSettings
 import top.jursin.hyperschedule.data.local.TodayStyle
 import top.jursin.hyperschedule.data.repository.HolidayRepository
@@ -41,8 +42,6 @@ import top.jursin.hyperschedule.theme.subtleFillColor
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
 import top.jursin.hyperschedule.ui.component.CenteredPill
 import top.jursin.hyperschedule.ui.component.DatePickerDialog
-import top.jursin.hyperschedule.ui.component.MarkHoliday
-import top.jursin.hyperschedule.ui.component.MarkWorkSwap
 import top.jursin.hyperschedule.ui.component.PageScrollColumn
 import top.jursin.hyperschedule.ui.component.ProvideBackToNow
 import top.jursin.hyperschedule.ui.component.SheetScaffold
@@ -51,8 +50,11 @@ import top.jursin.hyperschedule.ui.component.SmallBadge
 import top.jursin.hyperschedule.ui.component.TopBarIconButton
 import top.jursin.hyperschedule.ui.component.TopBarLeadingLabel
 import top.jursin.hyperschedule.ui.component.WallpaperPreferences
+import top.jursin.hyperschedule.ui.component.backToNowLabel
 import top.jursin.hyperschedule.ui.component.dayLabel
+import top.jursin.hyperschedule.ui.component.markHoliday
 import top.jursin.hyperschedule.ui.component.markOrNull
+import top.jursin.hyperschedule.ui.component.markWorkSwap
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
 import top.jursin.hyperschedule.ui.effect.captureForBlur
@@ -68,6 +70,7 @@ import top.jursin.hyperschedule.ui.state.CourseTableData
 import top.jursin.hyperschedule.ui.state.DatePager
 import top.jursin.hyperschedule.ui.state.rememberDatePagerState
 import top.jursin.hyperschedule.ui.state.rememberHolidayPlan
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -127,9 +130,9 @@ fun TodayPage(
     val weekLabel =
         when {
             startDate == null -> ""
-            pageWeek == null || pageWeek < 1 -> "未开学"
-            pageWeek > totalWeeks -> "学期已结束"
-            else -> "第${pageWeek}/${totalWeeks}周"
+            pageWeek == null || pageWeek < 1 -> L10n.get(R.string.semester_not_started)
+            pageWeek > totalWeeks -> L10n.get(R.string.semester_ended)
+            else -> L10n.get(R.string.week_arg_arg, pageWeek, totalWeeks)
         }
     val pagePlan =
         remember(holidayPlan, pageWeek, pageDate.dayOfWeek.value) {
@@ -164,6 +167,7 @@ fun TodayPage(
 
     ProvideBackToNow(
         visible = showBackToNow,
+        label = backToNowLabel(dateState.today.dayOfMonth),
         onClick = { scope.launch { dateState.backToToday() } },
     )
 
@@ -172,7 +176,7 @@ fun TodayPage(
         containerColor = pageContainerColor(),
         topBar = {
             BlurredTopAppBar(
-                title = "今日课程",
+                title = L10n.get(R.string.today_courses),
                 blurBackdrop = blurBackdrop,
                 scrollBehavior = scrollBehavior,
                 leading = { TopBarLeadingLabel(weekLabel) },
@@ -183,9 +187,9 @@ fun TodayPage(
                             dateDraft = pageDate
                             showJumpDialog = true
                         },
-                        tooltip = "跳转日期",
+                        tooltip = L10n.get(R.string.jump_to_date),
                     ) {
-                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.JumpPrevious), contentDescription = "跳转日期")
+                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.JumpPrevious), contentDescription = L10n.get(R.string.jump_to_date))
                     }
                     TopBarIconButton(
                         onClick = {
@@ -193,9 +197,9 @@ fun TodayPage(
                             appearanceMounted = true
                         },
                         modifier = Modifier.padding(start = 8.dp),
-                        tooltip = "外观设置",
+                        tooltip = L10n.get(R.string.appearance_settings),
                     ) {
-                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Background), contentDescription = "今日课程外观")
+                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Background), contentDescription = L10n.get(R.string.today_course_appearance))
                     }
                 },
                 bottomContent = {
@@ -279,7 +283,7 @@ fun TodayPage(
 
     if (showJumpDialog) {
         DatePickerDialog(
-            title = "跳转日期",
+            title = L10n.get(R.string.jump_to_date),
             date = dateDraft,
             onDateChange = { dateDraft = it },
             appBlur = appBlur,
@@ -325,7 +329,7 @@ private fun DateTitleRow(date: LocalDate, plan: HolidayDay) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "${date.year}年${date.monthValue}月${date.dayOfMonth}日 ${dayLabel(date.dayOfWeek.value)}",
+            text = L10n.get(R.string.arg_arg_arg_arg, date.year, date.monthValue, date.dayOfMonth, dayLabel(date.dayOfWeek.value)),
             fontSize = 22.sp,
             fontWeight = FontWeight.SemiBold,
             color = MiuixTheme.colorScheme.onSurface,
@@ -344,9 +348,9 @@ private fun DateTitleRow(date: LocalDate, plan: HolidayDay) {
                 text =
                     when {
                         // 补课带上被调的是哪一天，放假只标一个「假」
-                        accent && plan.displayDay > 0 -> "$MarkWorkSwap · ${dayLabel(plan.displayDay)}"
-                        accent -> MarkWorkSwap
-                        else -> MarkHoliday
+                        accent && plan.displayDay > 0 -> "${markWorkSwap()} · ${dayLabel(plan.displayDay)}"
+                        accent -> markWorkSwap()
+                        else -> markHoliday()
                     },
                 color = if (accent) colors.primary else colors.onSurfaceVariantSummary,
                 containerColor = chipColor,
@@ -366,10 +370,10 @@ private fun EmptyCourseHint(
 ) {
     val text =
         when {
-            noStartDate -> "未设置开学日期"
-            isHoliday -> if (isToday) "今天放假，好好休息吧！" else "这天是假期"
-            isToday -> "今天没有课程，好好休息吧！"
-            else -> "这天没有课程"
+            noStartDate -> L10n.get(R.string.semester_start_date_not_set)
+            isHoliday -> if (isToday) L10n.get(R.string.holiday_today_take_a_good_rest) else L10n.get(R.string.this_day_is_a_holiday)
+            isToday -> L10n.get(R.string.no_classes_today_take_a_good_res)
+            else -> L10n.get(R.string.no_classes_on_this_day)
         }
     CenteredPill(
         text = text,
@@ -394,15 +398,15 @@ fun TodayAppearanceSheet(
     onWallpaperBlurCommit: () -> Unit = {},
 ) {
     SheetScaffold(
-        title = "今日课程外观",
+        title = L10n.get(R.string.today_course_appearance),
         show = show,
         onDismiss = onDismiss,
         onDismissFinished = onDismissFinished,
     ) { innerPadding ->
         SheetScrollColumn(contentPadding = innerPadding) {
-            PreferenceSection(cardColor = sheetCardColor(), title = "视图") {
+            PreferenceSection(cardColor = sheetCardColor(), title = L10n.get(R.string.view)) {
                 StyleSwitch(
-                    title = "显示时段分隔",
+                    title = L10n.get(R.string.show_slot_separators),
                     checked = style.showPeriods,
                     onChange = { onStyleChange(style.copy(showPeriods = it)) },
                 )
@@ -416,24 +420,24 @@ fun TodayAppearanceSheet(
                 )
             }
 
-            PreferenceSection(cardColor = sheetCardColor(), title = "课程卡片") {
+            PreferenceSection(cardColor = sheetCardColor(), title = L10n.get(R.string.course_cards)) {
                 StyleSwitch(
-                    title = "显示地点",
+                    title = L10n.get(R.string.show_location),
                     checked = style.showPosition,
                     onChange = { onStyleChange(style.copy(showPosition = it)) },
                 )
                 StyleSwitch(
-                    title = "显示教师",
+                    title = L10n.get(R.string.show_teacher),
                     checked = style.showTeacher,
                     onChange = { onStyleChange(style.copy(showTeacher = it)) },
                 )
                 StyleSwitch(
-                    title = "显示学分",
+                    title = L10n.get(R.string.show_credits),
                     checked = style.showCredit,
                     onChange = { onStyleChange(style.copy(showCredit = it)) },
                 )
                 StyleSwitch(
-                    title = "显示备注",
+                    title = L10n.get(R.string.show_remarks),
                     checked = style.showRemark,
                     onChange = { onStyleChange(style.copy(showRemark = it)) },
                 )

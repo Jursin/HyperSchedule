@@ -28,10 +28,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import top.jursin.hyperschedule.R
+import top.jursin.hyperschedule.data.db.entity.SpecialTimeBlock.Companion.DAY_COUNT
 import top.jursin.hyperschedule.schedule.weekDatesOf
 import top.jursin.hyperschedule.theme.TimeLabelFontSize
 import top.jursin.hyperschedule.theme.isDarkTheme
-import top.jursin.hyperschedule.ui.component.DAY_NAMES
+import top.jursin.hyperschedule.ui.component.dayNames
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.time.LocalDate
@@ -81,7 +84,7 @@ internal fun WeekdayRow(
                     color = MiuixTheme.colorScheme.onSurfaceVariantActions,
                 )
             }
-            DAY_NAMES.forEachIndexed { index, dayName ->
+            dayNames().forEachIndexed { index, dayName ->
                 val date = dates?.getOrNull(index)
                 val isToday = date != null && week == currentWeek && date == today
                 Column(
@@ -186,9 +189,9 @@ internal fun gridLineColor(): Color {
 
 private fun DrawScope.drawDayColumnLines(color: Color) {
     val start = SectionColumnWidth.toPx()
-    val columnWidth = (size.width - start) / DAY_NAMES.size
+    val columnWidth = (size.width - start) / DAY_COUNT
     val stroke = GridLineWidth.toPx()
-    for (day in DAY_NAMES.indices) {
+    for (day in 0 until DAY_COUNT) {
         val x = start + columnWidth * day
         drawLine(color, Offset(x, 0f), Offset(x, size.height), strokeWidth = stroke)
     }
@@ -241,7 +244,7 @@ internal fun SpecialBlockBands(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = band.name.ifBlank { "特殊节次" },
+                            text = band.name.ifBlank { L10n.get(R.string.special_slots) },
                             style = MiuixTheme.textStyles.footnote2,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -250,8 +253,8 @@ internal fun SpecialBlockBands(
                     }
                     cursor = run.last + 1
                 }
-                if (cursor <= DAY_NAMES.size) {
-                    Spacer(modifier = Modifier.weight((DAY_NAMES.size + 1 - cursor).toFloat()))
+                if (cursor <= DAY_COUNT) {
+                    Spacer(modifier = Modifier.weight((DAY_COUNT + 1 - cursor).toFloat()))
                 }
             }
         }
@@ -261,8 +264,8 @@ internal fun SpecialBlockBands(
 private fun consecutiveDays(days: Set<Int>): List<IntRange> {
     val runs = mutableListOf<IntRange>()
     var start = 0
-    for (day in 1..DAY_NAMES.size + 1) {
-        if (day <= DAY_NAMES.size && day in days) {
+    for (day in 1..DAY_COUNT + 1) {
+        if (day <= DAY_COUNT && day in days) {
             if (start == 0) start = day
         } else if (start != 0) {
             runs += start until day

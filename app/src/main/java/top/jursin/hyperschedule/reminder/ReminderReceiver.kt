@@ -103,7 +103,7 @@ private fun BroadcastReceiver.receiveAsync(block: suspend () -> Unit) {
         try {
             block()
         } catch (error: Throwable) {
-            AppLog.e("CourseReminder", "处理课程提醒失败", error)
+            AppLog.e("CourseReminder", "Failed to handle course reminder", error)
         } finally {
             pending.finish()
         }

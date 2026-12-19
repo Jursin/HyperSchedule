@@ -58,7 +58,7 @@ HyperSchedule 是一个使用了 [Miuix](https://github.com/compose-miuix-ui/miu
   - 内置 GitHub 镜像源并支持自定义
 - **安卓小部件：**
   - 今日课程 4×2 小部件
-- [ ] 多语言
+- 多语言（简体中文、繁體中文、English）
 
 ## 📦 构建
 

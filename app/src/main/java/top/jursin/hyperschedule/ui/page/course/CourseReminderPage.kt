@@ -22,6 +22,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.ReminderSettings
 import top.jursin.hyperschedule.data.local.SettingsStore
 import top.jursin.hyperschedule.reminder.PrivilegedService
@@ -37,6 +38,7 @@ import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -94,7 +96,7 @@ fun CourseReminderPage(
     fun requestShizuku() {
         if (!ShizukuAccess.isRunning) {
             // 服务没起时管理器也弹不出授权框，只能把用户领到管理器里自己点启动
-            Toast.makeText(context, "请先在 ${ShizukuAccess.managerName} 中启动服务", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, L10n.get(R.string.please_start_the_service_in_arg_, ShizukuAccess.managerName), Toast.LENGTH_LONG).show()
             ShizukuAccess.openManager(context)
             return
         }
@@ -122,7 +124,7 @@ fun CourseReminderPage(
 
     val master = reminder.enabled
 
-    PreferenceScreen(title = "课程提醒", appBlur = appBlur, onBack = onBack) {
+    PreferenceScreen(title = L10n.get(R.string.class_reminders), appBlur = appBlur, onBack = onBack) {
         PreferenceSection {
             SwitchPreference(
                 checked = master,
@@ -130,11 +132,11 @@ fun CourseReminderPage(
                     update { it.copy(enabled = checked) }
                     if (checked) requestNotification()
                 },
-                title = "开启提醒",
+                title = L10n.get(R.string.enable_reminders),
             )
             if (master) {
                 ArrowPreference(
-                    title = "课前提醒时间",
+                    title = L10n.get(R.string.before_class_reminder_time),
                     endActions = { ValueLabel(ReminderSettings.preMinuteLabel(reminder.preMinutes)) },
                     onClick = {
                         tempMinuteIndex = ReminderSettings.preMinuteIndexOf(reminder.preMinutes)
@@ -145,21 +147,21 @@ fun CourseReminderPage(
             SwitchPreference(
                 checked = reminder.inClass,
                 onCheckedChange = { checked -> update { it.copy(inClass = checked) } },
-                title = "课中提醒",
-                summary = "上课中显示距离下课的时间",
+                title = L10n.get(R.string.in_class_reminder),
+                summary = L10n.get(R.string.show_time_until_class_ends_durin),
                 enabled = master,
             )
             SwitchPreference(
                 checked = reminder.autoDnd,
                 onCheckedChange = { checked -> update { it.copy(autoDnd = checked) } },
-                title = "自动开启勿扰",
-                summary = "上课时自动开启勿扰，下课后自动恢复",
+                title = L10n.get(R.string.auto_enable_do_not_disturb),
+                summary = L10n.get(R.string.enable_dnd_automatically_during_),
                 enabled = master,
             )
             // 总开关关掉时子项都不可用，档位跟着一起收起
             if (master && reminder.autoDnd) {
                 DropdownPreference(
-                    title = "勿扰模式档位",
+                    title = L10n.get(R.string.dnd_mode_level),
                     items = ReminderSettings.DND_MODE_LABELS,
                     selectedIndex = reminder.dndMode,
                     onSelectedIndexChange = { index -> update { it.copy(dndMode = index) } },
@@ -167,54 +169,54 @@ fun CourseReminderPage(
             }
         }
 
-        PreferenceSection("通知与权限") {
+        PreferenceSection(L10n.get(R.string.notifications_and_permissions)) {
             PermissionRow(
-                title = "允许通知",
-                summary = "用于推送课程提醒通知",
+                title = L10n.get(R.string.allow_notifications),
+                summary = L10n.get(R.string.used_to_push_class_reminder_noti),
                 granted = perms.notifications,
                 onClick = { requestNotification() },
             )
             if (ReminderPermissions.supportsPromotedNotifications) {
                 PermissionRow(
-                    title = "实时动态",
-                    summary = "用于通知栏置顶显示实时通知",
+                    title = L10n.get(R.string.live_update),
+                    summary = L10n.get(R.string.used_to_show_a_pinned_live_notif),
                     granted = perms.promoted,
                     onClick = { if (!perms.promoted) ReminderPermissions.openPromotedNotificationSettings(context) },
                 )
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 PermissionRow(
-                    title = "精确闹钟权限",
-                    summary = "确保提醒准时触发，不受省电策略影响",
+                    title = L10n.get(R.string.exact_alarm_permission),
+                    summary = L10n.get(R.string.ensure_reminders_trigger_on_time),
                     granted = perms.exactAlarm,
                     onClick = { if (!perms.exactAlarm) ReminderPermissions.openExactAlarmSettings(context) },
                 )
             }
             PermissionRow(
-                title = "电池优化",
-                summary = "关闭电池优化以确保提醒准时送达",
+                title = L10n.get(R.string.battery_optimization),
+                summary = L10n.get(R.string.disable_battery_optimization_for),
                 granted = perms.batteryUnrestricted,
-                grantedText = "无限制",
-                deniedText = "受限制",
+                grantedText = L10n.get(R.string.unlimited),
+                deniedText = L10n.get(R.string.restricted),
                 onClick = { if (!perms.batteryUnrestricted) ReminderPermissions.openBatteryOptimizationSettings(context) },
             )
             PermissionRow(
-                title = "勿扰权限",
-                summary = "用于上课时自动开启勿扰",
+                title = L10n.get(R.string.do_not_disturb_permission),
+                summary = L10n.get(R.string.used_to_enable_dnd_automatically),
                 granted = perms.dnd,
                 onClick = { if (!perms.dnd) ReminderPermissions.openDndAccessSettings(context) },
             )
             PermissionRow(
-                title = "自启动",
-                summary = "在应用被系统清理后台后及时重启",
+                title = L10n.get(R.string.auto_start),
+                summary = L10n.get(R.string.restart_promptly_after_the_app_i),
                 granted = false,
                 onClick = { ReminderPermissions.openAppDetailsSettings(context) },
-                valueText = "前往检查",
+                valueText = L10n.get(R.string.go_check),
             )
             if (islandSupported) {
                 PermissionRow(
-                    title = "${ShizukuAccess.managerName} 授权",
-                    summary = "将通知样式提升为小米超级岛",
+                    title = L10n.get(R.string.arg_authorization, ShizukuAccess.managerName),
+                    summary = L10n.get(R.string.upgrade_notification_style_to_xi),
                     granted = shizukuGranted,
                     onClick = { if (!shizukuGranted) requestShizuku() },
                 )
@@ -224,7 +226,7 @@ fun CourseReminderPage(
 
     if (showMinutesDialog) {
         NumberPickerDialog(
-            title = "课前提醒时间",
+            title = L10n.get(R.string.before_class_reminder_time),
             value = tempMinuteIndex,
             onValueChange = { tempMinuteIndex = it },
             range = ReminderSettings.PRE_MINUTE_OPTIONS.indices,
@@ -246,8 +248,8 @@ private fun PermissionRow(
     summary: String,
     granted: Boolean,
     onClick: () -> Unit,
-    grantedText: String = "已授权",
-    deniedText: String = "未授权",
+    grantedText: String = L10n.get(R.string.authorized),
+    deniedText: String = L10n.get(R.string.not_authorized),
     valueText: String? = null,
 ) {
     ArrowPreference(
@@ -263,8 +265,8 @@ private fun PermissionRow(
 @Composable
 private fun GrantedLabel(
     granted: Boolean,
-    grantedText: String = "已授权",
-    deniedText: String = "未授权",
+    grantedText: String = L10n.get(R.string.authorized),
+    deniedText: String = L10n.get(R.string.not_authorized),
 ) {
     Text(
         text = if (granted) grantedText else deniedText,

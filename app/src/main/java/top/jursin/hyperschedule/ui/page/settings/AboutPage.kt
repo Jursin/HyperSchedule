@@ -66,6 +66,7 @@ import top.jursin.hyperschedule.ui.component.bouncyScroll
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.effect.BgEffectBackground
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
+import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
@@ -127,7 +128,7 @@ fun AboutPage(onBack: () -> Unit, onLicenseClick: () -> Unit, onSponsorClick: ()
     Scaffold(
         topBar = {
             BlurredTopAppBar(
-                title = "关于",
+                title = L10n.get(R.string.about),
                 blurBackdrop = topBarBackdrop,
                 scrollBehavior = topAppBarScrollBehavior,
                 onBack = onBack,
@@ -377,8 +378,8 @@ private fun AboutContentBody(
                     ) {
                         AboutInfoCard(cardBackdrop, cardBlend) {
                             ArrowPreference(
-                                title = "查看源代码",
-                                summary = "给个 Star 支持一下吧~",
+                                title = L10n.get(R.string.view_source_code),
+                                summary = L10n.get(R.string.give_a_star_to_support_us),
                                 endActions = {
                                     Text(
                                         text = "GitHub",
@@ -389,7 +390,7 @@ private fun AboutContentBody(
                                 onClick = { uriHandler.openUri("https://github.com/Jursin/HyperSchedule") },
                             )
                             ArrowPreference(
-                                title = "许可证",
+                                title = L10n.get(R.string.license),
                                 endActions = {
                                     Text(
                                         text = "Apache-2.0",
@@ -402,14 +403,14 @@ private fun AboutContentBody(
                                 },
                             )
                             ArrowPreference(
-                                title = "开放源代码许可",
-                                summary = "查看应用所使用的第三方开源库及其许可证信息",
+                                title = L10n.get(R.string.open_source_licenses),
+                                summary = L10n.get(R.string.view_third_party_libraries_and_t),
                                 onClick = onLicenseClicked,
                             )
                         }
                         AboutInfoCard(cardBackdrop, cardBlend) {
                             ArrowPreference(
-                                title = "问题反馈",
+                                title = L10n.get(R.string.feedback),
                                 endActions = {
                                     Text(
                                         text = "GitHub Issues",
@@ -419,7 +420,7 @@ private fun AboutContentBody(
                                 },
                                 onClick = { uriHandler.openUri("https://github.com/Jursin/HyperSchedule/issues") },
                             )
-                            ArrowPreference("赞助支持", onClick = onSponsorClick)
+                            ArrowPreference(L10n.get(R.string.sponsor), onClick = onSponsorClick)
                         }
                     }
                 }

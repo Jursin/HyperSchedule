@@ -1,6 +1,7 @@
 package top.jursin.hyperschedule.data.importer.share
 
 import kotlinx.serialization.Serializable
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.importer.CourseJson
 import top.jursin.hyperschedule.data.importer.CourseTableConfigJson
 import top.jursin.hyperschedule.data.importer.CourseTableJson
@@ -8,6 +9,7 @@ import top.jursin.hyperschedule.data.importer.TimeSlotJson
 import top.jursin.hyperschedule.data.importer.normalizePosition
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.schedule.formatMinutes
+import top.jursin.hyperschedule.ui.util.L10n
 
 internal object StarLinkShare {
     private const val BASE_URL = "https://api.starlinkkb.cn/share/curriculum/"
@@ -17,11 +19,11 @@ internal object StarLinkShare {
             try {
                 ShareHttp.get(BASE_URL + code)
             } catch (error: ShareHttpException) {
-                AppLog.w("ShareImport", "星链分享码请求失败 code=${error.code} body=${error.body.take(200)}")
-                if (error.code == 404) throw IllegalStateException("分享码无效或已过期")
+                AppLog.w("ShareImport", "StarLink share code request failed code=${error.code} body=${error.body.take(200)}")
+                if (error.code == 404) throw IllegalStateException(L10n.get(R.string.share_code_expired))
                 throw error
             }
-        if (body.isBlank()) throw IllegalStateException("星链课表没有返回数据")
+        if (body.isBlank()) throw IllegalStateException(L10n.get(R.string.starlink_no_data))
         return parse(body)
     }
 
@@ -29,8 +31,8 @@ internal object StarLinkShare {
     internal fun parse(body: String): CourseTableJson {
         val data =
             runCatching { ShareJson.decodeFromString<StarLinkEnvelope>(body).data }
-                .getOrElse { throw IllegalStateException("星链课表的返回格式无法识别") }
-                ?: throw IllegalStateException("分享码无效或已过期")
+                .getOrElse { throw IllegalStateException(L10n.get(R.string.starlink_format_invalid)) }
+                ?: throw IllegalStateException(L10n.get(R.string.share_code_expired))
 
         val totalWeeks = clampTotalWeeks(data.totalWeeks)
         val courses =
@@ -55,7 +57,7 @@ internal object StarLinkShare {
                     colorArgb = course.bgColor?.takeIf { it != 0L }?.toInt(),
                 )
             }
-        if (courses.isEmpty()) throw IllegalStateException("没有课程数据")
+        if (courses.isEmpty()) throw IllegalStateException(L10n.get(R.string.no_course_data))
 
         val slots =
             continuousSlots(

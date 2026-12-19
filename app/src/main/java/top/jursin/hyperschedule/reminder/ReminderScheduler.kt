@@ -16,8 +16,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import top.jursin.hyperschedule.AppMessages
+import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.local.AppLog
 import top.jursin.hyperschedule.data.local.ReminderSettings
+import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlin.time.Duration.Companion.milliseconds
@@ -260,8 +262,8 @@ internal object ReminderScheduler {
                     alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMillis(), pending)
                 }
             }.onFailure { error ->
-                AppLog.w("CourseReminder", "注册提醒闹钟失败 requestCode=$requestCode", error)
-                AppMessages.post("精确闹钟注册失败")
+                AppLog.w("CourseReminder", "Failed to register reminder alarm requestCode=$requestCode", error)
+                AppMessages.post(L10n.get(R.string.exact_alarm_failed))
             }.isSuccess
         return requestCode.takeIf { scheduled }
     }
