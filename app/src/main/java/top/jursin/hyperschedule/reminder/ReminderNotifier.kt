@@ -50,7 +50,7 @@ internal object ReminderNotifier {
         if (!ReminderPermissions.notificationsEnabled(context)) return
         ensureChannels(context)
         cancel(context, IN_CLASS_ID)
-        if (SuperIsland.canPost() && SuperIsland.notifyPreClass(context, course, now)) {
+        if (SuperIsland.canPost(context) && SuperIsland.notifyPreClass(context, course, now)) {
             cancel(context, LIVE_PRE_CLASS_ID)
             return
         }
@@ -64,7 +64,7 @@ internal object ReminderNotifier {
         ensureChannels(context)
         cancel(context, PRE_CLASS_ID)
         cancel(context, LIVE_PRE_CLASS_ID)
-        if (SuperIsland.canPost() && SuperIsland.notifyInClass(context, course)) return
+        if (SuperIsland.canPost(context) && SuperIsland.notifyInClass(context, course)) return
         postInClassCountdown(context, course)
     }
 

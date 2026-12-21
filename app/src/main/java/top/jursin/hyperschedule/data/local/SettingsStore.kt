@@ -238,6 +238,9 @@ private val Prefs =
             { it.reminder.dndMode },
             coerce = { it.coerceIn(ReminderSettings.DND_MODE_LABELS.indices) },
         ) { s, v -> s.copy(reminder = s.reminder.copy(dndMode = v)) },
+        boolSetting("reminderIslandOuterGlow", { it.reminder.islandOuterGlow }) { s, v ->
+            s.copy(reminder = s.reminder.copy(islandOuterGlow = v))
+        },
         stringSetting("wearPushTableId", { it.wearPush.tableId }) { s, v ->
             s.copy(wearPush = s.wearPush.copy(tableId = v))
         },

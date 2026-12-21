@@ -532,7 +532,7 @@
     <string name="update_channel_desc">下載更新期間顯示下載進度</string>
     <string name="exact_alarm_failed">精確鬧鐘註冊失敗</string>
     <string name="widget_course_label">今日課程</string>
-    <string name="widget_course_label_2x1">今日課程</string>
+    <string name="widget_course_label_2x1">今日課程（平板）</string>
     <string name="widget_course_empty">今日沒有課程</string>
     <string name="widget_course_finished">課程已結束，好好休息吧！</string>
     <string name="share_source_wakeup">WakeUp 課表</string>
@@ -611,6 +611,7 @@
     <string name="class_ends_at_arg">%1$s下課</string>
     <string name="time_until_class_ends">距離下課</string>
     <string name="super_island">超級島</string>
+    <string name="super_island_outer_glow">超級島外發光效果</string>
     <string name="duration_min_arg">%1$s分鐘</string>
     <string name="duration_hour_arg">%1$s小時</string>
     <string name="duration_hour_min_arg">%1$s小時%2$s分鐘</string>

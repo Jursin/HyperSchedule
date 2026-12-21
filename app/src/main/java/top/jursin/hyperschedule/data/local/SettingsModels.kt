@@ -112,6 +112,7 @@ data class ReminderSettings(
     val inClass: Boolean = false,
     val autoDnd: Boolean = false,
     val dndMode: Int = 0,
+    val islandOuterGlow: Boolean = false,
 ) {
     val icsAlarmMinutes: Int?
         get() = if (enabled) preMinutes else null

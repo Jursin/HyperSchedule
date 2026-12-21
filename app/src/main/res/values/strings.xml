@@ -192,7 +192,7 @@
     <string name="arg_courses_this_week">%1$s courses this week</string>
     <string name="about">About</string>
     <string name="view_source_code">View source code</string>
-    <string name="give_a_star_to_support_us">Give us a Star to show your support!</string>
+    <string name="give_a_star_to_support_us">Give a star to support me!</string>
     <string name="license">License</string>
     <string name="open_source_licenses">Open source licenses</string>
     <string name="view_third_party_libraries_and_t">View third-party libraries and their licenses</string>
@@ -268,7 +268,7 @@
     <string name="push_to_band">Push to band</string>
     <string name="appearance_and_theme">Appearance &amp; theme</string>
     <string name="storage_permission_is_required_t">Storage permission is required to save images</string>
-    <string name="if_this_app_helps_you_please_con">If this app helps you, please consider supporting us.</string>
+    <string name="if_this_app_helps_you_please_con">If this app helps you, please consider supporting me.</string>
     <string name="wechat_reward_code">WeChat reward code</string>
     <string name="afdian">afdian</string>
     <string name="sponsors">Sponsors</string>
@@ -555,8 +555,8 @@
     <string name="update_channel_name">App updates</string>
     <string name="update_channel_desc">Shows download progress during updates</string>
     <string name="exact_alarm_failed">Failed to schedule exact alarm</string>
-    <string name="widget_course_label">Today</string>
-    <string name="widget_course_label_2x1">Today</string>
+    <string name="widget_course_label">Today Schedule</string>
+    <string name="widget_course_label_2x1">Today Schedule (Tablet)</string>
     <string name="widget_course_empty">No classes today</string>
     <string name="widget_course_finished">Class is over. Enjoy your break!</string>
     <string name="share_source_wakeup">WakeUp Schedule</string>
@@ -635,6 +635,7 @@
     <string name="class_ends_at_arg">Ends at %1$s</string>
     <string name="time_until_class_ends">Time until class ends</string>
     <string name="super_island">Super Island</string>
+    <string name="super_island_outer_glow">Outer glow effect</string>
     <string name="duration_min_arg">%1$s min</string>
     <string name="duration_hour_arg">%1$s hr</string>
     <string name="duration_hour_min_arg">%1$s hr %2$s min</string>

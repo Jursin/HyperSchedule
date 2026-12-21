@@ -56,7 +56,7 @@ fun CourseReminderPage(
 
     var perms by remember(context) { mutableStateOf(ReminderPermissions.read(context)) }
     var shizukuGranted by remember { mutableStateOf(ShizukuAccess.hasPermission) }
-    val islandSupported = remember { SuperIsland.isSupported() }
+    val islandSupported = remember { SuperIsland.isSupported(context) }
     // 用户去系统设置授权后回来要立刻反映，否则状态一直是旧的
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, context) {
@@ -167,6 +167,14 @@ fun CourseReminderPage(
                     onSelectedIndexChange = { index -> update { it.copy(dndMode = index) } },
                 )
             }
+            if (islandSupported) {
+                SwitchPreference(
+                    checked = reminder.islandOuterGlow,
+                    onCheckedChange = { checked -> update { it.copy(islandOuterGlow = checked) } },
+                    title = L10n.get(R.string.super_island_outer_glow),
+                    enabled = master,
+                )
+            }
         }
 
         PreferenceSection(L10n.get(R.string.notifications_and_permissions)) {
@@ -184,7 +192,8 @@ fun CourseReminderPage(
                     onClick = { if (!perms.promoted) ReminderPermissions.openPromotedNotificationSettings(context) },
                 )
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // 电池优化豁免后系统自动授予精确闹钟，该项也不再出现在系统列表
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !perms.batteryUnrestricted) {
                 PermissionRow(
                     title = L10n.get(R.string.exact_alarm_permission),
                     summary = L10n.get(R.string.ensure_reminders_trigger_on_time),

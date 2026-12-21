@@ -1,11 +1,11 @@
 package top.jursin.hyperschedule.reminder
 
-import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Bundle
+import android.provider.Settings
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -26,7 +26,7 @@ internal object SuperIsland {
 
     /** 上次发过的岛签名，课前岛不重复发；课中签名含分钟，每分钟走字 */
     private val lastPosted = ConcurrentHashMap<Int, String>()
-    private val supported: Boolean by lazy { readIslandFeature() }
+    @Volatile private var cachedSupported: Boolean? = null
 
     // 协议字段逐个写出，仅 null 的可选字段省略
     private val islandJson =
@@ -35,23 +35,22 @@ internal object SuperIsland {
             explicitNulls = false
         }
 
-    /** 系统属性只能靠隐藏 API 读，读不到就当作不支持 */
-    @SuppressLint("PrivateApi")
-    private fun readIslandFeature(): Boolean =
+    /** 焦点通知协议为 3 即超级岛 V3，读不到就当作不支持 */
+    private fun readIslandFeature(context: Context): Boolean =
         runCatching {
-            Class.forName("android.os.SystemProperties")
-                .getMethod("getBoolean", String::class.java, Boolean::class.javaPrimitiveType)
-                .invoke(null, "persist.sys.feature.island", false) as? Boolean
-        }.getOrNull() == true
+            Settings.System.getInt(context.contentResolver, "notification_focus_protocol", 0) == 3
+        }.getOrDefault(false)
 
-    fun isSupported(): Boolean = supported
+    fun isSupported(context: Context): Boolean =
+        cachedSupported ?: readIslandFeature(context).also { cachedSupported = it }
 
-    fun canPost(): Boolean = isSupported() && ShizukuAccess.hasPermission
+    fun canPost(context: Context): Boolean = isSupported(context) && ShizukuAccess.hasPermission
 
     fun notifyPreClass(context: Context, course: DayCourse, now: LocalDateTime): Boolean {
         // 课前这条只管到上课，上课之后交给课中的那条
         val start = course.start.toEpochMillis()
-        val preMinutes = SettingsStore.get(context).state.reminder.preMinutes
+        val reminder = SettingsStore.get(context).state.reminder
+        val preMinutes = reminder.preMinutes
         val progress = preClassProgress(start, preMinutes)
         return post(
             context = context,
@@ -66,6 +65,7 @@ internal object SuperIsland {
                     nowMillis = now.toEpochMillis(),
                     collapsedRight = course.position,
                     islandTimeout = islandSeconds(start),
+                    outerGlow = reminder.islandOuterGlow,
                     progress = progress,
                 ),
             title = course.name,
@@ -81,6 +81,7 @@ internal object SuperIsland {
         val end = endAt.toEpochMillis()
         val start = course.start.toEpochMillis()
         val progress = classProgress(start, end)
+        val outerGlow = SettingsStore.get(context).state.reminder.islandOuterGlow
         return post(
             context = context,
             id = ReminderNotifier.IN_CLASS_ID,
@@ -94,6 +95,7 @@ internal object SuperIsland {
                     nowMillis = System.currentTimeMillis(),
                     collapsedRight = inClassTail(endAt),
                     islandTimeout = islandSeconds(end),
+                    outerGlow = outerGlow,
                     progress = progress,
                 ),
             title = course.name,
@@ -115,6 +117,7 @@ internal object SuperIsland {
         nowMillis: Long,
         collapsedRight: String,
         islandTimeout: Int,
+        outerGlow: Boolean,
         progress: Int? = null,
     ): String =
         islandJson.encodeToString(
@@ -124,6 +127,7 @@ internal object SuperIsland {
                         business = "course_reminder",
                         islandFirstFloat = true,
                         enableFloat = false,
+                        outEffectSrc = if (outerGlow) "outer_glow" else null,
                         sequence = sequence.incrementAndGet(),
                         aodTitle = course.name,
                         baseInfo = baseInfo(course.name, course.position, course.teacher),
@@ -288,6 +292,7 @@ private data class IslandContent(
     val protocol: Int = 1,
     val islandFirstFloat: Boolean? = null,
     val enableFloat: Boolean,
+    val outEffectSrc: String? = null,
     val updatable: Boolean = true,
     val reopen: String = "reopen",
     val sequence: Long,
