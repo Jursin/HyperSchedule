@@ -21,6 +21,7 @@ import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
 import top.jursin.hyperschedule.ui.util.L10n
+import top.jursin.hyperschedule.ui.util.LanguageLabel
 import top.jursin.hyperschedule.ui.util.appLanguageOptions
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 
@@ -42,7 +43,13 @@ fun ThemePage(store: SettingsStore, onBack: () -> Unit) {
         PreferenceSection {
             DropdownPreference(
                 title = stringResource(R.string.language),
-                items = appLanguageOptions.map { stringResource(it.labelRes) },
+                items =
+                    appLanguageOptions.map { option ->
+                        when (val label = option.label) {
+                            is LanguageLabel.Literal -> label.value
+                            is LanguageLabel.Res -> stringResource(label.res)
+                        }
+                    },
                 selectedIndex =
                     appLanguageOptions.indexOfFirst { it.code == state.appLanguage }.takeIf { it >= 0 } ?: 0,
                 onSelectedIndexChange = { index ->

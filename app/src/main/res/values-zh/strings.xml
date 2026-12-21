@@ -534,13 +534,9 @@
     <string name="arg_arg_import">%1$s%2$s导入</string>
     <string name="arg_import">%1$s导入</string>
     <string name="export">导出</string>
-    <string name="simplified_chinese">简体中文</string>
-    <string name="traditional_chinese_taiwan">繁体中文（台湾）</string>
-    <string name="traditional_chinese_hong_kong">繁体中文（香港）</string>
     <string name="arg_arg_arg">%1$s月%2$s日 %3$s</string>
     <string name="arg_hr_arg_min_left_2">剩%1$s小时%2$s分钟</string>
     <string name="follow_system">跟随系统</string>
-    <string name="english">英语</string>
     <string name="language">语言</string>
     <string name="network_error">网络错误</string>
     <string name="grant_dnd_permission">请先授予勿扰权限</string>

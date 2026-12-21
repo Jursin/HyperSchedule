@@ -39,16 +39,21 @@ object LocalAppLocale {
     }
 }
 
+sealed interface LanguageLabel {
+    data class Literal(val value: String) : LanguageLabel
+    data class Res(@StringRes val res: Int) : LanguageLabel
+}
+
 data class LanguageOption(
     val code: String?,
-    @StringRes val labelRes: Int,
+    val label: LanguageLabel,
 )
 
 val appLanguageOptions =
     listOf(
-        LanguageOption(null, R.string.follow_system),
-        LanguageOption("zh-CN", R.string.simplified_chinese),
-        LanguageOption("zh-TW", R.string.traditional_chinese_taiwan),
-        LanguageOption("zh-HK", R.string.traditional_chinese_hong_kong),
-        LanguageOption("en", R.string.english),
+        LanguageOption(null, LanguageLabel.Res(R.string.follow_system)),
+        LanguageOption("zh-CN", LanguageLabel.Literal("简体中文")),
+        LanguageOption("zh-TW", LanguageLabel.Literal("繁體中文（臺灣）")),
+        LanguageOption("zh-HK", LanguageLabel.Literal("繁體中文（香港）")),
+        LanguageOption("en", LanguageLabel.Literal("English")),
     )

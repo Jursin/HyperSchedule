@@ -513,13 +513,9 @@
     <string name="arg_arg_import">%1$s%2$s匯入</string>
     <string name="arg_import">%1$s匯入</string>
     <string name="export">匯出</string>
-    <string name="simplified_chinese">簡體中文</string>
-    <string name="traditional_chinese_taiwan">繁體中文（臺灣）</string>
-    <string name="traditional_chinese_hong_kong">繁體中文（香港）</string>
     <string name="arg_arg_arg">%1$s月%2$s日 %3$s</string>
     <string name="arg_hr_arg_min_left_2">剩%1$s小時%2$s分鐘</string>
     <string name="follow_system">跟隨系統</string>
-    <string name="english">英語</string>
     <string name="language">語言</string>
     <string name="grant_dnd_permission">請先授予勿擾權限</string>
     <string name="already_latest">已是最新版本</string>
