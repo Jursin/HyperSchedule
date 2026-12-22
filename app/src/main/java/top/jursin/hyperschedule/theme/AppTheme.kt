@@ -7,19 +7,19 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.TextStyle
 import top.jursin.hyperschedule.data.local.AccentColor
 import top.jursin.hyperschedule.data.local.PaletteStyle
 import top.jursin.hyperschedule.data.local.SettingsState
-import top.jursin.hyperschedule.data.local.ThemeMode
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
+import top.yukonga.miuix.kmp.theme.Colors
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.TextStyles
 import top.yukonga.miuix.kmp.theme.ThemeColorSpec
 import top.yukonga.miuix.kmp.theme.ThemeController
 import top.yukonga.miuix.kmp.theme.ThemePaletteStyle
 import top.yukonga.miuix.kmp.theme.defaultTextStyles
+import top.yukonga.miuix.kmp.theme.platformDynamicColors
 
 /** 等宽数字，MiSans 用 thum，其他字体用 tnum，不支持的字体自动忽略 */
 private const val TabularFigures = "\"thum\" 1, \"tnum\" 1"
@@ -51,11 +51,20 @@ fun AppTheme(
     settings: SettingsState,
     content: @Composable () -> Unit,
 ) {
-    val isDark = when (settings.themeMode) {
-        ThemeMode.System -> isSystemInDarkTheme()
-        ThemeMode.Light -> false
-        ThemeMode.Dark -> true
+    val isDark = settings.themeMode.resolveIsDark(isSystemInDarkTheme())
+    val controller = rememberThemeController(settings, isDark)
+    val themedColors = rememberThemeColors(settings, isDark)
+    MiuixTheme(controller = controller, textStyles = TabularTextStyles) {
+        MiuixTheme(colors = themedColors) {
+            CompositionLocalProvider(LocalMonetCourseColors provides settings.useMonet) {
+                content()
+            }
+        }
     }
+}
+
+@Composable
+internal fun rememberThemeController(settings: SettingsState, isDark: Boolean): ThemeController {
     val monet = settings.useMonet
     val mode =
         when {
@@ -68,10 +77,10 @@ fun AppTheme(
         when {
             !monet -> null
             settings.accentColor != AccentColor.Default -> Color(settings.accentColor.seedColor)
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> colorResource(android.R.color.system_accent1_500)
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> platformDynamicColors(isDark).primary
             else -> Color(AccentColor.Default.seedColor)
         }
-    val controller = remember(mode, keyColor, settings.paletteStyle) {
+    return remember(mode, keyColor, settings.paletteStyle) {
         ThemeController(
             colorSchemeMode = mode,
             keyColor = keyColor,
@@ -79,18 +88,16 @@ fun AppTheme(
             paletteStyle = settings.paletteStyle.toMiuixStyle(),
         )
     }
-    val colors = controller.currentColors()
-    val themedColors = remember(colors, isDark, settings.pureBlack) {
+}
+
+/** 指定深浅模式下当前设置对应的配色，供主题预览与 AppTheme 共用 */
+@Composable
+internal fun rememberThemeColors(settings: SettingsState, isDark: Boolean): Colors {
+    val colors = rememberThemeController(settings, isDark).currentColors()
+    return remember(colors, isDark, settings.pureBlack) {
         val usePureBlack = settings.useMonet && isDark && settings.pureBlack
         val base = if (usePureBlack) colors.copy(background = Color.Black, surface = Color.Black) else colors
         base.copy(windowDimming = WindowScrimColor)
-    }
-    MiuixTheme(controller = controller, textStyles = TabularTextStyles) {
-        MiuixTheme(colors = themedColors) {
-            CompositionLocalProvider(LocalMonetCourseColors provides settings.useMonet) {
-                content()
-            }
-        }
     }
 }
 

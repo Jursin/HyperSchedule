@@ -241,7 +241,7 @@ fun ConflictDialog(
     )
 }
 
-/** 添加/重命名课表，名称为空时确定按钮不可点，最多 20 字 */
+/** 添加/重命名课表，名称为空时确定按钮不可点 */
 @Composable
 fun TableNameDialog(
     title: String,
@@ -263,7 +263,6 @@ fun TableNameDialog(
             label = L10n.get(R.string.timetable_name),
             useLabelAsPlaceholder = true,
             lineLimits = TextFieldLineLimits.SingleLine,
-            inputTransformation = maxLengthInput(20),
             modifier = Modifier.fillMaxWidth(),
         )
     }

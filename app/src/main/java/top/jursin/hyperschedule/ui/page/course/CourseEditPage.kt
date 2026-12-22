@@ -182,7 +182,6 @@ fun CourseEditPage(
     val requestBack = rememberEditBackGuard(dirty, appBlur, onBack)
 
     fun addGroup() {
-        if (groups.size >= MaxGroupCount) return
         val last = groups.lastOrNull()
         groups.add(
             GroupDraft(
@@ -242,8 +241,7 @@ fun CourseEditPage(
     Scaffold(
         topBar = {
             BlurredTopAppBar(
-                // 标题固定为进入时的课程名，打字时不跟着变
-                title = initialName.ifBlank { L10n.get(R.string.add_course) },
+                title = L10n.get(if (initialName.isBlank()) R.string.add_course else R.string.edit_course),
                 blurBackdrop = blurBackdrop,
                 scrollBehavior = scrollBehavior,
                 onBack = requestBack,
@@ -294,7 +292,7 @@ fun CourseEditPage(
                         cornerRadius = CardCornerRadius,
                     ) {
                         InfoRow(icon = ImageVector.vectorResource(R.drawable.ic_book), label = L10n.get(R.string.course_name)) {
-                            InlineField(value = name, onValueChange = { name = it }, hint = L10n.get(R.string.required), maxLength = 20)
+                            InlineField(value = name, onValueChange = { name = it }, hint = L10n.get(R.string.required))
                         }
                         ThinDivider()
                         InfoRow(icon = ImageVector.vectorResource(R.drawable.ic_award_star), label = L10n.get(R.string.credits)) {
@@ -348,9 +346,7 @@ fun CourseEditPage(
                     verticalArrangement = Arrangement.spacedBy(SectionSpacing),
                     horizontalAlignment = Alignment.End,
                 ) {
-                    if (groups.size < MaxGroupCount) {
-                        AddFab(enabled = true, description = L10n.get(R.string.add_slot), onClick = ::addGroup)
-                    }
+                    AddFab(enabled = true, description = L10n.get(R.string.add_slot), onClick = ::addGroup)
                     SaveFab(canSave = true, onClick = onSave)
                 }
             }
@@ -450,8 +446,6 @@ fun CourseEditPage(
 
 /** 列表前两张卡是课程名称与颜色，时段卡从这一项之后开始 */
 private const val GroupItemOffset = 2
-
-private const val MaxGroupCount = 50
 
 /** 记录时段卡片在根坐标里的位置，判断这一下是否点在卡片外 */
 private class CardRects {

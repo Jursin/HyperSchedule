@@ -13,6 +13,7 @@ import top.jursin.hyperschedule.ui.component.ConfirmDialog
 import top.jursin.hyperschedule.ui.component.DialogChoice
 import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.SelectableEditRow
+import top.jursin.hyperschedule.ui.component.ellipsizeName
 import top.jursin.hyperschedule.ui.component.pref.PreferenceItemSection
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.util.L10n
@@ -65,24 +66,18 @@ fun TimeTableManagePage(
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<DeleteTarget?>(null) }
-    val scheduleCount =
-        (if (overview?.exclusive != null) 1 else 0) +
-            overview?.publics.orEmpty().size +
-            overview?.combos.orEmpty().size
 
     PreferenceScreen(
         title = L10n.get(R.string.schedule_management),
         appBlur = appBlur,
         onBack = onBack,
         floatingActionButton = {
-            if (scheduleCount < 20) {
-                GlassFab(onClick = { showAddDialog = true }, tooltip = L10n.get(R.string.add)) {
-                    Icon(
-                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
-                        contentDescription = L10n.get(R.string.add_schedule),
-                        tint = MiuixTheme.colorScheme.onPrimary,
-                    )
-                }
+            GlassFab(onClick = { showAddDialog = true }, tooltip = L10n.get(R.string.add)) {
+                Icon(
+                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
+                    contentDescription = L10n.get(R.string.add_schedule),
+                    tint = MiuixTheme.colorScheme.onPrimary,
+                )
             }
         },
     ) {
@@ -106,7 +101,7 @@ fun TimeTableManagePage(
         if (overview.publics.isNotEmpty()) {
             PreferenceItemSection(L10n.get(R.string.public_schedule)) {
                 overview.publics.forEach { plan ->
-                    val title = plan.name.orEmpty().ifBlank { L10n.get(R.string.untitled) }
+                    val title = ellipsizeName(plan.name.orEmpty().ifBlank { L10n.get(R.string.untitled) })
                     SelectableEditRow(
                         title = title,
                         summary = L10n.get(R.string.arg_slots_5, overview.slotCounts[plan.id] ?: 0),
@@ -122,7 +117,7 @@ fun TimeTableManagePage(
         if (overview.combos.isNotEmpty()) {
             PreferenceItemSection(L10n.get(R.string.combo_schedule)) {
                 overview.combos.forEach { combo ->
-                    val title = combo.name.ifBlank { L10n.get(R.string.untitled) }
+                    val title = ellipsizeName(combo.name.ifBlank { L10n.get(R.string.untitled) })
                     SelectableEditRow(
                         title = title,
                         summary = L10n.get(R.string.arg_switch_rules, overview.ruleCounts[combo.id] ?: 0),

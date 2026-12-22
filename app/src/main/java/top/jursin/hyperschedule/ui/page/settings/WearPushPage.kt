@@ -55,6 +55,7 @@ import top.jursin.hyperschedule.theme.dangerContainerColor
 import top.jursin.hyperschedule.theme.successColor
 import top.jursin.hyperschedule.theme.successContainerColor
 import top.jursin.hyperschedule.ui.component.GlassFab
+import top.jursin.hyperschedule.ui.component.ellipsizeName
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
@@ -321,7 +322,7 @@ fun WearPushPage(
         PreferenceSection {
             DropdownPreference(
                 title = L10n.get(R.string.select_timetable),
-                items = tables.map { it.table.name.ifBlank { L10n.get(R.string.none) } },
+                items = tables.map { ellipsizeName(it.table.name.ifBlank { L10n.get(R.string.none) }) },
                 selectedIndex = selectedIndex,
                 onSelectedIndexChange = { index -> onSettingChange(setting.copy(tableId = ids[index])) },
             )

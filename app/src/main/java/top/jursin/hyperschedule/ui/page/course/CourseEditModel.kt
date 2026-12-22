@@ -10,8 +10,6 @@ import top.jursin.hyperschedule.schedule.timeRangeText
 import top.jursin.hyperschedule.ui.component.dayLabel
 import top.jursin.hyperschedule.ui.component.formatCredit
 import top.jursin.hyperschedule.ui.util.L10n
-import java.math.BigDecimal
-import java.math.RoundingMode
 import java.util.UUID
 
 /** 编辑页里的一个时段草稿，保存前只存在内存里 */
@@ -239,7 +237,7 @@ internal fun GroupDraft.toCourse(
         customEndTime = if (isCustomTime) customEndTime else null,
         colorInt = colorInt,
         colorArgb = colorArgb,
-        remark = remark.takeIf { it.isNotBlank() },
+        remark = remark.takeIf { it.isNotBlank() }?.take(RemarkMaxLength),
         credit = credit,
     )
 
@@ -255,23 +253,19 @@ internal fun timeText(group: GroupDraft): String =
         if (start == end) L10n.get(R.string.slot_arg, start) else L10n.get(R.string.slots_arg_arg, start, end)
     }
 
-/** 学分只保留数字与一个小数点，最多三位整数、两位小数，空输入保持未设置 */
+/** 学分只保留数字与一个小数点，无数字时保持未设置 */
 internal fun sanitizeCredit(input: String): String {
     val filtered = input.filter { it.isDigit() || it == '.' }
-    if (filtered.none { it.isDigit() }) return ""
     val dot = filtered.indexOf('.')
-    if (dot < 0) return filtered.trimStart('0').ifEmpty { "0" }.take(3)
-    val intPart = filtered.substring(0, dot).trimStart('0').ifEmpty { "0" }.take(3)
-    val decimals = filtered.substring(dot + 1).filter { it.isDigit() }.take(2)
-    return "$intPart.$decimals"
+    val singleDot =
+        if (dot < 0) filtered else filtered.substring(0, dot + 1) + filtered.substring(dot + 1).filter { it != '.' }
+    return if (singleDot.any { it.isDigit() }) singleDot else ""
 }
 
 internal fun normalizeCredit(input: String): Float? {
     val text = input.trim().let { if (it.endsWith(".")) "${it}0" else it }
     val value = text.toFloatOrNull() ?: return null
-    if (value <= 0f) return null
-    val rounded = BigDecimal(text).setScale(1, RoundingMode.HALF_UP).toFloat()
-    return rounded.coerceIn(0.1f, 100f)
+    return if (value.isFinite() && value > 0f) value else null
 }
 
 internal fun Color.toArgbInt(): Int =

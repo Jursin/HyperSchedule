@@ -277,7 +277,6 @@
     <string name="cannot_open_gallery_output_strea">无法打开相册输出流</string>
     <string name="saved_to_gallery">已保存到相册</string>
     <string name="colors_and_theme">颜色与主题</string>
-    <string name="theme_mode">主题模式</string>
     <string name="monet_color">Monet 取色</string>
     <string name="color_style">色彩风格</string>
     <string name="accent_color">强调色</string>

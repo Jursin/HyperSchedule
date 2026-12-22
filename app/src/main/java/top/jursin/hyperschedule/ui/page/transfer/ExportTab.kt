@@ -26,6 +26,7 @@ import top.jursin.hyperschedule.data.repository.ScheduleRepository
 import top.jursin.hyperschedule.data.repository.TableSummary
 import top.jursin.hyperschedule.ui.component.CalendarSyncHost
 import top.jursin.hyperschedule.ui.component.HintText
+import top.jursin.hyperschedule.ui.component.ellipsizeName
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
@@ -139,7 +140,7 @@ internal fun ExportTab(
         } else {
             DropdownPreference(
                 title = L10n.get(R.string.select_timetable),
-                items = tables.map { it.table.name.ifBlank { L10n.get(R.string.untitled) } },
+                items = tables.map { ellipsizeName(it.table.name.ifBlank { L10n.get(R.string.untitled) }) },
                 selectedIndex = selectedIndex,
                 onSelectedIndexChange = { selectedId = ids[it] },
             )

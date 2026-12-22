@@ -28,8 +28,8 @@ import top.jursin.hyperschedule.ui.component.ConfirmDialog
 import top.jursin.hyperschedule.ui.component.DialogDeleteAction
 import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.WideActionButton
+import top.jursin.hyperschedule.ui.component.ellipsizeName
 import top.jursin.hyperschedule.ui.component.localizedDate
-import top.jursin.hyperschedule.ui.component.maxLengthInput
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
@@ -208,7 +208,7 @@ private fun HolidayGroup(
         PreferenceSection(title = title) {
             entries.forEach { entry ->
                 ArrowPreference(
-                    title = entry.name,
+                    title = ellipsizeName(entry.name),
                     summary = entrySummary(entry),
                     onClick = { onEdit(entry) },
                 )
@@ -281,7 +281,6 @@ private fun HolidayEditDialog(
             state = nameInput,
             label = L10n.get(R.string.name),
             lineLimits = TextFieldLineLimits.SingleLine,
-            inputTransformation = maxLengthInput(20),
             modifier = Modifier.fillMaxWidth(),
         )
 

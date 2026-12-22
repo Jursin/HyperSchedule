@@ -32,12 +32,15 @@ import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.schedule.timeRangeText
 import top.jursin.hyperschedule.schedule.weekDatesOf
 import top.jursin.hyperschedule.theme.CardCornerRadius
+import top.jursin.hyperschedule.theme.CourseTintAlpha
 import top.jursin.hyperschedule.theme.SectionSpacing
+import top.jursin.hyperschedule.theme.rememberCourseColor
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
 import top.jursin.hyperschedule.ui.component.CenteredPill
 import top.jursin.hyperschedule.ui.component.CourseInfoFields
 import top.jursin.hyperschedule.ui.component.HintText
 import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
+import top.jursin.hyperschedule.ui.component.SmallBadge
 import top.jursin.hyperschedule.ui.component.collapseTopBarAfterJump
 import top.jursin.hyperschedule.ui.component.copyOnClick
 import top.jursin.hyperschedule.ui.component.dayLabel
@@ -227,19 +230,18 @@ private fun WeekRowData.endAt(slotMap: Map<Int, TimeSlot>): LocalDateTime? =
         text?.let(::parseTime)?.let(day::atTime)
     }
 
-/** 一周里的一次课，日期 + 星期 + 节次，右侧作息时间，放假/调休时名称后带角标 */
 @Composable
 private fun WeekRow(course: Course, date: LocalDate?, slotMap: Map<Int, TimeSlot>, mark: String?) {
     val start = startTimeOf(course, slotMap)
     val end = endTimeOf(course, slotMap)
     val timeRange = if (start != null && end != null) timeRangeText(start, end) else ""
     val info = course.infoFields(showCredit = false)
+    val section = if (course.isCustomTime) null else course.sectionLabel()
+    val tint = rememberCourseColor(course)
     val header =
         listOfNotNull(
-            date?.let { "${it.monthValue}/${it.dayOfMonth}" },
+            date?.let { "${it.year}/${it.monthValue}/${it.dayOfMonth}" },
             dayLabel(course.day),
-            // 自定义时间课的起止时间只在右侧显示
-            if (course.isCustomTime) null else course.sectionLabel(),
         ).joinToString(" ")
 
     Row(
@@ -275,13 +277,25 @@ private fun WeekRow(course: Course, date: LocalDate?, slotMap: Map<Int, TimeSlot
                 CourseInfoFields(fields = info)
             }
         }
-        if (timeRange.isNotEmpty()) {
-            Text(
-                text = timeRange,
-                style = MiuixTheme.textStyles.body1,
-                color = MiuixTheme.colorScheme.primary,
-                modifier = Modifier.copyOnClick(L10n.get(R.string.class_time), timeRange),
-            )
+        if (section != null || timeRange.isNotEmpty()) {
+            Column(horizontalAlignment = Alignment.End) {
+                if (section != null) {
+                    SmallBadge(
+                        text = section,
+                        color = tint,
+                        containerColor = tint.copy(alpha = CourseTintAlpha),
+                    )
+                }
+                if (timeRange.isNotEmpty()) {
+                    if (section != null) Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = timeRange,
+                        style = MiuixTheme.textStyles.body1,
+                        color = MiuixTheme.colorScheme.primary,
+                        modifier = Modifier.copyOnClick(L10n.get(R.string.class_time), timeRange),
+                    )
+                }
+            }
         }
     }
 }

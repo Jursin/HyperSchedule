@@ -33,7 +33,7 @@ import top.jursin.hyperschedule.ui.component.NumberPickerDialog
 import top.jursin.hyperschedule.ui.component.SaveFab
 import top.jursin.hyperschedule.ui.component.TimeRangeDialog
 import top.jursin.hyperschedule.ui.component.ValueLabel
-import top.jursin.hyperschedule.ui.component.maxLengthInput
+import top.jursin.hyperschedule.ui.component.ellipsizeName
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
@@ -204,7 +204,6 @@ private fun PlanEditContent(
                 state = nameInput,
                 label = L10n.get(R.string.schedule_name),
                 lineLimits = TextFieldLineLimits.SingleLine,
-                inputTransformation = maxLengthInput(20),
                 textStyle = MiuixTheme.textStyles.main.copy(fontWeight = FontWeight.Medium),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -381,7 +380,7 @@ private fun SpecialCourseSection(
     PreferenceSection(L10n.get(R.string.special_slots)) {
         specials.forEach { special ->
             ArrowPreference(
-                title = special.name,
+                title = ellipsizeName(special.name),
                 summary = formatWeekdays(special.days),
                 endActions = { ValueLabel(timeRangeText(special.start, special.end)) },
                 onClick = { onEdit(special) },

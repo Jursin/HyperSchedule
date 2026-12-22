@@ -38,8 +38,8 @@ import top.jursin.hyperschedule.ui.component.LoadingPlaceholder
 import top.jursin.hyperschedule.ui.component.SaveFab
 import top.jursin.hyperschedule.ui.component.ValueLabel
 import top.jursin.hyperschedule.ui.component.WideActionButton
+import top.jursin.hyperschedule.ui.component.ellipsizeName
 import top.jursin.hyperschedule.ui.component.localizedDate
-import top.jursin.hyperschedule.ui.component.maxLengthInput
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
 import top.jursin.hyperschedule.ui.component.pref.DropdownPreference
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
@@ -203,16 +203,15 @@ private fun ComboEditContent(
             state = nameInput,
             label = L10n.get(R.string.combo_schedule_name),
             lineLimits = TextFieldLineLimits.SingleLine,
-            inputTransformation = maxLengthInput(20),
             textStyle = MiuixTheme.textStyles.main.copy(fontWeight = FontWeight.Medium),
             modifier = Modifier.fillMaxWidth(),
         )
 
         val baseOptions =
             remember(publics, L10n.revision) {
-                listOf(L10n.get(R.string.exclusive_schedule)) + publics.map { it.name.orEmpty().ifBlank { L10n.get(R.string.untitled) } }
+                listOf(L10n.get(R.string.exclusive_schedule)) + publics.map { ellipsizeName(it.name.orEmpty().ifBlank { L10n.get(R.string.untitled) }) }
             }
-        val targetOptions = remember(publics, L10n.revision) { publics.map { it.name.orEmpty().ifBlank { L10n.get(R.string.untitled) } } }
+        val targetOptions = remember(publics, L10n.revision) { publics.map { ellipsizeName(it.name.orEmpty().ifBlank { L10n.get(R.string.untitled) }) } }
 
         PreferenceSection {
             DropdownPreference(

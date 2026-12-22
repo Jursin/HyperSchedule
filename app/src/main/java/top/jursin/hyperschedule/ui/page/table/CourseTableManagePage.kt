@@ -10,6 +10,7 @@ import top.jursin.hyperschedule.data.repository.TableSummary
 import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.SelectableEditRow
 import top.jursin.hyperschedule.ui.component.TableNameDialog
+import top.jursin.hyperschedule.ui.component.ellipsizeName
 import top.jursin.hyperschedule.ui.component.pref.PreferenceItemSection
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
 import top.jursin.hyperschedule.ui.util.L10n
@@ -40,14 +41,12 @@ fun CourseTableManagePage(
         appBlur = appBlur,
         onBack = onBack,
         floatingActionButton = {
-            if (tables.size < 20) {
-                GlassFab(onClick = { showAddDialog = true }, tooltip = L10n.get(R.string.add)) {
-                    Icon(
-                        painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
-                        contentDescription = L10n.get(R.string.add_timetable),
-                        tint = MiuixTheme.colorScheme.onPrimary,
-                    )
-                }
+            GlassFab(onClick = { showAddDialog = true }, tooltip = L10n.get(R.string.add)) {
+                Icon(
+                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
+                    contentDescription = L10n.get(R.string.add_timetable),
+                    tint = MiuixTheme.colorScheme.onPrimary,
+                )
             }
         },
     ) {
@@ -57,7 +56,7 @@ fun CourseTableManagePage(
             tables.forEach { summary ->
                 val table = summary.table
                 SelectableEditRow(
-                    title = table.name.ifBlank { L10n.get(R.string.untitled) },
+                    title = ellipsizeName(table.name.ifBlank { L10n.get(R.string.untitled) }),
                     summary = L10n.get(R.string.arg_courses, summary.courseCount),
                     selected = table.id == currentTableId,
                     onSelect = { onSwitch(table.id) },

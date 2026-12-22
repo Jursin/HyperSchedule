@@ -99,7 +99,7 @@ fun ImportTablePickerDialog(
         ) {
             tables.forEach { summary ->
                 SelectableEditRow(
-                    title = summary.table.name.ifBlank { L10n.get(R.string.untitled) },
+                    title = ellipsizeName(summary.table.name.ifBlank { L10n.get(R.string.untitled) }),
                     summary =
                         if (summary.courseCount > 0) {
                             L10n.get(R.string.arg_courses_import_will_overwrit, summary.courseCount)

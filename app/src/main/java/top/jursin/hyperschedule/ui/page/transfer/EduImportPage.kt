@@ -1,5 +1,6 @@
 package top.jursin.hyperschedule.ui.page.transfer
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -283,7 +284,7 @@ fun EduImportPage(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().background(MiuixTheme.colorScheme.surface)) {
         Scaffold(
             modifier = Modifier.graphicsLayer { alpha = searchBarAlpha.value },
             topBar = {

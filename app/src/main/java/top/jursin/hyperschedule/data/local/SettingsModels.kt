@@ -207,7 +207,14 @@ enum class LogLevel(@StringRes val titleRes: Int, val priority: Int) {
 enum class ThemeMode(@StringRes val titleRes: Int) {
     System(R.string.follow_system),
     Light(R.string.theme_light),
-    Dark(R.string.theme_dark),
+    Dark(R.string.theme_dark);
+
+    fun resolveIsDark(systemDark: Boolean): Boolean =
+        when (this) {
+            System -> systemDark
+            Light -> false
+            Dark -> true
+        }
 }
 
 enum class PaletteStyle(@StringRes val titleRes: Int) {

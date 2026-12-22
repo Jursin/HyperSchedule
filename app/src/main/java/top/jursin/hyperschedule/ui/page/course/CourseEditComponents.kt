@@ -39,7 +39,6 @@ import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.component.WideActionButton
 import top.jursin.hyperschedule.ui.component.formatWeeks
 import top.jursin.hyperschedule.ui.component.fullDayLabel
-import top.jursin.hyperschedule.ui.component.maxLengthInput
 import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.rememberSyncedInput
 import top.jursin.hyperschedule.ui.util.L10n
@@ -59,7 +58,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val InfoIconSize = 22.dp
 
-private const val RemarkMaxLength = 300
+internal const val RemarkMaxLength = 300
 
 @Composable
 internal fun GroupCard(
@@ -98,7 +97,6 @@ internal fun GroupCard(
                         value = group.position,
                         onValueChange = { onChange(group.copy(position = it)) },
                         hint = L10n.get(R.string.optional),
-                        maxLength = 20,
                     )
                 }
                 InfoRow(icon = MiuixIcons.Symbol.Contacts.toImageVector(), label = L10n.get(R.string.teacher), iconSize = InfoIconSize) {
@@ -106,7 +104,6 @@ internal fun GroupCard(
                         value = group.teacher,
                         onValueChange = { onChange(group.copy(teacher = it)) },
                         hint = L10n.get(R.string.optional),
-                        maxLength = 10,
                     )
                 }
                 ThinDivider()
@@ -129,7 +126,12 @@ internal fun GroupCard(
                     Text(
                         text = "${group.remark.length} / $RemarkMaxLength",
                         style = MiuixTheme.textStyles.footnote1,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        color =
+                            if (group.remark.length > RemarkMaxLength) {
+                                MiuixTheme.colorScheme.error
+                            } else {
+                                MiuixTheme.colorScheme.onSurfaceVariantSummary
+                            },
                     )
                 }
                 RemarkField(
@@ -234,7 +236,6 @@ internal fun InlineField(
     hint: String,
     modifier: Modifier = Modifier,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    maxLength: Int? = null,
     onFocusLost: (String) -> String = { it },
 ) {
     val state = rememberSyncedInput(value, onValueChange)
@@ -263,7 +264,6 @@ internal fun InlineField(
                     textAlign = TextAlign.End,
                 ),
             keyboardOptions = keyboardOptions,
-            inputTransformation = maxLengthInput(maxLength ?: Int.MAX_VALUE),
             lineLimits = TextFieldLineLimits.SingleLine,
             cursorBrush = SolidColor(MiuixTheme.colorScheme.primary),
         )
@@ -277,6 +277,7 @@ internal fun RemarkField(
     modifier: Modifier = Modifier,
 ) {
     val state = rememberSyncedInput(value, onValueChange)
+    var hadFocus by remember { mutableStateOf(false) }
     Box(modifier = modifier) {
         if (state.text.isEmpty()) {
             Text(
@@ -287,10 +288,21 @@ internal fun RemarkField(
         }
         BasicTextField(
             state = state,
-            modifier = Modifier.fillMaxWidth(),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .onFocusChanged { focus ->
+                        if (focus.isFocused) {
+                            hadFocus = true
+                        } else if (hadFocus) {
+                            hadFocus = false
+                            val current = state.text.toString()
+                            val trimmed = current.take(RemarkMaxLength)
+                            if (trimmed != current) state.setTextAndPlaceCursorAtEnd(trimmed)
+                        }
+                    },
             textStyle = MiuixTheme.textStyles.body1.copy(color = MiuixTheme.colorScheme.onSurface),
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2, maxHeightInLines = 4),
-            inputTransformation = maxLengthInput(RemarkMaxLength),
             cursorBrush = SolidColor(MiuixTheme.colorScheme.primary),
         )
     }

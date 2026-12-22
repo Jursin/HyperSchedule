@@ -22,7 +22,6 @@ import top.jursin.hyperschedule.ui.component.ConfirmDialog
 import top.jursin.hyperschedule.ui.component.DialogDeleteAction
 import top.jursin.hyperschedule.ui.component.TimeRangeRow
 import top.jursin.hyperschedule.ui.component.TimeWheelLabel
-import top.jursin.hyperschedule.ui.component.maxLengthInput
 import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.glass.GlassTextField
 
@@ -77,7 +76,6 @@ internal fun SpecialBlockDialog(
             label = L10n.get(R.string.name),
             useLabelAsPlaceholder = true,
             lineLimits = TextFieldLineLimits.SingleLine,
-            inputTransformation = maxLengthInput(12),
             modifier = Modifier.fillMaxWidth(),
         )
         // 滚轮与「上课星期」自成一组，组内间距小一档，末尾留白

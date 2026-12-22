@@ -132,28 +132,26 @@ fun CourseManagePage(
                             )
                         }
                     }
-                    if (selecting || groups.size < 30) {
-                        GlassFab(
-                            onClick = { if (selecting) selected = emptySet() else onAddCourse() },
-                            tooltip = if (selecting) L10n.get(R.string.cancel) else L10n.get(R.string.add),
-                            color =
+                    GlassFab(
+                        onClick = { if (selecting) selected = emptySet() else onAddCourse() },
+                        tooltip = if (selecting) L10n.get(R.string.cancel) else L10n.get(R.string.add),
+                        color =
+                            if (selecting) {
+                                MiuixTheme.colorScheme.secondaryVariant
+                            } else {
+                                MiuixTheme.colorScheme.primary
+                            },
+                    ) {
+                        Icon(
+                            painter = rememberSymbolPainter(if (selecting) MiuixIcons.Symbol.Close1 else MiuixIcons.Symbol.Add),
+                            contentDescription = if (selecting) L10n.get(R.string.cancel_selection) else L10n.get(R.string.add_course),
+                            tint =
                                 if (selecting) {
-                                    MiuixTheme.colorScheme.secondaryVariant
+                                    MiuixTheme.colorScheme.onSecondaryVariant
                                 } else {
-                                    MiuixTheme.colorScheme.primary
+                                    MiuixTheme.colorScheme.onPrimary
                                 },
-                        ) {
-                            Icon(
-                                painter = rememberSymbolPainter(if (selecting) MiuixIcons.Symbol.Close1 else MiuixIcons.Symbol.Add),
-                                contentDescription = if (selecting) L10n.get(R.string.cancel_selection) else L10n.get(R.string.add_course),
-                                tint =
-                                    if (selecting) {
-                                        MiuixTheme.colorScheme.onSecondaryVariant
-                                    } else {
-                                        MiuixTheme.colorScheme.onPrimary
-                                    },
-                            )
-                        }
+                        )
                     }
                 }
             }

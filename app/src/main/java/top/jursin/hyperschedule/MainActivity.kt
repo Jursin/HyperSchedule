@@ -9,6 +9,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -16,11 +17,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 import top.jursin.hyperschedule.data.backup.BackupAuto
+import top.jursin.hyperschedule.data.local.ThemeMode
 import top.jursin.hyperschedule.data.local.WallpaperStore
 import top.jursin.hyperschedule.reminder.ReminderScheduler
 import top.jursin.hyperschedule.reminder.ShizukuAccess
@@ -46,6 +49,11 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalAppGraph provides graph) {
                 val store = graph.settings
                 val settings = store.state
+                val isDark = settings.themeMode.resolveIsDark(isSystemInDarkTheme())
+                DisposableEffect(settings.themeMode, isDark) {
+                    applySystemBarStyle(settings.themeMode, isDark)
+                    onDispose { }
+                }
                 val updateController = graph.update
                 val lifecycleOwner = LocalLifecycleOwner.current
                 // 授权回来后补一次对账，已发的通知才能补全
@@ -113,5 +121,23 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun applySystemBarStyle(mode: ThemeMode, isDark: Boolean) {
+        val style =
+            when (mode) {
+                ThemeMode.Light -> SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                ThemeMode.Dark -> SystemBarStyle.dark(Color.TRANSPARENT)
+                ThemeMode.System -> SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
+            }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+        fun enforceAppearance() {
+            WindowInsetsControllerCompat(window, window.decorView).apply {
+                isAppearanceLightStatusBars = !isDark
+                isAppearanceLightNavigationBars = !isDark
+            }
+        }
+        enforceAppearance()
+        window.decorView.post { enforceAppearance() }
     }
 }
