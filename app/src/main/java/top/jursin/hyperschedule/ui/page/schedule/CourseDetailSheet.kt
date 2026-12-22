@@ -41,6 +41,7 @@ import top.jursin.hyperschedule.ui.component.SheetScaffold
 import top.jursin.hyperschedule.ui.component.copyOnClick
 import top.jursin.hyperschedule.ui.component.formatWeeks
 import top.jursin.hyperschedule.ui.component.infoFields
+import top.jursin.hyperschedule.ui.component.markExam
 import top.jursin.hyperschedule.ui.component.sectionLabel
 import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
@@ -162,10 +163,11 @@ private fun CourseDetailCard(item: CourseDetailItem, mark: String?, onEdit: () -
                                 .weight(1f, fill = false)
                                 .copyOnClick(L10n.get(R.string.course_name), course.name),
                     )
-                    if (mark != null && item.activeInWeek) {
+                    val rowMark = if (course.isExam) markExam() else mark
+                    if (rowMark != null && item.activeInWeek) {
                         Spacer(modifier = Modifier.width(6.dp))
                         HolidayMarkBadge(
-                            mark = mark,
+                            mark = rowMark,
                             course = course,
                             accent = true,
                             fontSize = MiuixTheme.textStyles.footnote1.fontSize,

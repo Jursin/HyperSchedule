@@ -58,6 +58,7 @@
     <string name="end_time">结束时间</string>
     <string name="day_off">假</string>
     <string name="make_up">调</string>
+    <string name="exam_mark">考</string>
     <string name="save">保存</string>
     <string name="import_to_timetable">导入到课表</string>
     <string name="untitled">未命名</string>
@@ -86,9 +87,13 @@
     <string name="custom">自定义</string>
     <string name="custom_color">自定义颜色</string>
     <string name="class_weeks">上课周次</string>
+    <string name="exam_weeks">考试周次</string>
     <string name="required">必填</string>
     <string name="class_weekdays">上课星期</string>
+    <string name="exam_weekdays">考试星期</string>
     <string name="class_time">上课时间</string>
+    <string name="exam_time">考试时间</string>
+    <string name="is_exam">考试</string>
     <string name="optional">选填</string>
     <string name="start_slot">开始节次</string>
     <string name="end_slot">结束节次</string>
@@ -189,6 +194,9 @@
     <string name="switch_timetable">课表切换</string>
     <string name="semester_start_date_not_set">未设置开学日期</string>
     <string name="arg_courses_this_week">本周共%1$s节课</string>
+    <string name="arg_courses_and_exams_this_week">本周共%1$s节课，%2$s门考试</string>
+    <string name="arg_exams_this_week">本周共%1$s门考试</string>
+    <string name="no_classes_this_week">本周无课</string>
     <string name="about">关于</string>
     <string name="view_source_code">查看源代码</string>
     <string name="give_a_star_to_support_us">给个 Star 支持一下吧~</string>

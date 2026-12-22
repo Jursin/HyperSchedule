@@ -25,6 +25,7 @@ internal data class GroupDraft(
     val teacher: String,
     val weeks: Set<Int>,
     val remark: String,
+    val isExam: Boolean = false,
 )
 
 /** 整页快照，用于判断是否有未保存改动 */
@@ -40,7 +41,7 @@ internal data class EditState(
 private val GroupDraft.firstWeek: Int
     get() = weeks.minOrNull() ?: Int.MAX_VALUE
 
-/** 按星期、开始时间、起始周次排列 */
+/** 按起始周次、星期、开始时间排列 */
 internal fun List<GroupDraft>.sortedBySchedule(sectionTimes: List<Pair<String, String>>): List<GroupDraft> {
     val sectionStart =
         sectionTimes
@@ -48,9 +49,9 @@ internal fun List<GroupDraft>.sortedBySchedule(sectionTimes: List<Pair<String, S
             .toMap()
     return sortedWith(
         compareBy(
+            { it.firstWeek },
             { it.day },
             { startMinutesOf(it.isCustomTime, it.customStartTime, it.startSection, sectionStart) },
-            { it.firstWeek },
         )
     )
 }
@@ -103,6 +104,7 @@ internal fun buildSeed(
                         teacher = "",
                         weeks = (1..totalWeeks).toSet(),
                         remark = "",
+                        isExam = false,
                     )
                 ),
         )
@@ -112,6 +114,7 @@ internal fun buildSeed(
             .filter { it.course.name == initialName && it.course.courseTableId == tableId }
             .sortedWith(
                 compareBy(
+                    { it.weeks.minOfOrNull { week -> week.weekNumber } ?: Int.MAX_VALUE },
                     { it.course.day },
                     { it.course.isCustomTime },
                     { it.course.startSection ?: 99 },
@@ -137,6 +140,7 @@ internal fun buildSeed(
                     teacher = row.course.teacher,
                     weeks = row.weeks.map { it.weekNumber }.toSet(),
                     remark = row.course.remark.orEmpty(),
+                    isExam = row.course.isExam,
                 )
             },
     )
@@ -239,6 +243,7 @@ internal fun GroupDraft.toCourse(
         colorArgb = colorArgb,
         remark = remark.takeIf { it.isNotBlank() }?.take(RemarkMaxLength),
         credit = credit,
+        isExam = isExam,
     )
 
 /** 时段摘要，自定义时间用「时:分 - 时:分」，否则用节次 */

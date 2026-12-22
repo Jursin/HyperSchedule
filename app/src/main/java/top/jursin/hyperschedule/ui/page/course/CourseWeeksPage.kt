@@ -46,6 +46,7 @@ import top.jursin.hyperschedule.ui.component.copyOnClick
 import top.jursin.hyperschedule.ui.component.dayLabel
 import top.jursin.hyperschedule.ui.component.endTimeOf
 import top.jursin.hyperschedule.ui.component.infoFields
+import top.jursin.hyperschedule.ui.component.markExam
 import top.jursin.hyperschedule.ui.component.markOrNull
 import top.jursin.hyperschedule.ui.component.pageContentPadding
 import top.jursin.hyperschedule.ui.component.pageScroll
@@ -148,11 +149,11 @@ fun CourseWeeksPage(
     // 剩下的次数按现在到期末算，时间被改或回到前台时重算
     val timeVersion = rememberSystemTimeChanges()
     val now = remember(timeVersion) { LocalDateTime.now() }
-    // 按实际上课统计
-    val totalCount = weekGroups.sumOf { entry -> entry.second.count { !it.holiday } }
+    // 按实际上课统计，考试时段不计入
+    val totalCount = weekGroups.sumOf { entry -> entry.second.count { !it.holiday && !it.course.isExam } }
     val leftCount =
         weekGroups.sumOf { entry ->
-            entry.second.count { row -> !row.holiday && (row.endAt(slotMap)?.isAfter(now) ?: true) }
+            entry.second.count { row -> !row.holiday && !row.course.isExam && (row.endAt(slotMap)?.isAfter(now) ?: true) }
         }
 
     Scaffold(
@@ -263,9 +264,10 @@ private fun WeekRow(course: Course, date: LocalDate?, slotMap: Map<Int, TimeSlot
                             .weight(1f, fill = false)
                             .copyOnClick(L10n.get(R.string.date_and_slots), header),
                 )
-                if (mark != null) {
+                val rowMark = if (course.isExam) markExam() else mark
+                if (rowMark != null) {
                     HolidayMarkBadge(
-                        mark = mark,
+                        mark = rowMark,
                         course = course,
                         fontSize = 11.sp,
                         modifier = Modifier.padding(start = 6.dp),

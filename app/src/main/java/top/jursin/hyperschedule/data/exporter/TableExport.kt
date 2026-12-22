@@ -76,6 +76,7 @@ fun buildTableJson(data: TableExportData): String =
                             credit = course.credit,
                             color = course.colorInt,
                             colorArgb = course.colorArgb,
+                            isExam = course.isExam,
                         )
                     },
             timeSlots = data.slots.sortedBy { it.number }.map { it.toJson() },

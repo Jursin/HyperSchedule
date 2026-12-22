@@ -240,7 +240,9 @@ fun TodayPage(
                     }
                 val courses by coursesFlow.collectAsState(emptyList())
                 val mark = dayPlan.markOrNull()
-                val emptyDay = courses.isEmpty() || dayPlan.holiday
+                // 假期仍显示考试时段
+                val visibleCourses = if (dayPlan.holiday) courses.filter { it.course.isExam } else courses
+                val emptyDay = visibleCourses.isEmpty()
 
                 PageScrollColumn(
                     // 采样点在外层，每页不再各自录制
@@ -254,11 +256,11 @@ fun TodayPage(
                 ) {
                     if (!emptyDay) {
                         TodayCourseList(
-                            courses = courses,
+                            courses = visibleCourses,
                             slots = slots,
                             pageDate = date,
                             style = style,
-                            mark = mark,
+                            mark = if (dayPlan.holiday) null else mark,
                             preClassMinutes = preClassMinutes,
                             modifier = Modifier.padding(top = 8.dp),
                             onCourseClick = { course -> shownWeek?.let { onCourseClick(course.name, it) } },

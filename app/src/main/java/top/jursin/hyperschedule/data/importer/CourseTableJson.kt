@@ -1,5 +1,6 @@
 package top.jursin.hyperschedule.data.importer
 
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import top.jursin.hyperschedule.R
@@ -35,6 +36,7 @@ data class CourseJson(
     val credit: Float? = null,
     val color: Int? = null, // 色板索引
     val colorArgb: Int? = null, // 自定义色
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val isExam: Boolean = false,
 )
 
 @Serializable

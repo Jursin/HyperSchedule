@@ -1,6 +1,7 @@
 package top.jursin.hyperschedule.data.backup
 
 import android.content.SharedPreferences
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.db.entity.CourseTable
@@ -126,6 +127,7 @@ data class CourseRow(
     val colorArgb: Int? = null,
     val remark: String? = null,
     val credit: Float? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val isExam: Boolean = false,
     val weeks: List<Int> = emptyList(),
 ) {
     fun toEntity(courseTableId: String) =
@@ -145,6 +147,7 @@ data class CourseRow(
             colorArgb = colorArgb,
             remark = remark,
             credit = credit,
+            isExam = isExam,
         )
 
     fun toWeeks(): List<CourseWeek> = weeks.distinct().map { CourseWeek(courseId = id, weekNumber = it) }
@@ -168,6 +171,7 @@ data class CourseRow(
             colorArgb = row.colorArgb,
             remark = row.remark,
             credit = row.credit,
+            isExam = row.isExam,
             weeks = weeks,
         )
     }

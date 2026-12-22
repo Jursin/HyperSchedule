@@ -282,4 +282,5 @@ private fun CourseJson.toEntity(tableId: String, colorIndex: Int) =
         colorArgb = colorArgb,
         remark = remark?.take(300),
         credit = credit,
+        isExam = isExam,
     )

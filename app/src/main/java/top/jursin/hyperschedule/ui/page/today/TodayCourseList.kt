@@ -47,6 +47,7 @@ import top.jursin.hyperschedule.ui.component.SmallBadge
 import top.jursin.hyperschedule.ui.component.copyOnClick
 import top.jursin.hyperschedule.ui.component.endTimeOf
 import top.jursin.hyperschedule.ui.component.infoFields
+import top.jursin.hyperschedule.ui.component.markExam
 import top.jursin.hyperschedule.ui.component.parseTime
 import top.jursin.hyperschedule.ui.component.sectionLabel
 import top.jursin.hyperschedule.ui.component.startTimeOf
@@ -307,10 +308,11 @@ private fun TodayCourseRow(
                                 .weight(1f, fill = false)
                                 .copyOnClick(L10n.get(R.string.course_name), course.name),
                     )
-                    // 调休角标
-                    if (mark != null) {
+                    // 调休/考试角标，考试优先标「考」
+                    val rowMark = if (course.isExam) markExam() else mark
+                    if (rowMark != null) {
                         HolidayMarkBadge(
-                            mark = mark,
+                            mark = rowMark,
                             course = course,
                             fontSize = TimeLabelFontSize,
                             modifier = Modifier.padding(start = 6.dp),

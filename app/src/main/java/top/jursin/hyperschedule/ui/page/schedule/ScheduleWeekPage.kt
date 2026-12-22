@@ -105,20 +105,22 @@ internal fun ScheduleWeekPage(
             }
         }
 
-    // 网格下方统计行
-    val weekCourseCount =
+    // 网格下方统计行，放假当天不计上课但照常计入考试
+    val [weekCourseCount, weekExamCount] =
         remember(dayPlans, coursesByWeek, week, beforeStartDays) {
-            dayPlans.withIndex().sumOf { [index, plan] ->
+            var courses = 0
+            var exams = 0
+            dayPlans.withIndex().forEach { [index, plan] ->
                 val columnDay = index + 1
-                when {
-                    plan.holiday -> 0
-                    !plan.remapped && columnDay in beforeStartDays -> 0
-                    else -> {
-                        val shownDay = plan.dayOr(columnDay)
-                        coursesByWeek[plan.weekOr(week)].orEmpty().count { it.active && it.course.day == shownDay }
-                    }
+                if (!plan.remapped && columnDay in beforeStartDays) return@forEach
+                val shownDay = plan.dayOr(columnDay)
+                val items = coursesByWeek[plan.weekOr(week)].orEmpty()
+                if (!plan.holiday) {
+                    courses += items.count { it.active && !it.course.isExam && it.course.day == shownDay }
                 }
+                exams += items.count { it.active && it.course.isExam && it.course.day == shownDay }
             }
+            courses to exams
         }
 
     Column(
@@ -238,7 +240,13 @@ internal fun ScheduleWeekPage(
         // 学期外的周只隐藏文案，占位高度保持不变
         Spacer(modifier = Modifier.height(SectionSpacing))
         val countText =
-            if (startDate == null) L10n.get(R.string.semester_start_date_not_set) else L10n.get(R.string.arg_courses_this_week, weekCourseCount)
+            when {
+                startDate == null -> L10n.get(R.string.semester_start_date_not_set)
+                weekCourseCount > 0 && weekExamCount > 0 -> L10n.get(R.string.arg_courses_and_exams_this_week, weekCourseCount, weekExamCount)
+                weekCourseCount > 0 -> L10n.get(R.string.arg_courses_this_week, weekCourseCount)
+                weekExamCount > 0 -> L10n.get(R.string.arg_exams_this_week, weekExamCount)
+                else -> L10n.get(R.string.no_classes_this_week)
+            }
         val countAlpha = if (startDate == null || inSemester) 1f else 0f
         CenteredPill(
             text = countText,

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -27,6 +28,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,12 +46,14 @@ import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.rememberSyncedInput
 import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.Checkbox
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Contacts
 import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.DoodlePen
 import top.yukonga.miuix.kmp.icon.symbol.File
 import top.yukonga.miuix.kmp.icon.symbol.Waiting
 import top.yukonga.miuix.kmp.icon.symbol.Weeks
@@ -77,17 +82,17 @@ internal fun GroupCard(
             cornerRadius = CardCornerRadius,
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                InfoRow(icon = MiuixIcons.Symbol.Years.toImageVector(), label = L10n.get(R.string.class_weeks), iconSize = InfoIconSize, onClick = onPickWeeks) {
+                InfoRow(icon = MiuixIcons.Symbol.Years.toImageVector(), label = L10n.get(if (group.isExam) R.string.exam_weeks else R.string.class_weeks), iconSize = InfoIconSize, onClick = onPickWeeks) {
                     if (group.weeks.isEmpty()) {
                         ValueText(L10n.get(R.string.required), placeholder = true)
                     } else {
                         ValueText(formatWeeks(group.weeks.toList()))
                     }
                 }
-                InfoRow(icon = MiuixIcons.Symbol.Weeks.toImageVector(), label = L10n.get(R.string.class_weekdays), iconSize = InfoIconSize, onClick = onPickDay) {
+                InfoRow(icon = MiuixIcons.Symbol.Weeks.toImageVector(), label = L10n.get(if (group.isExam) R.string.exam_weekdays else R.string.class_weekdays), iconSize = InfoIconSize, onClick = onPickDay) {
                     ValueText(fullDayLabel(group.day))
                 }
-                InfoRow(icon = MiuixIcons.Symbol.Waiting.toImageVector(), label = L10n.get(R.string.class_time), iconSize = InfoIconSize, onClick = onPickTime) {
+                InfoRow(icon = MiuixIcons.Symbol.Waiting.toImageVector(), label = L10n.get(if (group.isExam) R.string.exam_time else R.string.class_time), iconSize = InfoIconSize, onClick = onPickTime) {
                     val text = timeText(group)
                     if (text.isEmpty()) ValueText(L10n.get(R.string.required), placeholder = true) else ValueText(text)
                 }
@@ -104,6 +109,33 @@ internal fun GroupCard(
                         value = group.teacher,
                         onValueChange = { onChange(group.copy(teacher = it)) },
                         hint = L10n.get(R.string.optional),
+                    )
+                }
+                ThinDivider()
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .toggleable(
+                                value = group.isExam,
+                                role = Role.Checkbox,
+                                onValueChange = { onChange(group.copy(isExam = it)) },
+                            )
+                            .padding(start = CardInsidePadding, end = CardInsidePadding, top = 14.dp, bottom = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FieldIcon(MiuixIcons.Symbol.DoodlePen.toImageVector(), InfoIconSize)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = L10n.get(R.string.is_exam),
+                        style = MiuixTheme.textStyles.headline1,
+                        fontWeight = FontWeight.Medium,
+                        color = MiuixTheme.colorScheme.onSurface,
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Checkbox(
+                        state = if (group.isExam) ToggleableState.On else ToggleableState.Off,
+                        onClick = null,
                     )
                 }
                 ThinDivider()

@@ -28,6 +28,9 @@ internal fun markHoliday() = L10n.get(R.string.day_off)
 /** 补课当天，这一列是挪过来的课，标这个字 */
 internal fun markWorkSwap() = L10n.get(R.string.make_up)
 
+/** 考试时段标这个字 */
+internal fun markExam() = L10n.get(R.string.exam_mark)
+
 /** 角标取值，放假「假」、补课「调」，都不是时为空 */
 internal fun markOf(isHoliday: Boolean, isWorkSwap: Boolean): String? =
     when {
@@ -38,18 +41,18 @@ internal fun markOf(isHoliday: Boolean, isWorkSwap: Boolean): String? =
 
 internal fun HolidayDay.markOrNull(): String? = markOf(holiday, workSwap)
 
-/** 放假/调休角标，「调」用课程色，「假」用中性色 */
+/** 放假/调休/考试角标，「调」「考」用课程色，「假」用中性色 */
 @Composable
 internal fun HolidayMarkBadge(
     mark: String,
     course: Course,
     modifier: Modifier = Modifier,
-    // 只有「调」且课确实在本周生效时才跟着课程色，否则走中性灰
+    // 只有「调」「考」且课确实在本周生效时才跟着课程色，否则走中性灰
     accent: Boolean = true,
     fontSize: TextUnit = BadgeFontSize,
 ) {
     val isDark = isDarkTheme()
-    val useAccent = accent && mark == markWorkSwap()
+    val useAccent = accent && (mark == markWorkSwap() || mark == markExam())
     val tint = rememberCourseColor(course)
     val background =
         when {

@@ -46,6 +46,7 @@ import top.jursin.hyperschedule.theme.CourseTintAlpha
 import top.jursin.hyperschedule.theme.isDarkTheme
 import top.jursin.hyperschedule.theme.rememberCourseColor
 import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
+import top.jursin.hyperschedule.ui.component.markExam
 import top.jursin.hyperschedule.ui.component.markOf
 import top.jursin.hyperschedule.ui.effect.cardSurface
 import top.yukonga.miuix.kmp.basic.Text
@@ -74,8 +75,9 @@ fun ScheduleCourseCard(
     onClick: (() -> Unit)? = null,
     onLongPress: ((Rect) -> Unit)? = null,
 ) {
-    // 放假这天不上课，按非本周的灰画
-    val colors = rememberCourseCardColors(course, isCurrentWeek && !isHoliday)
+    // 放假这天不上课，按非本周的灰画；考试时段照常显示
+    val isActive = isCurrentWeek && (!isHoliday || course.isExam)
+    val colors = rememberCourseCardColors(course, isActive)
     val shape = RoundedCornerShape(style.cardCorner.dp)
     val interaction = remember { MutableInteractionSource() }
     var cardBounds by remember { mutableStateOf(Rect.Zero) }
@@ -194,12 +196,12 @@ fun ScheduleCourseCard(
                         .background(colors.text, CircleShape),
             )
         }
-        val mark = markOf(isHoliday, isWorkSwap)
+        val mark = if (course.isExam) markExam() else markOf(isHoliday, isWorkSwap)
         if (mark != null) {
             HolidayMarkBadge(
                 mark = mark,
                 course = course,
-                accent = isCurrentWeek,
+                accent = isActive,
                 fontSize = BadgeFontSize * scale,
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 5.dp),
             )

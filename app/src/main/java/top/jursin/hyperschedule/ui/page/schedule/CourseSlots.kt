@@ -53,16 +53,19 @@ internal fun resolveWeekCourses(
                 active.map { WeekCourse(it.course, true, hiddenCount = items.size - active.size) }
             !showNonCurrent -> emptyList()
             else -> {
-                val ended = items.filter { item -> (item.weeks.maxOfOrNull { it.weekNumber } ?: 0) < week }
+                // 考试时段在非本周不画灰卡
+                val candidates = items.filterNot { it.course.isExam }
+                if (candidates.isEmpty()) return@flatMap emptyList()
+                val ended = candidates.filter { item -> (item.weeks.maxOfOrNull { it.weekNumber } ?: 0) < week }
                 val upcoming =
-                    items.filter { item ->
+                    candidates.filter { item ->
                         (item.weeks.minOfOrNull { it.weekNumber } ?: Int.MAX_VALUE) > week
                     }
                 val picked =
                     ended.maxByOrNull { item -> item.weeks.maxOfOrNull { it.weekNumber } ?: 0 }
                         ?: upcoming.minByOrNull { item -> item.weeks.minOfOrNull { it.weekNumber } ?: Int.MAX_VALUE }
-                        ?: items.first()
-                listOf(WeekCourse(picked.course, false, hiddenCount = items.size - 1))
+                        ?: candidates.first()
+                listOf(WeekCourse(picked.course, false, hiddenCount = candidates.size - 1))
             }
         }
     }

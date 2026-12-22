@@ -196,6 +196,7 @@ fun CourseEditPage(
                 teacher = last?.teacher.orEmpty(),
                 weeks = (1..totalWeeks).toSet(),
                 remark = "",
+                isExam = false,
             )
         )
         // 新卡片先加在最后，添加时不做重排

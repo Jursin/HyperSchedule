@@ -59,6 +59,7 @@
     <string name="end_time">End time</string>
     <string name="day_off">OFF</string>
     <string name="make_up">SWAP</string>
+    <string name="exam_mark">EXAM</string>
     <string name="save">Save</string>
     <string name="import_to_timetable">Import to schedule</string>
     <string name="untitled">Untitled</string>
@@ -87,9 +88,13 @@
     <string name="custom">Custom</string>
     <string name="custom_color">Custom color</string>
     <string name="class_weeks">Class weeks</string>
+    <string name="exam_weeks">Exam weeks</string>
     <string name="required">Required</string>
     <string name="class_weekdays">Class weekdays</string>
+    <string name="exam_weekdays">Exam weekdays</string>
     <string name="class_time">Class time</string>
+    <string name="exam_time">Exam time</string>
+    <string name="is_exam">Exam</string>
     <string name="optional">Optional</string>
     <string name="start_slot">Start slot</string>
     <string name="end_slot">End slot</string>
@@ -190,6 +195,9 @@
     <string name="switch_timetable">Switch schedule</string>
     <string name="semester_start_date_not_set">Semester start date not set</string>
     <string name="arg_courses_this_week">%1$s courses this week</string>
+    <string name="arg_courses_and_exams_this_week">%1$s courses and %2$s exams this week</string>
+    <string name="arg_exams_this_week">%1$s exams this week</string>
+    <string name="no_classes_this_week">No classes this week</string>
     <string name="about">About</string>
     <string name="view_source_code">View source code</string>
     <string name="give_a_star_to_support_us">Give a star to support me!</string>

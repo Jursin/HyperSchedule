@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import top.jursin.hyperschedule.data.backup.BackupDao
 import top.jursin.hyperschedule.data.db.dao.CourseDao
 import top.jursin.hyperschedule.data.db.dao.CourseTableDao
@@ -21,7 +23,14 @@ import top.jursin.hyperschedule.data.db.entity.TimeTableCombo
 import top.jursin.hyperschedule.data.db.entity.TimeTableComboRule
 import top.jursin.hyperschedule.data.local.AppLog
 
-private const val DB_VERSION = 1
+private const val DB_VERSION = 2
+
+private val MIGRATION_1_2 =
+    object : Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE courses ADD COLUMN isExam INTEGER NOT NULL DEFAULT 0")
+        }
+    }
 
 @Database(
     entities = [
@@ -59,6 +68,7 @@ abstract class AppDatabase : RoomDatabase() {
             instance ?: synchronized(this) {
                 instance
                     ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME)
+                        .addMigrations(MIGRATION_1_2)
                         .build()
                         .also {
                             instance = it
