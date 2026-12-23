@@ -96,6 +96,7 @@ internal fun CourseInfoFields(
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         fields.forEach { field ->
             Row(

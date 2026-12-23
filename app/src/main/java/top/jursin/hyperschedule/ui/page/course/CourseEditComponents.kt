@@ -69,6 +69,7 @@ internal const val RemarkMaxLength = 300
 internal fun GroupCard(
     group: GroupDraft,
     canDelete: Boolean,
+    showExamToggle: Boolean = true,
     onChange: (GroupDraft) -> Unit,
     onPickDay: () -> Unit,
     onPickTime: () -> Unit,
@@ -112,33 +113,35 @@ internal fun GroupCard(
                     )
                 }
                 ThinDivider()
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .toggleable(
-                                value = group.isExam,
-                                role = Role.Checkbox,
-                                onValueChange = { onChange(group.copy(isExam = it)) },
-                            )
-                            .padding(start = CardInsidePadding, end = CardInsidePadding, top = 14.dp, bottom = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    FieldIcon(MiuixIcons.Symbol.DoodlePen.toImageVector(), InfoIconSize)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = L10n.get(R.string.is_exam),
-                        style = MiuixTheme.textStyles.headline1,
-                        fontWeight = FontWeight.Medium,
-                        color = MiuixTheme.colorScheme.onSurface,
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Checkbox(
-                        state = if (group.isExam) ToggleableState.On else ToggleableState.Off,
-                        onClick = null,
-                    )
+                if (showExamToggle) {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .toggleable(
+                                    value = group.isExam,
+                                    role = Role.Checkbox,
+                                    onValueChange = { onChange(group.copy(isExam = it)) },
+                                )
+                                .padding(start = CardInsidePadding, end = CardInsidePadding, top = 14.dp, bottom = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        FieldIcon(MiuixIcons.Symbol.DoodlePen.toImageVector(), InfoIconSize)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = L10n.get(R.string.is_exam),
+                            style = MiuixTheme.textStyles.headline1,
+                            fontWeight = FontWeight.Medium,
+                            color = MiuixTheme.colorScheme.onSurface,
+                        )
+                        Spacer(modifier = Modifier.weight(1f))
+                        Checkbox(
+                            state = if (group.isExam) ToggleableState.On else ToggleableState.Off,
+                            onClick = null,
+                        )
+                    }
+                    ThinDivider()
                 }
-                ThinDivider()
                 Row(
                     modifier =
                         Modifier

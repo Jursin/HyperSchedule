@@ -174,20 +174,14 @@ private fun CourseDetailCard(item: CourseDetailItem, mark: String?, onEdit: () -
                         )
                     }
                 }
+                val info =
+                    buildList {
+                        add(InfoField(InfoIconId.WEEKS, L10n.get(R.string.weeks), formatWeeks(item.weeks)))
+                        add(InfoField(InfoIconId.SECTION, L10n.get(R.string.slots), course.sectionLabel()))
+                        addAll(course.infoFields())
+                    }
                 Spacer(modifier = Modifier.height(4.dp))
-                CourseInfoFields(
-                    fields =
-                        listOf(
-                            InfoField(InfoIconId.WEEKS, L10n.get(R.string.weeks), formatWeeks(item.weeks)),
-                            InfoField(InfoIconId.SECTION, L10n.get(R.string.slots), course.sectionLabel()),
-                        ),
-                )
-                val info = course.infoFields(showRemark = false)
-                if (info.isNotEmpty()) CourseInfoFields(fields = info)
-                course.remark?.takeIf { it.isNotBlank() }?.let { remark ->
-                    Spacer(modifier = Modifier.height(2.dp))
-                    CourseInfoFields(fields = listOf(InfoField(InfoIconId.REMARK, L10n.get(R.string.remarks), remark)))
-                }
+                CourseInfoFields(fields = info)
             }
             Spacer(modifier = Modifier.width(12.dp))
             EditPill(onClick = onEdit)

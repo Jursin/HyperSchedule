@@ -128,10 +128,9 @@ fun CourseEditPage(
     fun currentState() = EditState(name, colorInt, colorArgb, credit, groups.toList())
 
     var baseline by remember { mutableStateOf(seedSorted) }
-    // 只在草稿实际变化时重算，避免输入框每次重组都全量比较
     val dirty by remember { derivedStateOf { currentState() != baseline } }
+    val hasExam by remember { derivedStateOf { groups.any { it.isExam } } }
 
-    // 数据晚于首帧到达时（如进程重建）补一次填充
     var seeded by remember { mutableStateOf(seed.groups.isNotEmpty() || initialName.isBlank()) }
     LaunchedEffect(allCourses, tableId) {
         if (seeded || tableId == null) return@LaunchedEffect
@@ -331,6 +330,7 @@ fun CourseEditPage(
                         GroupCard(
                             group = group,
                             canDelete = groups.size > 1,
+                            showExamToggle = !hasExam || group.isExam,
                             onChange = { groups[index] = it },
                             onPickDay = { dayDialogIndex = index },
                             onPickTime = { timeDialogIndex = index },

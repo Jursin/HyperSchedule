@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -260,7 +259,7 @@ private fun TodayCourseRow(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (startTime != null || endTime != null) {
@@ -284,45 +283,50 @@ private fun TodayCourseRow(
                 }
                 Spacer(modifier = Modifier.width(10.dp))
             }
-            Box(
-                modifier =
-                    Modifier
-                        .width(4.dp)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(dim(tint)),
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = course.name,
-                        style = MiuixTheme.textStyles.headline1,
-                        fontWeight = FontWeight.Medium,
-                        color = dim(scheme.onSurface),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        // 课名太长时省略而不是把角标挤出去
-                        modifier =
-                            Modifier
-                                .weight(1f, fill = false)
-                                .copyOnClick(L10n.get(R.string.course_name), course.name),
-                    )
-                    // 调休/考试角标，考试优先标「考」
-                    val rowMark = if (course.isExam) markExam() else mark
-                    if (rowMark != null) {
-                        HolidayMarkBadge(
-                            mark = rowMark,
-                            course = course,
-                            fontSize = TimeLabelFontSize,
-                            modifier = Modifier.padding(start = 6.dp),
+            Box(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = course.name,
+                            style = MiuixTheme.textStyles.headline1,
+                            fontWeight = FontWeight.Medium,
+                            color = dim(scheme.onSurface),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            // 课名太长时省略而不是把角标挤出去
+                            modifier =
+                                Modifier
+                                    .weight(1f, fill = false)
+                                    .copyOnClick(L10n.get(R.string.course_name), course.name),
                         )
+                        // 调休/考试角标，考试优先标「考」
+                        val rowMark = if (course.isExam) markExam() else mark
+                        if (rowMark != null) {
+                            HolidayMarkBadge(
+                                mark = rowMark,
+                                course = course,
+                                fontSize = TimeLabelFontSize,
+                                modifier = Modifier.padding(start = 6.dp),
+                            )
+                        }
+                    }
+                    // 字段全被关掉时不占这一行的高度
+                    if (info.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        CourseInfoFields(fields = info, tint = dim(scheme.onSurfaceVariantSummary))
                     }
                 }
-                // 字段全被关掉时不占这一行的高度
-                if (info.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    CourseInfoFields(fields = info, tint = dim(scheme.onSurfaceVariantSummary))
+                // 颜色条跟随内容实际高度
+                Box(modifier = Modifier.matchParentSize()) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .align(Alignment.CenterStart)
+                                .width(4.dp)
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(dim(tint)),
+                    )
                 }
             }
             Spacer(modifier = Modifier.width(8.dp))
