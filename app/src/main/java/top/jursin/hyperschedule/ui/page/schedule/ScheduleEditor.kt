@@ -234,6 +234,7 @@ internal class ScheduleEditor(
                     item.course.position == old.position &&
                     item.course.day == moved.day &&
                     !item.course.isCustomTime &&
+                    item.course.isExam == old.isExam &&
                     item.course.sectionRange() == newRange
             }
         if (mergeTarget != null) {

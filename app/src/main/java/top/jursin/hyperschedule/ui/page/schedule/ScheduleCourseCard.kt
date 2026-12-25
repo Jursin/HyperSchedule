@@ -68,7 +68,7 @@ fun ScheduleCourseCard(
     modifier: Modifier = Modifier,
     style: ScheduleStyle = ScheduleStyle.Default,
     isCurrentWeek: Boolean = true,
-    // 放假当天，卡片一律灰显并标「假」
+    // 放假当天，普通课程灰显并标「假」，考试照常显示
     isHoliday: Boolean = false,
     // 补课当天，这一列的课是从被调那天挪过来的，标「调」
     isWorkSwap: Boolean = false,

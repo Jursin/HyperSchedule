@@ -129,7 +129,6 @@ fun CourseEditPage(
 
     var baseline by remember { mutableStateOf(seedSorted) }
     val dirty by remember { derivedStateOf { currentState() != baseline } }
-    val hasExam by remember { derivedStateOf { groups.any { it.isExam } } }
 
     var seeded by remember { mutableStateOf(seed.groups.isNotEmpty() || initialName.isBlank()) }
     LaunchedEffect(allCourses, tableId) {
@@ -330,7 +329,7 @@ fun CourseEditPage(
                         GroupCard(
                             group = group,
                             canDelete = groups.size > 1,
-                            showExamToggle = !hasExam || group.isExam,
+                            showExamToggle = index == groups.lastIndex || group.isExam,
                             onChange = { groups[index] = it },
                             onPickDay = { dayDialogIndex = index },
                             onPickTime = { timeDialogIndex = index },
