@@ -18,6 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import top.jursin.hyperschedule.R
+import top.jursin.hyperschedule.theme.LocalMonetCourseColors
+import top.jursin.hyperschedule.theme.navRailColor
 import top.jursin.hyperschedule.ui.effect.glassStyle
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.TooltipBox
@@ -146,14 +148,25 @@ internal fun SideNavBar(
 ) {
     val tabs = tabs()
     val settings = settingsTab()
-    GlassNavigationRail(
-        items = tabs.map { GlassNavigationItem(it.icon, it.label) },
-        secondaryItems = listOf(GlassNavigationItem(settings.icon, settings.label)),
-        selectedIndex = selectedPage,
-        onSelect = { index -> if (index >= tabs.size) onOpenSettings() else onSelect(index) },
-        backdrop = blurBackdrop,
-        state = state,
-        modifier = modifier,
-        style = glassStyle(),
-    )
+    val railColor = navRailColor()
+    // 覆写 surfaceContainer 前先取回选中色与指示器色，保留 Monet 取色
+    val selectedColor =
+        if (LocalMonetCourseColors.current) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
+    val indicatorColor = GlassNavigationBarDefaults.indicatorColor()
+    val indicatorPressedColor = GlassNavigationBarDefaults.indicatorPressedColor()
+    MiuixTheme(colors = MiuixTheme.colorScheme.copy(surfaceContainer = railColor)) {
+        GlassNavigationRail(
+            items = tabs.map { GlassNavigationItem(it.icon, it.label) },
+            secondaryItems = listOf(GlassNavigationItem(settings.icon, settings.label)),
+            selectedIndex = selectedPage,
+            onSelect = { index -> if (index >= tabs.size) onOpenSettings() else onSelect(index) },
+            backdrop = blurBackdrop,
+            state = state,
+            modifier = modifier,
+            style = glassStyle(),
+            selectedColor = selectedColor,
+            indicatorColor = indicatorColor,
+            indicatorPressedColor = indicatorPressedColor,
+        )
+    }
 }

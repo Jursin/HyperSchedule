@@ -49,6 +49,7 @@ import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.schedule.semesterStartMonday
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.ContainerTintAlpha
+import top.jursin.hyperschedule.theme.LocalMonetCourseColors
 import top.jursin.hyperschedule.theme.accentBlueColor
 import top.jursin.hyperschedule.theme.dangerColor
 import top.jursin.hyperschedule.theme.dangerContainerColor
@@ -367,7 +368,7 @@ private fun ConnectionStatusCard(
     onOpenApp: () -> Unit,
 ) {
     val scheme = MiuixTheme.colorScheme
-    val dynamic = MiuixTheme.isDynamicColor
+    val dynamic = LocalMonetCourseColors.current
     val containerColor =
         when {
             dynamic -> if (isConnected) scheme.secondaryContainer else scheme.errorContainer

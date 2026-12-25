@@ -23,9 +23,12 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.theme.PageBottomInset
 import top.jursin.hyperschedule.theme.PageHorizontalMargin
@@ -36,6 +39,7 @@ import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
 import top.yukonga.miuix.kmp.glass.GlassNavigationRailState
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
@@ -55,6 +59,22 @@ val LocalPageTopPadding = staticCompositionLocalOf { 10.dp }
 val LocalInsideFloatingWindow = staticCompositionLocalOf { false }
 
 val LocalRailState = staticCompositionLocalOf<GlassNavigationRailState?> { null }
+
+/** 顶栏中部被折叠胶囊占据时的起始位置 */
+val LocalTopBarCenterObstructionStart = staticCompositionLocalOf { Dp.Unspecified }
+
+/** 让出展开中玻璃侧栏的宽度，背景与模糊采样层保持满宽 */
+@Composable
+fun Modifier.railInset(): Modifier {
+    val rail = LocalRailState.current ?: return this
+    val density = LocalDensity.current
+    val full = with(density) { (GlassNavigationRailDefaults.Margin + GlassNavigationRailDefaults.ExpandedWidth).toPx() }
+    return layout { measurable, constraints ->
+        val inset = (full * rail.progress).toInt().coerceIn(0, constraints.maxWidth)
+        val placeable = measurable.measure(constraints.offset(horizontal = -inset))
+        layout(placeable.width + inset, placeable.height) { placeable.placeRelative(inset, 0) }
+    }
+}
 
 @Composable
 fun PageScrollColumn(
@@ -82,6 +102,7 @@ fun PageScrollColumn(
         Column(
             modifier =
                 Modifier
+                    .railInset()
                     .fillMaxSize()
                     .pageScroll(blurBackdrop, scrollBehavior)
                     .clearFocusOnPress(focusManager)

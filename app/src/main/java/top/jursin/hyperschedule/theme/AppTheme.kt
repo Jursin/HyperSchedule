@@ -97,7 +97,7 @@ internal fun rememberThemeColors(settings: SettingsState, isDark: Boolean): Colo
     return remember(colors, isDark, settings.pureBlack) {
         val usePureBlack = settings.useMonet && isDark && settings.pureBlack
         val base = if (usePureBlack) colors.copy(background = Color.Black, surface = Color.Black) else colors
-        base.copy(windowDimming = WindowScrimColor)
+        base.copy(windowDimming = if (isDark) base.windowDimming else Color.Black.copy(alpha = 0.2f))
     }
 }
 

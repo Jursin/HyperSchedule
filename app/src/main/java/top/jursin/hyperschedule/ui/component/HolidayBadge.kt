@@ -15,6 +15,7 @@ import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.schedule.HolidayDay
 import top.jursin.hyperschedule.theme.BadgeFontSize
+import top.jursin.hyperschedule.theme.LocalMonetCourseColors
 import top.jursin.hyperschedule.theme.isDarkTheme
 import top.jursin.hyperschedule.theme.rememberCourseColor
 import top.jursin.hyperschedule.theme.subtleFillColor
@@ -62,7 +63,7 @@ internal fun HolidayMarkBadge(
         }
     val content =
         when {
-            useAccent && MiuixTheme.isDynamicColor -> tint
+            useAccent && LocalMonetCourseColors.current -> tint
             useAccent -> Color.White
             else -> MiuixTheme.colorScheme.onSurface.copy(alpha = 0.45f)
         }

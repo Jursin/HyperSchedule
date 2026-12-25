@@ -39,6 +39,7 @@ import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.local.ScheduleStyle
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.theme.CourseTintAlpha
+import top.jursin.hyperschedule.theme.LocalMonetCourseColors
 import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.effect.cardSurface
 import top.jursin.hyperschedule.ui.effect.wallpaperVisible
@@ -145,7 +146,7 @@ internal fun DayGridColumn(
         }
     }
     // 「+」格配色
-    val dynamicColor = MiuixTheme.isDynamicColor
+    val dynamicColor = LocalMonetCourseColors.current
     val pendingColor =
         (if (dynamicColor) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface)
             .copy(alpha = CourseTintAlpha)

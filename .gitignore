@@ -19,7 +19,9 @@
 .cxx
 local.properties
 app/src/main/assets/CHANGELOG.md
-*.keystore
 *.jks
+*.keystore
+*.p12
+*.pfx
 
 AGENTS.md

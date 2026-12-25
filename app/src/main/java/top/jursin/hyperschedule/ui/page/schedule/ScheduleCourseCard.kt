@@ -43,6 +43,7 @@ import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.data.local.ScheduleStyle
 import top.jursin.hyperschedule.theme.BadgeFontSize
 import top.jursin.hyperschedule.theme.CourseTintAlpha
+import top.jursin.hyperschedule.theme.LocalMonetCourseColors
 import top.jursin.hyperschedule.theme.isDarkTheme
 import top.jursin.hyperschedule.theme.rememberCourseColor
 import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
@@ -259,7 +260,7 @@ private fun rememberCourseCardColors(course: Course, isCurrentWeek: Boolean): Co
     // 主题灰先合成为实色再压透明度，直接 copy(alpha) 会丢色相
     val neutralSource =
         when {
-            MiuixTheme.isDynamicColor -> MiuixTheme.colorScheme.onSurfaceVariantActions
+            LocalMonetCourseColors.current -> MiuixTheme.colorScheme.onSurfaceVariantActions
             isDark -> MiuixTheme.colorScheme.onSurface
             else -> Color(0xFF9E9E9E)
         }

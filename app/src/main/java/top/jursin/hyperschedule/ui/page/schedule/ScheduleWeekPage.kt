@@ -34,6 +34,7 @@ import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.component.BackToNowOccupiedHeight
 import top.jursin.hyperschedule.ui.component.CenteredPill
 import top.jursin.hyperschedule.ui.component.markOrNull
+import top.jursin.hyperschedule.ui.component.railInset
 import top.jursin.hyperschedule.ui.navigation.navBarBottomMargin
 import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -126,6 +127,7 @@ internal fun ScheduleWeekPage(
     Column(
         modifier =
             Modifier
+                .railInset()
                 .fillMaxSize()
                 .scrollEndHaptic()
                 // 拉伸由外层负责，这里关闭系统 overscroll

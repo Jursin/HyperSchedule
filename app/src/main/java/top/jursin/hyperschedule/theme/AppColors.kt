@@ -11,13 +11,15 @@ const val CourseTintAlpha = 0.15f
 const val ContainerTintAlpha = 0.12f
 
 // 中性色阶
-private val SurfaceLight = Color(0xFFF2F2F2)
-private val SurfaceDark = Color(0xFF1E1E1E)
+private val SurfaceWindowLight = Color(0xFFF3F3F3)
+private val SurfaceWindowDark = Color(0xFF242424)
+private val FloatingCardDark = Color(0xFF434343)
 private val SurfaceRaisedDark = Color(0xFF303030)
+private val NavRailLight = Color(0xFFFDFDFD)
+private val NavRailDark = Color(0xFF141414)
 
-// 默认蓝
-private val AccentBlueLight = Color(0xFF3482FF)
-private val AccentBlueDark = Color(0xFF277AF7)
+// Monet 下的固定提示蓝
+private val AccentBlue = Color(0xFF3482FF)
 
 // 警告黄
 private val WarningLight = Color(0xFFBF8700)
@@ -34,23 +36,35 @@ private val DangerDark = Color(0xFFFF4D4D)
 private val DangerContainerLight = Color(0xFFFFEBEB)
 private val DangerContainerDark = Color(0xFF3D1A1A)
 
-/** 浮窗与弹层的遮罩强度 */
-val WindowScrimColor = Color.Black.copy(alpha = 0.6f)
-
-/** 整页浮窗的底色，Monet 取色时跟随主题 */
+/** 整页浮窗的底色 */
 @Composable
 fun pageWindowColor(): Color =
     when {
-        MiuixTheme.isDynamicColor -> MiuixTheme.colorScheme.surface
-        isDarkTheme() -> SurfaceDark
-        else -> SurfaceLight
+        MiuixTheme.colorScheme.background == Color.Black -> SurfaceWindowDark
+        LocalMonetCourseColors.current -> MiuixTheme.colorScheme.surfaceContainer
+        isDarkTheme() -> SurfaceWindowDark
+        else -> SurfaceWindowLight
     }
+
+/** 浮窗内卡片的底色 */
+@Composable
+fun floatingCardColor(): Color =
+    when {
+        LocalMonetCourseColors.current ->
+            if (isDarkTheme()) MiuixTheme.colorScheme.surfaceContainerHighest else MiuixTheme.colorScheme.surface
+        isDarkTheme() -> FloatingCardDark
+        else -> MiuixTheme.colorScheme.surfaceContainer
+    }
+
+/** 宽屏侧栏与顶部导航条底色 */
+@Composable
+fun navRailColor(): Color = if (isDarkTheme()) NavRailDark else NavRailLight
 
 /** 抽屉里的卡片，Monet 取色时跟随主题 */
 @Composable
 fun sheetCardColor(): Color =
     when {
-        MiuixTheme.isDynamicColor -> MiuixTheme.colorScheme.surfaceContainerHigh
+        LocalMonetCourseColors.current -> MiuixTheme.colorScheme.surfaceContainerHigh
         isDarkTheme() -> SurfaceRaisedDark
         else -> MiuixTheme.colorScheme.secondaryContainer
     }
@@ -62,9 +76,9 @@ fun panelOutlineColor(): Color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0
 @Composable
 fun subtleFillColor(): Color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.08f)
 
-/** 默认蓝 */
+/** 提示信息蓝，非 Monet 跟随 Miuix 主色 */
 @Composable
-fun accentBlueColor(): Color = if (isDarkTheme()) AccentBlueDark else AccentBlueLight
+fun accentBlueColor(): Color = if (LocalMonetCourseColors.current) AccentBlue else MiuixTheme.colorScheme.primary
 
 /** 警告黄 */
 @Composable

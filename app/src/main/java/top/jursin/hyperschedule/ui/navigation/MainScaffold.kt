@@ -20,10 +20,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.offset
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -39,8 +37,10 @@ import top.jursin.hyperschedule.ui.component.BackToNowHostState
 import top.jursin.hyperschedule.ui.component.LocalBackToNowHost
 import top.jursin.hyperschedule.ui.component.LocalRailState
 import top.jursin.hyperschedule.ui.component.LocalTabPageIndex
+import top.jursin.hyperschedule.ui.component.LocalTopBarCenterObstructionStart
 import top.jursin.hyperschedule.ui.component.LocalWindowDismissState
 import top.jursin.hyperschedule.ui.component.WindowDismissState
+import top.jursin.hyperschedule.ui.component.railInset
 import top.jursin.hyperschedule.ui.effect.LocalPageGlassBackdrop
 import top.jursin.hyperschedule.ui.effect.LocalWallpaper
 import top.jursin.hyperschedule.ui.effect.WallpaperBackground
@@ -50,8 +50,6 @@ import top.jursin.hyperschedule.ui.effect.rememberWallpaperState
 import top.jursin.hyperschedule.ui.state.rememberCourseTableData
 import top.jursin.hyperschedule.ui.state.rememberCoursesWithWeeks
 import top.jursin.hyperschedule.ui.util.L10n
-import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
-import top.yukonga.miuix.kmp.glass.GlassNavigationRailState
 import top.yukonga.miuix.kmp.glass.rememberGlassNavigationRailState
 import top.yukonga.miuix.kmp.nav.core.NavCornerClipMode
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
@@ -207,6 +205,9 @@ fun MainScaffold(
         val windowed = useWindowedPages(maxWidth, maxHeight)
         // 手机上半屏入口卡片与底栏设置按钮的展开转场，宽屏浮窗沿用默认
         val expansionTransition = if (windowed) null else NavTransitions.Expansion
+        LaunchedEffect(wide, railState.expanded) {
+            mainPagerState.snapTransitions = wide && railState.expanded
+        }
         CompositionLocalProvider(
             LocalOverlayHost provides overlayHost,
             LocalWindowDismissState provides windowDismissState,
@@ -241,9 +242,8 @@ fun MainScaffold(
                             // 页面内容只随数据变，切布局或导航时不必整页重建
                             val currentTable = rememberUpdatedState(table)
                             val currentCourses = rememberUpdatedState(allCourses)
-                            val currentWide = rememberUpdatedState(wide)
                             val pageContent: @Composable (Int) -> Unit =
-                                remember(mainPagerState, navigate, backToNowHost, railState) {
+                                remember(mainPagerState, navigate, backToNowHost) {
                                     { page ->
                                         CompositionLocalProvider(
                                             LocalMainTabNavigating provides mainPagerState.isNavigating,
@@ -253,7 +253,6 @@ fun MainScaffold(
                                             LocalPageReselect provides mainPagerState.reselectTick,
                                             LocalTabPageIndex provides page,
                                             LocalBackToNowHost provides backToNowHost,
-                                            LocalRailState provides if (currentWide.value) railState else null,
                                         ) {
                                             HomeTabContent(page, navigate, currentTable.value, currentCourses.value)
                                         }
@@ -262,6 +261,13 @@ fun MainScaffold(
                             CompositionLocalProvider(
                                 LocalWallpaper provides wallpaperState,
                                 LocalPageGlassBackdrop provides barBackdrop,
+                                LocalRailState provides if (wide) railState else null,
+                                LocalTopBarCenterObstructionStart provides
+                                    if (wide && !railState.expanded && railState.collapsedWidth > 0.dp) {
+                                        railState.collapsedStart
+                                    } else {
+                                        Dp.Unspecified
+                                    },
                             ) {
                                 // 壁纸铺满整屏，宽屏侧栏也压在它上面
                                 WallpaperBackground(
@@ -273,58 +279,47 @@ fun MainScaffold(
                                         modifier =
                                             Modifier
                                                 .fillMaxSize()
-                                                .then(if (wide) Modifier.railInset(railState) else Modifier),
+                                                .captureForBlur(barBackdrop),
                                     ) {
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .fillMaxSize()
-                                                    // 页面内容录进底栏的采样层，壁纸由那层自己垫底
-                                                    .captureForBlur(barBackdrop),
-                                        ) {
-                                            // 侧栏展开时上下、折叠成顶部导航条或窄屏时左右切换
-                                            TabPager(
-                                                pageCount = TAB_COUNT,
-                                                position = { mainPagerState.position },
-                                                vertical = wide && railState.expanded,
-                                                modifier = Modifier.fillMaxSize(),
-                                                content = pageContent,
-                                            )
-                                        }
-                                        // 「今」按钮与底栏同层，切页时先收起，避免「先展开再收起」的闪动
-                                        val backToNowSlot = backToNowHost.slotOf(mainPagerState.selectedPage)
-                                        // 底栏浮在系统导航栏之上，「今」按钮按同一套留白跟着抬
-                                        val navBarBottom = navBarBottomMargin()
-                                        BackToNowButton(
-                                            visible = !mainPagerState.isNavigating && backToNowSlot?.visible?.value == true,
-                                            label = backToNowSlot?.label?.value ?: L10n.get(R.string.today),
-                                            onClick = { backToNowSlot?.onClick?.invoke() },
-                                            modifier =
-                                                Modifier
-                                                    .align(Alignment.BottomCenter)
-                                                    .padding(bottom = navBarBottom + BackToNowAboveBar),
-                                            blurBackdrop = barBackdrop,
+                                        TabPager(
+                                            pageCount = TAB_COUNT,
+                                            position = { mainPagerState.position },
+                                            modifier = Modifier.fillMaxSize(),
+                                            content = pageContent,
                                         )
-                                        if (!wide) {
-                                            BottomNavBar(
-                                                targetPage = mainPagerState.targetPage,
-                                                blurBackdrop = barBackdrop,
-                                                onSelect = { mainPagerState.animateToPage(it) },
-                                                onOpenSettings = { navigate(Page.Settings) },
-                                                modifier = Modifier.align(Alignment.BottomCenter),
-                                            )
-                                        }
                                     }
-                                    if (wide) {
-                                        SideNavBar(
-                                            selectedPage = mainPagerState.targetPage.value,
+                                    val backToNowSlot = backToNowHost.slotOf(mainPagerState.selectedPage)
+                                    val navBarBottom = navBarBottomMargin()
+                                    BackToNowButton(
+                                        visible = !mainPagerState.isNavigating && backToNowSlot?.visible?.value == true,
+                                        label = backToNowSlot?.label?.value ?: L10n.get(R.string.today),
+                                        onClick = { backToNowSlot?.onClick?.invoke() },
+                                        modifier =
+                                            Modifier
+                                                .align(Alignment.BottomCenter)
+                                                .padding(bottom = navBarBottom + BackToNowAboveBar)
+                                                .railInset(),
+                                        blurBackdrop = barBackdrop,
+                                    )
+                                    if (!wide) {
+                                        BottomNavBar(
+                                            targetPage = mainPagerState.targetPage,
+                                            blurBackdrop = barBackdrop,
                                             onSelect = { mainPagerState.animateToPage(it) },
                                             onOpenSettings = { navigate(Page.Settings) },
-                                            blurBackdrop = LocalWallpaper.current?.glassBackdrop,
-                                            state = railState,
-                                            modifier = Modifier.align(Alignment.TopStart),
+                                            modifier = Modifier.align(Alignment.BottomCenter),
                                         )
                                     }
+                                }
+                                if (wide) {
+                                    SideNavBar(
+                                        selectedPage = mainPagerState.targetPage.value,
+                                        onSelect = { mainPagerState.animateToPage(it) },
+                                        onOpenSettings = { navigate(Page.Settings) },
+                                        blurBackdrop = barBackdrop,
+                                        state = railState,
+                                        modifier = Modifier.align(Alignment.TopStart),
+                                    )
                                 }
                             }
                             // 遮罩只在主页这层，栈里有浮窗页时压暗主页，浮窗自身始终原色
@@ -452,17 +447,5 @@ fun MainScaffold(
                 }
             }
         }
-    }
-}
-
-/** 展开中的玻璃侧栏占位 */
-@Composable
-private fun Modifier.railInset(state: GlassNavigationRailState): Modifier {
-    val density = LocalDensity.current
-    val full = with(density) { (GlassNavigationRailDefaults.Margin + GlassNavigationRailDefaults.ExpandedWidth).toPx() }
-    return layout { measurable, constraints ->
-        val inset = (full * state.progress).toInt().coerceIn(0, constraints.maxWidth)
-        val placeable = measurable.measure(constraints.offset(horizontal = -inset))
-        layout(placeable.width + inset, placeable.height) { placeable.placeRelative(inset, 0) }
     }
 }

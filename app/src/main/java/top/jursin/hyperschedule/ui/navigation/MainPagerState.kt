@@ -58,6 +58,8 @@ class MainPagerState(
     var isNavigating by mutableStateOf(false)
         private set
 
+    var snapTransitions by mutableStateOf(false)
+
     var reselectTick by mutableIntStateOf(0)
         private set
 
@@ -86,13 +88,17 @@ class MainPagerState(
             coroutineScope.launch {
                 val myJob = coroutineContext.job
                 try {
-                    val spec =
-                        if (abs(target - settledPage) > 1) {
-                            MainTabPagerCrossPageAnimSpec
-                        } else {
-                            MainTabPagerAnimSpec
-                        }
-                    offset.animateTo(target.toFloat(), spec)
+                    if (snapTransitions) {
+                        offset.snapTo(target.toFloat())
+                    } else {
+                        val spec =
+                            if (abs(target - settledPage) > 1) {
+                                MainTabPagerCrossPageAnimSpec
+                            } else {
+                                MainTabPagerAnimSpec
+                            }
+                        offset.animateTo(target.toFloat(), spec)
+                    }
                 } finally {
                     if (navJob == myJob) {
                         settledPage = offset.value.roundToInt()
@@ -120,17 +126,15 @@ fun rememberMainPagerState(
     return state
 }
 
-/** 主 Tab 翻页容器，位移与方向都在绘制阶段读，改它们只重绘不重组 */
+/** 主 Tab 翻页容器，位移在绘制阶段读 */
 @Composable
 internal fun TabPager(
     pageCount: Int,
     position: () -> Float,
-    vertical: Boolean,
     modifier: Modifier = Modifier,
     content: @Composable (Int) -> Unit,
 ) {
     val positionState = rememberUpdatedState(position)
-    val verticalState = rememberUpdatedState(vertical)
     Layout(
         modifier = modifier.clipToBounds(),
         content = {
@@ -141,12 +145,7 @@ internal fun TabPager(
                             Modifier
                                 .fillMaxSize()
                                 .graphicsLayer {
-                                    val delta = page - positionState.value()
-                                    if (verticalState.value) {
-                                        translationY = delta * size.height
-                                    } else {
-                                        translationX = delta * size.width
-                                    }
+                                    translationX = (page - positionState.value()) * size.width
                                 },
                     ) { content(page) }
                 }
@@ -155,7 +154,6 @@ internal fun TabPager(
     ) { measurables, constraints ->
         val width = constraints.maxWidth
         val height = constraints.maxHeight
-        // 页大小固定为整块，换方向只改位移分量
         val placeables = measurables.map { it.measure(Constraints.fixed(width, height)) }
         layout(width, height) {
             placeables.forEach { it.placeRelative(0, 0) }

@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.createBitmap
 import top.jursin.hyperschedule.R
+import top.jursin.hyperschedule.theme.LocalMonetCourseColors
 import top.jursin.hyperschedule.theme.isDarkTheme
 import top.jursin.hyperschedule.ui.effect.navBarBlur
 import top.jursin.hyperschedule.ui.effect.wallpaperVisible
@@ -97,7 +98,7 @@ private fun BackToNowButtonBody(label: String, onClick: () -> Unit, blurBackdrop
     val density = LocalDensity.current
 
     // 开了 Monet 取色就跟随全局配色，没开保持默认配色
-    val dynamic = MiuixTheme.isDynamicColor
+    val dynamic = LocalMonetCourseColors.current
     val accent =
         when {
             dynamic -> MiuixTheme.colorScheme.primary

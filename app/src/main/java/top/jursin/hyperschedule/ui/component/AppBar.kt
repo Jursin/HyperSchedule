@@ -1,6 +1,5 @@
 package top.jursin.hyperschedule.ui.component
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -17,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -25,7 +23,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.theme.PanelCorner
-import top.jursin.hyperschedule.ui.effect.appBarBand
 import top.jursin.hyperschedule.ui.effect.glassStyle
 import top.jursin.hyperschedule.ui.effect.glassTint
 import top.jursin.hyperschedule.ui.effect.wallpaperVisible
@@ -149,7 +146,7 @@ fun BlurredTopAppBar(
 
     val barColor = color ?: if (wallpaperVisible()) Color.Transparent else MiuixTheme.colorScheme.surface
     val barTitleColor = if (rail != null && !rail.expanded) titleColor.copy(alpha = 0f) else titleColor
-    val barModifier = Modifier.windowTopBarTrim(barColor).then(modifier)
+    val barModifier = Modifier.windowTopBarTrim(barColor).railInset().then(modifier)
     TopAppBar(
         title = title,
         modifier = barModifier,
@@ -160,6 +157,7 @@ fun BlurredTopAppBar(
         titlePadding = titlePadding,
         navigationIconPadding = BarHorizontalPadding,
         actionIconPadding = BarHorizontalPadding,
+        centerObstructionStart = LocalTopBarCenterObstructionStart.current,
         navigationIcon = navigationIcon,
         actions = actions,
         bottomContent = bottomContent,
@@ -183,77 +181,38 @@ private fun GlassAppBar(
     bottomContent: @Composable () -> Unit,
 ) {
     val glassStyle = glassStyle()
-    val scrolled by remember(scrollBehavior) {
+    val insetModifier = Modifier.padding(top = topInset)
+    // 没有着色器时的圆片底色
+    val buttonFill = MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.68f)
+    val backgroundAlpha: () -> Float = { if (bandEnabled) 1f else 0f }
+    val centerObstructionStart = LocalTopBarCenterObstructionStart.current
+    val contentScrolled by remember(scrollBehavior, pinnedMaterial) {
         derivedStateOf {
-            val state = scrollBehavior.state
-            state.contentOffset < -1f || state.overscrollOffset < -1f
+            pinnedMaterial || scrollBehavior.state.contentOffset < -1f || scrollBehavior.state.overscrollOffset < -1f
         }
     }
-    val mask by animateFloatAsState(
-        targetValue = if (scrolled) 1f else 0f,
-        label = "appBarBandMask",
-    )
-    val bandAlpha: () -> Float =
-        if (singleLine) {
-            { mask }
-        } else {
-            { scrollBehavior.state.collapsedFraction.coerceIn(0f, 1f) }
-        }
-    val bandActive by remember(singleLine, scrollBehavior) {
-        derivedStateOf { (if (singleLine) mask else scrollBehavior.state.collapsedFraction) > 0.001f }
-    }
+    val barContentModifier = insetModifier.then(contentModifier).railInset()
     // 栏内按钮换成玻璃圆片
     CompositionLocalProvider(LocalTopBarGlass provides true) {
         Box(modifier = modifier.fillMaxWidth()) {
-            val insetModifier = Modifier.padding(top = topInset)
-            // 没有着色器时的圆片底色
-            val buttonFill = MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.68f)
-            if (bandEnabled) {
-                Box(
-                    modifier =
-                        Modifier
-                            .matchParentSize()
-                            .graphicsLayer { alpha = bandAlpha() }
-                            .appBarBand(backdrop = backdrop, enabled = bandActive),
-                )
-            }
-            if (pinnedMaterial) {
-                GlassTopAppBar(
-                    title = title,
-                    isContentScrolled = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    contentModifier = insetModifier.then(contentModifier),
-                    expandable = !singleLine,
-                    progressiveBlur = false,
-                    backdrop = backdrop,
-                    style = glassStyle,
-                    scrollBehavior = scrollBehavior,
-                    titleAlpha = titleAlpha,
-                    backgroundAlpha = { 0f },
-                    fill = buttonFill,
-                    navigationIcon = navigationIcon,
-                    actions = actions,
-                    bottomContent = bottomContent,
-                )
-            } else {
-                // 跟随 scrollBehavior
-                GlassTopAppBar(
-                    title = title,
-                    modifier = Modifier.fillMaxWidth(),
-                    contentModifier = insetModifier.then(contentModifier),
-                    expandable = !singleLine,
-                    progressiveBlur = false,
-                    backdrop = backdrop,
-                    style = glassStyle,
-                    scrollBehavior = scrollBehavior,
-                    titleAlpha = titleAlpha,
-                    backgroundAlpha = { 0f },
-                    fill = buttonFill,
-                    navigationIcon = navigationIcon,
-                    actions = actions,
-                    bottomContent = bottomContent,
-                )
-            }
+            GlassTopAppBar(
+                title = title,
+                isContentScrolled = contentScrolled,
+                modifier = Modifier.fillMaxWidth(),
+                contentModifier = barContentModifier,
+                expandable = !singleLine,
+                progressiveBlur = bandEnabled,
+                backdrop = backdrop,
+                style = glassStyle,
+                scrollBehavior = scrollBehavior,
+                titleAlpha = titleAlpha,
+                backgroundAlpha = backgroundAlpha,
+                centerObstructionStart = centerObstructionStart,
+                fill = buttonFill,
+                navigationIcon = navigationIcon,
+                actions = actions,
+                bottomContent = bottomContent,
+            )
         }
     }
 }
@@ -274,7 +233,6 @@ fun TopBarIconButton(
             GlassIconButton(
                 onClick = { if (enabled) onClick() },
                 modifier = modifier,
-                inheritTopBarMaterial = false,
                 material = glassTint(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f), 20f),
                 style = glassStyle(),
             ) {

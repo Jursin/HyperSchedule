@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import top.jursin.hyperschedule.theme.PanelCorner
 import top.jursin.hyperschedule.theme.WidePageMaxWidth
+import top.jursin.hyperschedule.theme.floatingCardColor
 import top.jursin.hyperschedule.theme.pageWindowColor
 import top.jursin.hyperschedule.theme.panelOutlineColor
 import top.jursin.hyperschedule.theme.widePageHeight
@@ -139,7 +140,7 @@ fun WidePageWindow(
     }
 }
 
-/** 浮窗内容，把页面边距换成窗口内边距，面板色与 surface 不同时换一层表面色 */
+/** 浮窗内容，替换页面边距与浮窗色阶 */
 @Composable
 private fun WindowContent(
     panel: Color,
@@ -151,9 +152,11 @@ private fun WindowContent(
             LocalPageTopPadding provides 0.dp,
         ) { content() }
     }
-    if (panel == MiuixTheme.colorScheme.surface) {
-        windowed()
-    } else {
-        MiuixTheme(colors = MiuixTheme.colorScheme.copy(surface = panel)) { windowed() }
-    }
+    MiuixTheme(
+        colors =
+            MiuixTheme.colorScheme.copy(
+                surface = panel,
+                surfaceContainer = floatingCardColor(),
+            ),
+    ) { windowed() }
 }

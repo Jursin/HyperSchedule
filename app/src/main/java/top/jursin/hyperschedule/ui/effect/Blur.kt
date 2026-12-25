@@ -10,7 +10,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.node.DrawModifierNode
@@ -22,17 +21,13 @@ import top.jursin.hyperschedule.ui.component.LocalInsideFloatingWindow
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.BackdropEffectScope
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
-import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
-import top.yukonga.miuix.kmp.glass.glassShadow
 import top.yukonga.miuix.kmp.material.GlassColorBlendMode
 import top.yukonga.miuix.kmp.material.GlassColorLayer
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.material.GlassMaterial
 import top.yukonga.miuix.kmp.material.GlassMaterials
-import top.yukonga.miuix.kmp.material.GlassShadow
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.material.GlassStyle
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
@@ -57,34 +52,13 @@ fun rememberAppBlurBackdrop(enabled: Boolean): LayerBackdrop? {
     return rememberPageBackdrop(enabled, wallpaper)
 }
 
-/** 顶栏糊带的模糊半径（dp） */
-internal const val AppBarBandBlurRadius = 20f
-
-/** 顶栏糊带 */
-@Composable
-fun Modifier.appBarBand(
-    backdrop: Backdrop?,
-    enabled: Boolean = true,
-): Modifier {
-    if (backdrop == null) return this
-    val wallpaper = LocalWallpaper.current
-    return progressiveTextureBlur(
-        backdrop = backdrop,
-        shape = RectangleShape,
-        gradient = ProgressiveBlur.Top.copy(curve = 0.25f),
-        blurRadius = AppBarBandBlurRadius,
-        enabled = enabled,
-    ).then(RepaintElement(wallpaper?.bitmap, wallpaper?.glassEnabled == true))
-}
-
 /** 底栏、浮起面板等栏式玻璃面 */
 @Composable
 fun Modifier.navBarBlur(
     backdrop: Backdrop?,
     corner: CornerSize,
     blendColor: Color = MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.68f),
-    shadow: GlassShadow? = null,
-): Modifier = glass(backdrop, corner, blendColor, blurRadius = 6f, shadow = shadow, shading = false, noise = 0f)
+): Modifier = glass(backdrop, corner, blendColor, blurRadius = 6f)
 
 /** 卡片在壁纸上的底，没壁纸时不加 */
 @Composable
@@ -93,46 +67,40 @@ fun Modifier.cardSurface(corner: CornerSize): Modifier {
     return glass(backdrop, corner, MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f))
 }
 
-// shading 默认关闭：GLASS_SHADER 在部分设备编译失败会导致 Miuix 运行时崩溃
 @Composable
 private fun Modifier.glass(
     backdrop: Backdrop?,
     corner: CornerSize,
     blendColor: Color,
     blurRadius: Float = GlassBlurRadius,
-    shadow: GlassShadow? = null,
-    shading: Boolean = false,
-    noise: Float = GlassDefaults.NoiseCoefficient,
 ): Modifier {
     val rounded = remember(corner) { RoundedCornerShape(corner) }
     val shape = remember(corner) { GlassShape(corner, corner, corner, corner, smoothing = 0f) }
     val wallpaper = LocalWallpaper.current
     val repaint = RepaintElement(wallpaper?.bitmap, wallpaper?.glassEnabled == true)
     if (backdrop == null) {
-        return glassShadow(shape, shadow).background(blendColor, rounded).then(repaint)
+        return background(blendColor, rounded).then(repaint)
     }
     if (!isRuntimeShaderSupported()) {
         val shapeBlock = remember(rounded) { { rounded } }
         val effects: BackdropEffectScope.() -> Unit = remember(blurRadius) { { blur(blurRadius * density) } }
         val surface: DrawScope.() -> Unit = remember(blendColor) { { drawRect(blendColor) } }
-        return glassShadow(shape, shadow)
-            .drawBackdrop(
-                backdrop = backdrop,
-                shape = shapeBlock,
-                effects = effects,
-                onDrawSurface = surface,
-            ).then(repaint)
+        return drawBackdrop(
+            backdrop = backdrop,
+            shape = shapeBlock,
+            effects = effects,
+            onDrawSurface = surface,
+        ).then(repaint)
     }
     val material = glassTint(blendColor, blurRadius)
-    return glassShadow(shape, shadow)
-        .miuixGlass(
-            backdrop = backdrop,
-            shape = shape,
-            style = glassStyle(),
-            material = material,
-            noiseCoefficient = noise,
-            shading = shading,
-        ).then(repaint)
+    return miuixGlass(
+        backdrop = backdrop,
+        shape = shape,
+        style = glassStyle(),
+        material = material,
+        noiseCoefficient = GlassDefaults.NoiseCoefficient,
+        shading = false,
+    ).then(repaint)
 }
 
 @Composable
