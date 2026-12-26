@@ -119,7 +119,7 @@ data class ReminderSettings(
 
     companion object {
         val Default = ReminderSettings()
-        val PRE_MINUTE_OPTIONS = (0..30 step 5).toList()
+        val PRE_MINUTE_OPTIONS = (0..60 step 5).toList()
         val DND_MODE_LABELS
             get() = listOf(
                 L10n.get(R.string.dnd_total_silence),

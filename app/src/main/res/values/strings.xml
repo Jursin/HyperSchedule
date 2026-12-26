@@ -752,4 +752,10 @@
     <string name="apk_version_not_higher_arg_arg">APK version (%1$s) is not higher than the current version (%2$s)</string>
     <string name="apk_digest_failed">Failed to compute the APK digest</string>
     <string name="shizuku_unavailable">Shizuku service is unavailable</string>
+    <string name="exam_list">Exam list</string>
+    <string name="arg_days_left">%1$s days</string>
+    <string name="exam_today">Today</string>
+    <string name="no_exams">No exams</string>
+    <string name="arg_exams">%1$s exams</string>
+    <string name="arg_exams_arg_left">%1$s exams, %2$s left</string>
 </resources>

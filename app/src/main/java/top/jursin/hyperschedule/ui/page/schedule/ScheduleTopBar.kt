@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import top.jursin.hyperschedule.R
+import top.jursin.hyperschedule.theme.MenuIconSize
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
 import top.jursin.hyperschedule.ui.component.TopBarIconButton
 import top.jursin.hyperschedule.ui.component.TopBarLeadingLabel
@@ -33,9 +34,6 @@ import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import java.time.LocalDate
-
-/** 菜单收起时缩回按钮的那枚图标尺寸 */
-private val MenuIconSize = 24.dp
 
 /** 课表顶栏 */
 @Composable

@@ -2,6 +2,7 @@ package top.jursin.hyperschedule.ui.page.table
 
 import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.repository.PlanDetail
+import top.jursin.hyperschedule.schedule.DEFAULT_SECTION_TIMES
 import top.jursin.hyperschedule.schedule.SECTION_COUNT_RANGE
 import top.jursin.hyperschedule.schedule.SectionPeriod
 import top.jursin.hyperschedule.schedule.parseMinutes
@@ -34,8 +35,8 @@ internal data class PlanDraft(
 /** 编辑页的分组，同一时段的连续节次放一张卡 */
 internal data class SectionGroup(val period: SectionPeriod, val indices: List<Int>)
 
-/** 每节课时长，40..100 分钟，5 分钟一档 */
-internal val ClassDurationValues = (40..100 step 5).toList()
+/** 每节课时长 */
+internal val ClassDurationValues = (30..120 step 5).toList()
 
 /** 时段分隔未设置时的兜底时刻，保证节次卡片仍有归属 */
 internal const val DefaultMorningSplit = 12 * 60
@@ -58,7 +59,7 @@ internal fun classDurationIndex(minutes: Int): Int =
 
 internal fun buildDraft(detail: PlanDetail): PlanDraft {
     val plan = detail.plan
-    val count = detail.slots.size.takeIf { it > 0 }?.coerceIn(SECTION_COUNT_RANGE) ?: SECTION_COUNT_RANGE.first
+    val count = detail.slots.size.takeIf { it > 0 }?.coerceIn(SECTION_COUNT_RANGE) ?: DEFAULT_SECTION_TIMES.size
     val byNumber = detail.slots.associateBy { it.number }
     return PlanDraft(
         name = plan.name.orEmpty(),

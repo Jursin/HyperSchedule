@@ -196,7 +196,7 @@
     <string name="arg_courses_this_week">本周共%1$s节课</string>
     <string name="arg_courses_and_exams_this_week">本周共%1$s节课，%2$s门考试</string>
     <string name="arg_exams_this_week">本周共%1$s门考试</string>
-    <string name="no_classes_this_week">本周无课</string>
+    <string name="no_classes_this_week">本周无课程</string>
     <string name="about">关于</string>
     <string name="view_source_code">查看源代码</string>
     <string name="give_a_star_to_support_us">给个 Star 支持一下吧~</string>
@@ -751,4 +751,10 @@
     <string name="apk_version_not_higher_arg_arg">安装包版本（%1$s）不高于当前版本（%2$s）</string>
     <string name="apk_digest_failed">安装包摘要计算失败</string>
     <string name="shizuku_unavailable">Shizuku 服务不可用</string>
+    <string name="exam_list">考试列表</string>
+    <string name="arg_days_left">%1$s天</string>
+    <string name="exam_today">今天</string>
+    <string name="no_exams">暂无考试</string>
+    <string name="arg_exams">共%1$s门</string>
+    <string name="arg_exams_arg_left">共%1$s门，还剩%2$s门</string>
 </resources>

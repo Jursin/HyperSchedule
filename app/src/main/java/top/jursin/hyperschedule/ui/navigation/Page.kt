@@ -26,6 +26,9 @@ sealed class Page : NavKey {
     /** 课程全部周，week 为进入时浏览到的教学周，用于打开后定位 */
     @Serializable data class CourseDetail(val name: String, val week: Int) : Page()
 
+    /** 考试列表 */
+    @Serializable data object ExamList : Page()
+
     /** 课程管理，按课名聚合所有时段 */
     @Serializable data object CourseManage : Page()
 

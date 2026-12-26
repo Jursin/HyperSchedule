@@ -202,7 +202,7 @@ fun TodayCourseList(
 }
 
 @Composable
-private fun TodayCourseCard(content: @Composable () -> Unit) {
+internal fun TodayCourseCard(content: @Composable () -> Unit) {
     if (wallpaperVisible()) {
         Box(modifier = Modifier.fillMaxWidth().cardSurface(CornerSize(CardCornerRadius))) {
             content()
@@ -215,24 +215,28 @@ private fun TodayCourseCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun TodayCourseRow(
+internal fun TodayCourseRow(
     item: CourseWithWeeks,
     slotMap: Map<Int, TimeSlot>,
     pageDate: LocalDate,
     today: LocalDate,
-    now: LocalTime,
+    now: LocalTime = LocalTime.now(),
     style: TodayStyle,
-    mark: String?,
-    preClassMinutes: Int,
+    mark: String? = null,
+    preClassMinutes: Int = 0,
     onCourseClick: (Course) -> Unit,
     courseSource: @Composable (Course) -> Modifier,
+    statusOverride: String? = null,
+    showMark: Boolean = true,
+    showSectionBadge: Boolean = true,
+    showProgress: Boolean = true,
 ) {
     val course = item.course
     val startTime = startTimeOf(course, slotMap)
     val endTime = endTimeOf(course, slotMap)
     val startClock = startTime?.let(::parseTime)
     val endClock = endTime?.let(::parseTime)
-    val status = courseStatusTextOf(pageDate, today, now, startClock, endClock)
+    val status = statusOverride ?: courseStatusTextOf(pageDate, today, now, startClock, endClock)
     val dim: (Color) -> Color =
         if (status == StatusEnded) {
             { it.copy(alpha = 0.45f) }
@@ -242,12 +246,15 @@ private fun TodayCourseRow(
     val scheme = MiuixTheme.colorScheme
     val tint = rememberCourseColor(course)
     val info = remember(course, style) { infoFields(course, style) }
-    val section = if (course.isCustomTime) null else course.sectionLabel()
     val progress =
-        when {
-            pageDate != today || startClock == null -> null
-            status == StatusOngoing -> endClock?.let { ongoingProgress(now, startClock, it) }
-            else -> countdownProgress(now, startClock, preClassMinutes)
+        if (showProgress) {
+            when {
+                pageDate != today || startClock == null -> null
+                status == StatusOngoing -> endClock?.let { ongoingProgress(now, startClock, it) }
+                else -> countdownProgress(now, startClock, preClassMinutes)
+            }
+        } else {
+            null
         }
 
     Column(
@@ -300,7 +307,7 @@ private fun TodayCourseRow(
                                     .copyOnClick(L10n.get(R.string.course_name), course.name),
                         )
                         // 调休/考试角标，考试优先标「考」
-                        val rowMark = if (course.isExam) markExam() else mark
+                        val rowMark = if (showMark) (if (course.isExam) markExam() else mark) else null
                         if (rowMark != null) {
                             HolidayMarkBadge(
                                 mark = rowMark,
@@ -331,6 +338,7 @@ private fun TodayCourseRow(
             }
             Spacer(modifier = Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {
+                val section = if (showSectionBadge && !course.isCustomTime) course.sectionLabel() else null
                 if (section != null) {
                     SmallBadge(
                         text = section,

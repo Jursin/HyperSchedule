@@ -204,7 +204,14 @@ fun CourseWeeksPage(
             }
             if (weekGroups.isNotEmpty()) {
                 item {
-                    CenteredPill(text = L10n.get(R.string.arg_slots_arg_left, totalCount, leftCount))
+                    CenteredPill(
+                        text =
+                            if (leftCount > 0) {
+                                L10n.get(R.string.arg_slots_arg_left, totalCount, leftCount)
+                            } else {
+                                L10n.get(R.string.arg_slots_4, totalCount)
+                            },
+                    )
                 }
             }
         }

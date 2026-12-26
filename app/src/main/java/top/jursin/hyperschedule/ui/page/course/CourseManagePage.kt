@@ -46,7 +46,6 @@ import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
 import top.jursin.hyperschedule.ui.component.CenteredPill
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
 import top.jursin.hyperschedule.ui.component.GlassFab
-import top.jursin.hyperschedule.ui.component.HintText
 import top.jursin.hyperschedule.ui.component.SmallBadge
 import top.jursin.hyperschedule.ui.component.formatCredit
 import top.jursin.hyperschedule.ui.component.pageContentPadding
@@ -158,26 +157,14 @@ fun CourseManagePage(
         },
     ) { paddingValues ->
         if (groups.isEmpty()) {
-            Column(
+            CenteredPill(
+                text = L10n.get(R.string.no_courses),
                 modifier =
                     Modifier
                         .fillMaxSize()
                         .padding(top = paddingValues.calculateTopPadding())
                         .captureForBlur(blurBackdrop),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                HintText(
-                    text = L10n.get(R.string.no_courses),
-                    style = MiuixTheme.textStyles.headline1,
-                    fontWeight = FontWeight.Medium,
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                HintText(
-                    text = L10n.get(R.string.tap_the_bottom_right_button_to_a),
-                    style = MiuixTheme.textStyles.body2,
-                )
-            }
+            )
         } else {
             LazyVerticalStaggeredGrid(
                 columns = StaggeredGridCells.Fixed(2),

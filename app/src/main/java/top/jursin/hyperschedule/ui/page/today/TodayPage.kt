@@ -1,12 +1,16 @@
 package top.jursin.hyperschedule.ui.page.today
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -35,6 +39,7 @@ import top.jursin.hyperschedule.schedule.HolidayDay
 import top.jursin.hyperschedule.schedule.currentWeekOf
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.theme.ContainerTintAlpha
+import top.jursin.hyperschedule.theme.MenuIconSize
 import top.jursin.hyperschedule.theme.PageBottomInset
 import top.jursin.hyperschedule.theme.PageTextStart
 import top.jursin.hyperschedule.theme.sheetCardColor
@@ -72,13 +77,24 @@ import top.jursin.hyperschedule.ui.state.rememberDatePagerState
 import top.jursin.hyperschedule.ui.state.rememberHolidayPlan
 import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButtonDefaults
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassPopupAnchor
+import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import top.yukonga.miuix.kmp.glass.GlassTransformPopup
+import top.yukonga.miuix.kmp.glass.glassPopupAnchor
+import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
+import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Background
+import top.yukonga.miuix.kmp.icon.symbol.DoodlePen
 import top.yukonga.miuix.kmp.icon.symbol.JumpPrevious
+import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.time.LocalDate
 
@@ -98,12 +114,15 @@ fun TodayPage(
     onWallpaperBlurChange: (Int) -> Unit = {},
     onWallpaperBlurCommit: () -> Unit = {},
     onCourseClick: (name: String, week: Int) -> Unit = { _, _ -> },
+    onOpenExamList: () -> Unit = {},
 ) {
     val scrollBehavior = MiuixScrollBehavior()
     // 顶栏糊带采的是这一层内容，滚到栏下的课程要从这里取
     val blurBackdrop = rememberAppBlurBackdrop(appBlur)
     val scope = rememberCoroutineScope()
     val dateState = rememberDatePagerState()
+    val menuAnchor = rememberGlassPopupAnchor()
+    var menuOpen by remember { mutableStateOf(false) }
 
     val tableId = table?.tableId
     val slots = table?.slots.orEmpty()
@@ -153,11 +172,12 @@ fun TodayPage(
         }
     }
 
-    // 切到别的 Tab 或被二级页盖住时抽屉跟着收起
+    // 切到别的 Tab 或被二级页盖住时抽屉和菜单跟着收起
     LaunchedEffect(pageIsCurrent, pageCovered) {
         if (!pageIsCurrent || pageCovered) {
             appearanceVisible = false
             appearanceMounted = false
+            menuOpen = false
         }
     }
 
@@ -171,116 +191,127 @@ fun TodayPage(
         onClick = { scope.launch { dateState.backToToday() } },
     )
 
-    Scaffold(
-        // 壁纸铺在页面外的最底层，有壁纸时底色必须透明
-        containerColor = pageContainerColor(),
-        topBar = {
-            BlurredTopAppBar(
-                title = L10n.get(R.string.today_courses),
-                blurBackdrop = blurBackdrop,
-                scrollBehavior = scrollBehavior,
-                leading = { TopBarLeadingLabel(weekLabel) },
-                leadingStart = PageTextStart,
-                actions = {
-                    TopBarIconButton(
-                        onClick = {
-                            dateDraft = pageDate
-                            showJumpDialog = true
-                        },
-                        tooltip = L10n.get(R.string.jump_to_date),
-                    ) {
-                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.JumpPrevious), contentDescription = L10n.get(R.string.jump_to_date))
-                    }
-                    TopBarIconButton(
-                        onClick = {
-                            appearanceVisible = true
-                            appearanceMounted = true
-                        },
-                        modifier = Modifier.padding(start = 8.dp),
-                        tooltip = L10n.get(R.string.appearance_settings),
-                    ) {
-                        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Background), contentDescription = L10n.get(R.string.today_course_appearance))
-                    }
-                },
-                bottomContent = {
-                    DateTitleRow(date = pageDate, plan = pagePlan)
-                },
-                pinnedTitle = true,
-            )
-        },
-    ) { paddingValues ->
-        val topInset = paddingValues.calculateTopPadding()
-        // 采样点包住整个翻页容器，否则每页各自往同一层采样会采到被换走的邻页
-        BoxWithConstraints(modifier = Modifier.fillMaxSize().captureForBlur(blurBackdrop)) {
-            // 栏下真正露出来的内容区高度：空状态要正好铺满它
-            val contentHeight = (maxHeight - topInset - PageBottomInset).coerceAtLeast(0.dp)
-            DatePager(
-                dateState = dateState,
-                modifier = Modifier.fillMaxSize(),
-                // 底部导航切页动画期间禁用手势，避免和过渡动画互抢
-                userScrollEnabled = !tabNavigating,
-            ) { date ->
-                val week = startDate?.let { currentWeekOf(it, date) }
-                val day = date.dayOfWeek.value
-                // 这一天在放假/调休规则下的结论，补课时要看的可能是被调那一天的课（甚至别的周）
-                val dayPlan =
-                    remember(holidayPlan, week, day) {
-                        week?.let { holidayPlan.of(it, day) } ?: HolidayDay()
-                    }
-                // 没设开学日期就没有周次，课程查询直接跳过
-                val shownWeek = if (dayPlan.displayWeek > 0) dayPlan.displayWeek else week
-                val shownDay = dayPlan.dayOr(day)
-                val coursesFlow =
-                    remember(tableId, shownDay, shownWeek) {
-                        if (tableId == null || shownWeek == null) {
-                            flowOf(emptyList())
-                        } else {
-                            repository.coursesOfDay(tableId, shownDay, shownWeek)
-                        }
-                    }
-                val courses by coursesFlow.collectAsState(emptyList())
-                val mark = dayPlan.markOrNull()
-                // 假期仍显示考试时段
-                val visibleCourses = if (dayPlan.holiday) courses.filter { it.course.isExam } else courses
-                val emptyDay = visibleCourses.isEmpty()
-
-                PageScrollColumn(
-                    // 采样点在外层，每页不再各自录制
-                    blurBackdrop = null,
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            // 壁纸铺在页面外的最底层，有壁纸时底色必须透明
+            containerColor = pageContainerColor(),
+            topBar = {
+                BlurredTopAppBar(
+                    title = L10n.get(R.string.today_courses),
+                    blurBackdrop = blurBackdrop,
                     scrollBehavior = scrollBehavior,
-                    // 顶栏高度作为内容上内边距，内容才能滚到它下方
-                    topInset = topInset,
-                    topPadding = 0.dp,
-                    // 每页的滚动位置要互不影响，只有当前页决定顶栏按钮底色
-                    syncMaterial = date == dateState.date,
-                ) {
-                    if (!emptyDay) {
-                        TodayCourseList(
-                            courses = visibleCourses,
-                            slots = slots,
-                            pageDate = date,
-                            style = style,
-                            mark = if (dayPlan.holiday) null else mark,
-                            preClassMinutes = preClassMinutes,
-                            modifier = Modifier.padding(top = 8.dp),
-                            onCourseClick = { course -> shownWeek?.let { onCourseClick(course.name, it) } },
-                            courseSource = { course ->
-                                shownWeek?.let { Modifier.courseNavSource(Page.CourseDetail(course.name, it)) }
-                                    ?: Modifier
-                            },
-                        )
-                    } else {
-                        // 空状态也是滚动内容：能被拖动、钻到栏下被糊住；横屏文案更高时用 min 让它可滚
-                        EmptyCourseHint(
-                            isToday = date == dateState.today,
-                            isHoliday = dayPlan.holiday,
-                            noStartDate = startDate == null,
-                            modifier = Modifier.heightIn(min = contentHeight),
-                        )
+                    leading = { TopBarLeadingLabel(weekLabel) },
+                    leadingStart = PageTextStart,
+                    actions = {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TopBarIconButton(
+                                onClick = {
+                                    dateDraft = pageDate
+                                    showJumpDialog = true
+                                },
+                                tooltip = L10n.get(R.string.jump_to_date),
+                            ) {
+                                Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.JumpPrevious), contentDescription = L10n.get(R.string.jump_to_date))
+                            }
+                            TopBarIconButton(
+                                onClick = { menuOpen = true },
+                                modifier =
+                                    Modifier.glassPopupAnchor(
+                                        anchor = menuAnchor,
+                                        cornerRadius = IconButtonDefaults.MinWidth / 2f,
+                                        floating = true,
+                                    ),
+                                tooltip = L10n.get(R.string.more),
+                            ) {
+                                Icon(
+                                    painter = rememberSymbolPainter(MiuixIcons.Symbol.More),
+                                    contentDescription = L10n.get(R.string.more),
+                                    modifier = Modifier.size(MenuIconSize).glassPopupAnchorContent(menuAnchor),
+                                )
+                            }
+                        }
+                    },
+                    bottomContent = {
+                        DateTitleRow(date = pageDate, plan = pagePlan)
+                    },
+                    pinnedTitle = true,
+                )
+            },
+        ) { paddingValues ->
+            val topInset = paddingValues.calculateTopPadding()
+            BoxWithConstraints(modifier = Modifier.fillMaxSize().captureForBlur(blurBackdrop)) {
+                val contentHeight = (maxHeight - topInset - PageBottomInset).coerceAtLeast(0.dp)
+                DatePager(
+                    dateState = dateState,
+                    modifier = Modifier.fillMaxSize(),
+                    userScrollEnabled = !tabNavigating,
+                ) { date ->
+                    val week = startDate?.let { currentWeekOf(it, date) }
+                    val day = date.dayOfWeek.value
+                    val dayPlan =
+                        remember(holidayPlan, week, day) {
+                            week?.let { holidayPlan.of(it, day) } ?: HolidayDay()
+                        }
+                    val shownWeek = if (dayPlan.displayWeek > 0) dayPlan.displayWeek else week
+                    val shownDay = dayPlan.dayOr(day)
+                    val coursesFlow =
+                        remember(tableId, shownDay, shownWeek) {
+                            if (tableId == null || shownWeek == null) {
+                                flowOf(emptyList())
+                            } else {
+                                repository.coursesOfDay(tableId, shownDay, shownWeek)
+                            }
+                        }
+                    val courses by coursesFlow.collectAsState(emptyList())
+                    val mark = dayPlan.markOrNull()
+                    val visibleCourses = if (dayPlan.holiday) courses.filter { it.course.isExam } else courses
+                    val emptyDay = visibleCourses.isEmpty()
+
+                    PageScrollColumn(
+                        blurBackdrop = null,
+                        scrollBehavior = scrollBehavior,
+                        topInset = topInset,
+                        topPadding = 0.dp,
+                        syncMaterial = date == dateState.date,
+                    ) {
+                        if (!emptyDay) {
+                            TodayCourseList(
+                                courses = visibleCourses,
+                                slots = slots,
+                                pageDate = date,
+                                style = style,
+                                mark = if (dayPlan.holiday) null else mark,
+                                preClassMinutes = preClassMinutes,
+                                modifier = Modifier.padding(top = 8.dp),
+                                onCourseClick = { course -> shownWeek?.let { onCourseClick(course.name, it) } },
+                                courseSource = { course ->
+                                    shownWeek?.let { Modifier.courseNavSource(Page.CourseDetail(course.name, it)) }
+                                        ?: Modifier
+                                },
+                            )
+                        } else {
+                            EmptyCourseHint(
+                                isToday = date == dateState.today,
+                                isHoliday = dayPlan.holiday,
+                                noStartDate = startDate == null,
+                                modifier = Modifier.heightIn(min = contentHeight),
+                            )
+                        }
                     }
                 }
             }
         }
+        TodayTopBarMenu(
+            show = menuOpen,
+            onDismissRequest = { menuOpen = false },
+            anchor = menuAnchor,
+            blurBackdrop = blurBackdrop,
+            onAppearanceClick = {
+                appearanceVisible = true
+                appearanceMounted = true
+            },
+            onOpenExamList = onOpenExamList,
+        )
     }
 
     if (showJumpDialog) {
@@ -456,4 +487,46 @@ private fun StyleSwitch(
     onChange: (Boolean) -> Unit,
 ) {
     SwitchPreference(checked = checked, onCheckedChange = onChange, title = title)
+}
+
+@Composable
+private fun BoxScope.TodayTopBarMenu(
+    show: Boolean,
+    onDismissRequest: () -> Unit,
+    anchor: GlassPopupAnchor,
+    blurBackdrop: Backdrop?,
+    onAppearanceClick: () -> Unit,
+    onOpenExamList: () -> Unit,
+) {
+    GlassTransformPopup(
+        show = show,
+        onDismissRequest = onDismissRequest,
+        anchor = anchor,
+        backdrop = blurBackdrop,
+        anchorContent = {
+            Icon(
+                painter = rememberSymbolPainter(MiuixIcons.Symbol.More),
+                contentDescription = null,
+                modifier = Modifier.size(MenuIconSize),
+            )
+        },
+    ) {
+        GlassPopupItem(
+            text = L10n.get(R.string.appearance_settings),
+            icon = MiuixIcons.Symbol.Background.toImageVector(),
+            onClick = {
+                onDismissRequest()
+                onAppearanceClick()
+            },
+        )
+        GlassPopupItem(
+            text = L10n.get(R.string.exam_list),
+            icon = MiuixIcons.Symbol.DoodlePen.toImageVector(),
+            modifier = Modifier.courseNavSource(Page.ExamList),
+            onClick = {
+                onDismissRequest()
+                onOpenExamList()
+            },
+        )
+    }
 }

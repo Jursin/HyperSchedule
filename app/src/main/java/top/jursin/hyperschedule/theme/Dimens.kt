@@ -68,3 +68,6 @@ val TimeLabelFontSize = 10.sp
 val BadgeCorner = 6.dp
 val BadgeHorizontalPadding = 6.dp
 val BadgeVerticalPadding = 2.dp
+
+/** 菜单收起时缩回按钮的图标尺寸 */
+val MenuIconSize = 24.dp

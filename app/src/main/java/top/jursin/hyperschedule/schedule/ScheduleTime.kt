@@ -10,7 +10,7 @@ const val DEFAULT_TOTAL_WEEKS = 20
 
 const val MAX_TOTAL_WEEKS = 60
 
-val SECTION_COUNT_RANGE = 6..20
+val SECTION_COUNT_RANGE = 1..20
 
 enum class SectionPeriod { MORNING, AFTERNOON, EVENING }
 

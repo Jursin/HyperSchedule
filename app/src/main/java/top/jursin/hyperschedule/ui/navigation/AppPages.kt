@@ -18,6 +18,7 @@ import top.jursin.hyperschedule.ui.page.course.CourseEditPage
 import top.jursin.hyperschedule.ui.page.course.CourseManagePage
 import top.jursin.hyperschedule.ui.page.course.CourseReminderPage
 import top.jursin.hyperschedule.ui.page.course.CourseWeeksPage
+import top.jursin.hyperschedule.ui.page.exam.ExamListPage
 import top.jursin.hyperschedule.ui.page.schedule.SchedulePage
 import top.jursin.hyperschedule.ui.page.settings.AboutPage
 import top.jursin.hyperschedule.ui.page.settings.BackupPage
@@ -83,6 +84,7 @@ internal fun HomeTabContent(
                 onWallpaperBlurChange = previewWallpaperBlur,
                 onWallpaperBlurCommit = commitSettings,
                 onCourseClick = { name, week -> navigate(Page.CourseDetail(name, week)) },
+                onOpenExamList = { navigate(Page.ExamList) },
             )
         1 ->
             SchedulePage(
@@ -184,6 +186,15 @@ internal fun SecondaryPage(
                 courses = allCourses,
                 holidayRepository = graph.holiday,
                 appBlur = settings.blur,
+                onBack = onBack,
+            )
+        is Page.ExamList ->
+            ExamListPage(
+                table = table,
+                allCourses = allCourses,
+                style = settings.todayStyle,
+                appBlur = settings.blur,
+                onCourseClick = { course -> navigate(Page.CourseEdit(course.name, focusId = course.id)) },
                 onBack = onBack,
             )
         is Page.CourseManage ->

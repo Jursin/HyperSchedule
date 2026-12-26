@@ -369,6 +369,11 @@ fun MainScaffold(
                         secondaryPage(key)
                     }
                 }
+                entry<Page.ExamList>(transition = expansionTransition) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                        secondaryPage(Page.ExamList)
+                    }
+                }
                 entry<Page.CourseManage>(transition = expansionTransition) {
                     SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
                         secondaryPage(Page.CourseManage)
