@@ -302,7 +302,7 @@
     <string name="not_measured">未測速</string>
     <string name="downloading_update">正在下載更新</string>
     <string name="stop_download">停止下載</string>
-    <string name="downloaded_arg">已下載%1$s%</string>
+    <string name="downloaded_arg">已下載%1$s%%</string>
     <string name="no_changelog_provided_for_this_v">該版本未提供更新日誌</string>
     <string name="saving">正在保存…</string>
     <string name="cannot_read_this_image">無法讀取這張圖片</string>

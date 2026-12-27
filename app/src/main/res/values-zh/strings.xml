@@ -316,7 +316,7 @@
     <string name="new_version_available">检测到新版本</string>
     <string name="downloading_update">正在下载更新</string>
     <string name="stop_download">停止下载</string>
-    <string name="downloaded_arg">已下载%1$s%</string>
+    <string name="downloaded_arg">已下载%1$s%%</string>
     <string name="no_changelog_provided_for_this_v">该版本未提供更新日志</string>
     <string name="saving">正在保存…</string>
     <string name="cannot_read_this_image">无法读取这张图片</string>

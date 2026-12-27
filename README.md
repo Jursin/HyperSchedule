@@ -35,7 +35,7 @@ HyperSchedule 是一个使用了 [Miuix](https://github.com/compose-miuix-ui/miu
   - 支持课前提醒、课中提醒，显示上课、下课倒计时
   - 支持上课自动开启静音/勿扰，下课自动恢复
   - 支持实时动态通知（Android 16+）
-  - 支持提升为小米超级岛（HyperOS 3+，需 Shevery 或 Shizuku 授权）
+  - 支持提升为小米超级岛（HyperOS 3+，需 Shizuku 或 Shevery 授权）
 - **备份与恢复：**
   - 支持备份到本地目录、WebDAV 或 S3 兼容对象存储（AWS S3、Cloudflare R2、MinIO 等）
   - 可设置启动时自动备份、备份保留数量
@@ -57,8 +57,8 @@ HyperSchedule 是一个使用了 [Miuix](https://github.com/compose-miuix-ui/miu
   - 支持启动时检查更新
   - 内置 GitHub 镜像源并支持自定义
 - **安卓小部件：**
-  - 今日课程 4×2 小部件
-- 多语言（简体中文、繁體中文、English）
+  - 今日课程 4×2、2×1 小部件
+- **多语言：** 简体中文、繁體中文（台湾、香港）、English
 
 ## 📦 构建
 

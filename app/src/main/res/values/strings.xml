@@ -317,7 +317,7 @@
     <string name="new_version_available">New version available</string>
     <string name="downloading_update">Downloading update</string>
     <string name="stop_download">Stop download</string>
-    <string name="downloaded_arg">Downloaded %1$s%</string>
+    <string name="downloaded_arg">Downloaded %1$s%%</string>
     <string name="no_changelog_provided_for_this_v">No changelog provided for this version</string>
     <string name="saving">Saving…</string>
     <string name="cannot_read_this_image">Cannot read this image</string>
