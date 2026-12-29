@@ -368,7 +368,6 @@ fun CourseEditPage(
                 color = customColor,
                 onColorChanged = { customColor = it },
                 cornerRadius = 20.dp,
-                indicatorRadius = 12.dp,
             )
         }
     }

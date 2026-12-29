@@ -75,7 +75,7 @@ private fun Modifier.glass(
     blurRadius: Float = GlassBlurRadius,
 ): Modifier {
     val rounded = remember(corner) { RoundedCornerShape(corner) }
-    val shape = remember(corner) { GlassShape(corner, corner, corner, corner, smoothing = 0f) }
+    val shape = remember(corner) { GlassShape(corner, corner, corner, corner, extension = 1f) }
     val wallpaper = LocalWallpaper.current
     val repaint = RepaintElement(wallpaper?.bitmap, wallpaper?.glassEnabled == true)
     if (backdrop == null) {
