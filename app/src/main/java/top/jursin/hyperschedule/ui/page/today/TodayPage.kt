@@ -91,7 +91,7 @@ import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Background
 import top.yukonga.miuix.kmp.icon.symbol.DoodlePen
-import top.yukonga.miuix.kmp.icon.symbol.JumpPrevious
+import top.yukonga.miuix.kmp.icon.symbol.JumpNext
 import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.symbol.toImageVector
@@ -211,7 +211,7 @@ fun TodayPage(
                                 },
                                 tooltip = L10n.get(R.string.jump_to_date),
                             ) {
-                                Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.JumpPrevious), contentDescription = L10n.get(R.string.jump_to_date))
+                                Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.JumpNext), contentDescription = L10n.get(R.string.jump_to_date))
                             }
                             TopBarIconButton(
                                 onClick = { menuOpen = true },

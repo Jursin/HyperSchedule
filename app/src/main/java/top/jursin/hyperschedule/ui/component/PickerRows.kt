@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.ui.util.L10n
 import top.jursin.hyperschedule.ui.util.LocalAppLocale
+import top.yukonga.miuix.kmp.basic.NumberPicker
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.time.Month
@@ -38,12 +39,16 @@ fun NumberWheelRow(
     onValueChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    WheelPicker(
+    NumberPicker(
         value = value,
-        range = range,
-        label = label,
         onValueChange = onValueChange,
+        range = range,
         modifier = modifier,
+        label = label,
+        visibleItemCount = 3,
+        wrapAround = true,
+        textStyle = MiuixTheme.textStyles.title2,
+        itemHeight = 60.dp,
     )
 }
 

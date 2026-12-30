@@ -29,7 +29,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Background
 import top.yukonga.miuix.kmp.icon.symbol.ConvertFile
 import top.yukonga.miuix.kmp.icon.symbol.GridView
-import top.yukonga.miuix.kmp.icon.symbol.JumpPrevious
+import top.yukonga.miuix.kmp.icon.symbol.JumpNext
 import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.symbol.toImageVector
@@ -72,7 +72,7 @@ internal fun ScheduleTopBar(
                     enabled = startDate != null,
                     tooltip = L10n.get(R.string.jump_to_week),
                 ) {
-                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.JumpPrevious), contentDescription = L10n.get(R.string.jump_to_week))
+                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.JumpNext), contentDescription = L10n.get(R.string.jump_to_week))
                 }
                 TopBarIconButton(
                     onClick = { onMenuOpenChange(true) },

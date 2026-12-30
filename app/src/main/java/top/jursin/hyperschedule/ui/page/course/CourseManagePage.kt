@@ -72,7 +72,7 @@ import top.yukonga.miuix.kmp.glass.GlassActionBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
-import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Close
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
@@ -131,7 +131,7 @@ fun CourseManagePage(
                 alternateNavigationIcon = {
                     TopBarIconButton(onClick = { selected = emptySet() }) {
                         Icon(
-                            painter = rememberSymbolPainter(MiuixIcons.Symbol.Close1),
+                            painter = rememberSymbolPainter(MiuixIcons.Symbol.Close),
                             contentDescription = L10n.get(R.string.cancel_selection),
                         )
                     }

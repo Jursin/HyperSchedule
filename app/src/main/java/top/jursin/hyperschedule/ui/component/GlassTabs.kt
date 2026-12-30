@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import top.jursin.hyperschedule.theme.isDarkTheme
 import top.jursin.hyperschedule.ui.effect.LocalPageGlassBackdrop
 import top.jursin.hyperschedule.ui.effect.LocalWallpaper
 import top.jursin.hyperschedule.ui.effect.captureForBlur
@@ -17,10 +15,8 @@ import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassScrollableTabRow
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
-import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRowDefaults
 import top.yukonga.miuix.kmp.glass.GlassTabRow
 import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
-import top.yukonga.miuix.kmp.material.GlassMaterials
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -44,19 +40,10 @@ internal fun JoinedGlassTabs(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     backdrop: Backdrop? = null,
-    inTopBar: Boolean = false,
 ) {
     if (tabs.isEmpty()) return
     val wallpaper = LocalWallpaper.current?.glassBackdrop
     val materialStyle = glassStyle()
-    // 顶栏内会和 header 的 underlay 合并；总层数超过 3 会命中 Adreno 830 上会崩的六层 shader
-    val tabMaterial =
-        if (inTopBar) {
-            val base = GlassMaterials.puredThinGlass(isDarkTheme())
-            remember(base) { base.copy(second = null, third = null) }
-        } else {
-            GlassSegmentedTabRowDefaults.material()
-        }
     // 关掉模糊就没有玻璃可采，交给内置的描边 Tab
     val blurOn = wallpaper != null || LocalPageGlassBackdrop.current != null
     when {
@@ -67,7 +54,6 @@ internal fun JoinedGlassTabs(
                 onSelect = onSelect,
                 backdrop = backdrop,
                 style = materialStyle,
-                material = tabMaterial,
                 modifier = modifier.fillMaxWidth(),
             )
         wallpaper != null ->
@@ -77,7 +63,6 @@ internal fun JoinedGlassTabs(
                 onSelect = onSelect,
                 backdrop = wallpaper,
                 style = materialStyle,
-                material = tabMaterial,
                 modifier = modifier.fillMaxWidth(),
             )
         blurOn ->
@@ -88,7 +73,6 @@ internal fun JoinedGlassTabs(
                     onSelect = onSelect,
                     backdrop = layer,
                     style = materialStyle,
-                    material = tabMaterial,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

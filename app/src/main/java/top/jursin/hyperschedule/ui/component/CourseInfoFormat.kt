@@ -26,9 +26,9 @@ import top.jursin.hyperschedule.ui.util.LocalAppLocale
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Clock
 import top.yukonga.miuix.kmp.icon.symbol.Contacts
 import top.yukonga.miuix.kmp.icon.symbol.File
-import top.yukonga.miuix.kmp.icon.symbol.Waiting
 import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -55,7 +55,7 @@ internal data class InfoField(val icon: String, val value: String)
 @Composable
 private fun infoIconVector(id: String): ImageVector = when (id) {
     InfoIconId.WEEKS -> MiuixIcons.Symbol.Years.toImageVector()
-    InfoIconId.SECTION -> MiuixIcons.Symbol.Waiting.toImageVector()
+    InfoIconId.SECTION -> MiuixIcons.Symbol.Clock.toImageVector()
     InfoIconId.POSITION -> ImageVector.vectorResource(R.drawable.ic_location_on)
     InfoIconId.TEACHER -> MiuixIcons.Symbol.Contacts.toImageVector()
     InfoIconId.CREDIT -> ImageVector.vectorResource(R.drawable.ic_award_star)

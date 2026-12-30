@@ -50,11 +50,11 @@ import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Clock
 import top.yukonga.miuix.kmp.icon.symbol.Contacts
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.DoodlePen
 import top.yukonga.miuix.kmp.icon.symbol.File
-import top.yukonga.miuix.kmp.icon.symbol.Waiting
 import top.yukonga.miuix.kmp.icon.symbol.Weeks
 import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.symbol.toImageVector
@@ -92,7 +92,7 @@ internal fun GroupCard(
                 InfoRow(icon = MiuixIcons.Symbol.Weeks.toImageVector(), label = L10n.get(if (group.isExam) R.string.exam_weekdays else R.string.class_weekdays), iconSize = InfoIconSize, onClick = onPickDay) {
                     ValueText(fullDayLabel(group.day))
                 }
-                InfoRow(icon = MiuixIcons.Symbol.Waiting.toImageVector(), label = L10n.get(if (group.isExam) R.string.exam_time else R.string.class_time), iconSize = InfoIconSize, onClick = onPickTime) {
+                InfoRow(icon = MiuixIcons.Symbol.Clock.toImageVector(), label = L10n.get(if (group.isExam) R.string.exam_time else R.string.class_time), iconSize = InfoIconSize, onClick = onPickTime) {
                     val text = timeText(group)
                     if (text.isEmpty()) ValueText(L10n.get(R.string.required), placeholder = true) else ValueText(text)
                 }

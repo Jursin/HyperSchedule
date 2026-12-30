@@ -83,7 +83,7 @@ import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.glass.glassSearchBarTransition
 import top.yukonga.miuix.kmp.glass.rememberGlassSearchBarAlpha
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Close
 import top.yukonga.miuix.kmp.icon.symbol.Favorites
 import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.icon.symbol.Refresh
@@ -441,7 +441,7 @@ fun EduImportPage(
             scrollMaterialThreshold = GlassSearchOverlayDefaults.VerticalPadding * 2 + 12.dp,
             label = L10n.get(R.string.search_school_or_educational_sys),
             searchIcon = MiuixIcons.Symbol.Search.toImageVector(),
-            closeIcon = MiuixIcons.Symbol.Close1.toImageVector(),
+            closeIcon = MiuixIcons.Symbol.Close.toImageVector(),
             scrollOffset = {
                 when {
                     searchListState.layoutInfo.totalItemsCount == 0 -> 0f
