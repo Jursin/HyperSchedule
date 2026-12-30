@@ -2,17 +2,19 @@ package top.jursin.hyperschedule.ui.page.course
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
@@ -22,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -29,24 +32,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.CourseTintAlpha
+import top.jursin.hyperschedule.theme.LocalMonetCourseColors
 import top.jursin.hyperschedule.theme.PageBottomInset
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.theme.rememberCourseColor
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
 import top.jursin.hyperschedule.ui.component.CenteredPill
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
+import top.jursin.hyperschedule.ui.component.CourseInfoFields
 import top.jursin.hyperschedule.ui.component.GlassFab
-import top.jursin.hyperschedule.ui.component.SmallBadge
+import top.jursin.hyperschedule.ui.component.InfoField
+import top.jursin.hyperschedule.ui.component.InfoIconId
 import top.jursin.hyperschedule.ui.component.TopBarIconButton
 import top.jursin.hyperschedule.ui.component.formatCredit
 import top.jursin.hyperschedule.ui.component.pageContentPadding
@@ -68,13 +73,13 @@ import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Close1
-import top.yukonga.miuix.kmp.icon.symbol.Contacts
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import top.yukonga.miuix.kmp.utils.SinkFeedback
+import top.yukonga.miuix.kmp.utils.pressable
 import java.text.Collator
 import java.util.Locale
 
@@ -113,6 +118,7 @@ fun CourseManagePage(
 
     // 多选时返回键先退出多选
     BackHandler(enabled = selecting) { selected = emptySet() }
+    var actionBarHeight by remember { mutableIntStateOf(0) }
 
     Scaffold(
         topBar = {
@@ -137,12 +143,13 @@ fun CourseManagePage(
                 items = listOf(GlassNavigationItem(MiuixIcons.Symbol.Delete.toImageVector(), label = L10n.get(R.string.delete))),
                 onAction = { deleteConfirm = true },
                 backdrop = blurBackdrop,
+                modifier = Modifier.onSizeChanged { actionBarHeight = it.height },
                 visible = selecting,
                 style = glassStyle(),
             )
         },
         floatingActionButton = {
-            if (!selecting) {
+            if (!selecting && actionBarHeight == 0) {
                 CompositionLocalProvider(LocalFabBackdrop provides blurBackdrop) {
                     GlassFab(
                         onClick = onAddCourse,
@@ -228,51 +235,77 @@ private fun CourseManageCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val sinkFeedback = remember { SinkFeedback() }
     Box(modifier = Modifier.fillMaxWidth()) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             cornerRadius = CardCornerRadius,
-            insideMargin = PaddingValues(14.dp),
             colors = CardDefaults.defaultColors(color = color.copy(alpha = CourseTintAlpha)),
-            pressFeedbackType = PressFeedbackType.Sink,
-            onClick = onClick,
-            onLongPress = onLongClick,
         ) {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(width = 3.dp, height = 16.dp)
-                                .clip(RoundedCornerShape(1.5.dp))
-                                .background(color),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = name,
-                        style = MiuixTheme.textStyles.body1,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        color = MiuixTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (slotCount > 1) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        SmallBadge(
-                            text = L10n.get(R.string.arg_slots, slotCount),
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            containerColor = color.copy(alpha = CourseTintAlpha),
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .pressable(interactionSource = interactionSource, indication = sinkFeedback, delay = null)
+                        .combinedClickable(
+                            interactionSource = interactionSource,
+                            indication = null,
+                            onClick = onClick,
+                            onLongClick = onLongClick,
+                        ),
+            ) {
+                Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
+                    Row(
+                        modifier = Modifier.height(IntrinsicSize.Min),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .width(3.dp)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(1.5.dp))
+                                    .background(color),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = name,
+                            style = MiuixTheme.textStyles.body1,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            color = MiuixTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
                         )
                     }
+                    val fields =
+                        buildList {
+                            if (teacher.isNotBlank()) add(InfoField(InfoIconId.TEACHER, L10n.get(R.string.teacher), teacher))
+                            if (credit != null) {
+                                add(InfoField(InfoIconId.CREDIT, L10n.get(R.string.credits), L10n.get(R.string.arg_credits, formatCredit(credit))))
+                            }
+                        }
+                    if (fields.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        CourseInfoFields(fields = fields)
+                    }
                 }
-                if (teacher.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    MetaRow(icon = MiuixIcons.Symbol.Contacts.toImageVector(), text = teacher, iconSize = 16.dp)
-                }
-                if (credit != null) {
-                    Spacer(modifier = Modifier.height(if (teacher.isNotBlank()) 4.dp else 10.dp))
-                    MetaRow(icon = ImageVector.vectorResource(R.drawable.ic_award_star), text = L10n.get(R.string.arg_credits, formatCredit(credit)))
+                if (slotCount > 1) {
+                    Text(
+                        text = slotCount.toString(),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = if (LocalMonetCourseColors.current) color else Color.White,
+                        maxLines = 1,
+                        modifier =
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(top = 14.dp, end = 14.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(color.copy(alpha = 0.32f))
+                                .padding(horizontal = 5.dp, vertical = 1.5.dp),
+                    )
                 }
             }
         }
@@ -285,27 +318,5 @@ private fun CourseManageCard(
                         .squircleBorder(width = 2.dp, color = color, cornerRadius = CardCornerRadius),
             )
         }
-    }
-}
-
-/** 教师/学分这类次要信息，小图标给出语义锚点，超长一律单行省略 */
-@Composable
-private fun MetaRow(icon: ImageVector, text: String, iconSize: Dp = 14.dp) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(iconSize),
-            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-            text = text,
-            style = MiuixTheme.textStyles.footnote1,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-            modifier = Modifier.weight(1f),
-        )
     }
 }
