@@ -38,7 +38,6 @@ import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
 import top.jursin.hyperschedule.ui.component.InfoField
 import top.jursin.hyperschedule.ui.component.InfoIconId
 import top.jursin.hyperschedule.ui.component.SheetScaffold
-import top.jursin.hyperschedule.ui.component.copyOnClick
 import top.jursin.hyperschedule.ui.component.formatWeeks
 import top.jursin.hyperschedule.ui.component.infoFields
 import top.jursin.hyperschedule.ui.component.markExam
@@ -158,10 +157,7 @@ private fun CourseDetailCard(item: CourseDetailItem, mark: String?, onEdit: () -
                         style = MiuixTheme.textStyles.headline1,
                         fontWeight = FontWeight.Medium,
                         color = MiuixTheme.colorScheme.onSurface,
-                        modifier =
-                            Modifier
-                                .weight(1f, fill = false)
-                                .copyOnClick(L10n.get(R.string.course_name), course.name),
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     val rowMark = if (course.isExam) markExam() else mark
                     if (rowMark != null && item.activeInWeek) {
@@ -176,8 +172,8 @@ private fun CourseDetailCard(item: CourseDetailItem, mark: String?, onEdit: () -
                 }
                 val info =
                     buildList {
-                        add(InfoField(InfoIconId.WEEKS, L10n.get(R.string.weeks), formatWeeks(item.weeks)))
-                        add(InfoField(InfoIconId.SECTION, L10n.get(R.string.slots), course.sectionLabel()))
+                        add(InfoField(InfoIconId.WEEKS, formatWeeks(item.weeks)))
+                        add(InfoField(InfoIconId.SECTION, course.sectionLabel()))
                         addAll(course.infoFields())
                     }
                 Spacer(modifier = Modifier.height(4.dp))

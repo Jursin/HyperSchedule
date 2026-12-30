@@ -18,8 +18,6 @@
     <string name="calendar_permission_not_granted">未授予日曆權限</string>
     <string name="sync_to_system_calendar">同步到系統日曆</string>
     <string name="sync">同步</string>
-    <string name="copied_arg">已複製%1$s</string>
-    <string name="copy_arg">複製%1$s</string>
     <string name="custom_time">自定義時間</string>
     <string name="no_slot_set">未設定節次</string>
     <string name="slot_arg">第%1$s節</string>
@@ -145,7 +143,6 @@
     <string name="authorized">已授權</string>
     <string name="not_authorized">未授權</string>
     <string name="arg_slots_arg_left">共%1$s節，還剩%2$s節</string>
-    <string name="date_and_slots">日期與節次</string>
     <string name="edit_course">編輯課程</string>
     <string name="delete_slot">刪除時段</string>
     <string name="course_details">課程詳情</string>

@@ -19,8 +19,6 @@
     <string name="sync_to_system_calendar">同步到系统日历</string>
     <string name="write_timetable_to_system_calend">将课表写入到系统日历，重复同步会覆盖上一次的数据。</string>
     <string name="sync">同步</string>
-    <string name="copied_arg">已复制%1$s</string>
-    <string name="copy_arg">复制%1$s</string>
     <string name="custom_time">自定义时间</string>
     <string name="no_slot_set">未设置节次</string>
     <string name="slot_arg">第%1$s节</string>
@@ -149,7 +147,6 @@
     <string name="not_authorized">未授权</string>
     <string name="no_week_data">暂无周次数据</string>
     <string name="arg_slots_arg_left">共%1$s节，还剩%2$s节</string>
-    <string name="date_and_slots">日期与节次</string>
     <string name="edit_course">编辑课程</string>
     <string name="delete_slot">删除时段</string>
     <string name="course_details">课程详情</string>

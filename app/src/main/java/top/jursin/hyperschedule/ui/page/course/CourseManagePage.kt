@@ -281,9 +281,9 @@ private fun CourseManageCard(
                     }
                     val fields =
                         buildList {
-                            if (teacher.isNotBlank()) add(InfoField(InfoIconId.TEACHER, L10n.get(R.string.teacher), teacher))
+                            if (teacher.isNotBlank()) add(InfoField(InfoIconId.TEACHER, teacher))
                             if (credit != null) {
-                                add(InfoField(InfoIconId.CREDIT, L10n.get(R.string.credits), L10n.get(R.string.arg_credits, formatCredit(credit))))
+                                add(InfoField(InfoIconId.CREDIT, L10n.get(R.string.arg_credits, formatCredit(credit))))
                             }
                         }
                     if (fields.isNotEmpty()) {

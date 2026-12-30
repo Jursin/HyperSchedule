@@ -42,7 +42,6 @@ import top.jursin.hyperschedule.ui.component.HintText
 import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
 import top.jursin.hyperschedule.ui.component.SmallBadge
 import top.jursin.hyperschedule.ui.component.collapseTopBarAfterJump
-import top.jursin.hyperschedule.ui.component.copyOnClick
 import top.jursin.hyperschedule.ui.component.dayLabel
 import top.jursin.hyperschedule.ui.component.endTimeOf
 import top.jursin.hyperschedule.ui.component.infoFields
@@ -266,10 +265,7 @@ private fun WeekRow(course: Course, date: LocalDate?, slotMap: Map<Int, TimeSlot
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     // 太长时省略，避免挤走角标
-                    modifier =
-                        Modifier
-                            .weight(1f, fill = false)
-                            .copyOnClick(L10n.get(R.string.date_and_slots), header),
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 val rowMark = if (course.isExam) markExam() else mark
                 if (rowMark != null) {
@@ -301,7 +297,6 @@ private fun WeekRow(course: Course, date: LocalDate?, slotMap: Map<Int, TimeSlot
                         text = timeRange,
                         style = MiuixTheme.textStyles.body1,
                         color = MiuixTheme.colorScheme.primary,
-                        modifier = Modifier.copyOnClick(L10n.get(R.string.class_time), timeRange),
                     )
                 }
             }

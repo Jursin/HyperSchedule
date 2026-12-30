@@ -20,8 +20,6 @@
     <string name="sync_to_system_calendar">Sync to system calendar</string>
     <string name="write_timetable_to_system_calend">Write the schedule to your system calendar. Re-syncing overwrites the previous data.</string>
     <string name="sync">Sync</string>
-    <string name="copied_arg">Copied %1$s</string>
-    <string name="copy_arg">Copy %1$s</string>
     <string name="custom_time">Custom time</string>
     <string name="no_slot_set">No slot set</string>
     <string name="slot_arg">Slot %1$s</string>
@@ -150,7 +148,6 @@
     <string name="not_authorized">Not authorized</string>
     <string name="no_week_data">No week data</string>
     <string name="arg_slots_arg_left">%1$s slots, %2$s left</string>
-    <string name="date_and_slots">Date and slots</string>
     <string name="edit_course">Edit course</string>
     <string name="delete_slot">Delete slot</string>
     <string name="course_details">Course details</string>

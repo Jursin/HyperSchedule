@@ -1,23 +1,16 @@
 package top.jursin.hyperschedule.ui.component
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,7 +49,7 @@ internal object InfoIconId {
 }
 
 /** 信息行的一枚字段 */
-internal data class InfoField(val icon: String, val alt: String, val value: String)
+internal data class InfoField(val icon: String, val value: String)
 
 /** 字段图标，未知 id 退回文件图标 */
 @Composable
@@ -69,22 +62,7 @@ private fun infoIconVector(id: String): ImageVector = when (id) {
     else -> MiuixIcons.Symbol.File.toImageVector()
 }
 
-/** 复制文本并弹提示；primaryClip 属性只读，只能调 setter 方法 */
-@Suppress("KotlinPropertyAccess", "UsePropertyAccessSyntax")
-private fun Context.copyToClipboard(alt: String, value: String) {
-    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(alt, value))
-    toast(L10n.get(R.string.copied_arg, alt))
-}
-
-/** 点击复制该段文字 */
-@Composable
-internal fun Modifier.copyOnClick(alt: String, value: String): Modifier {
-    val context = LocalContext.current
-    return clip(RoundedCornerShape(4.dp))
-        .clickable(onClickLabel = L10n.get(R.string.copy_arg, alt)) { context.copyToClipboard(alt, value) }
-}
-
-/** 课程信息行，字段各自可点，点完复制该字段的值 */
+/** 课程信息行，字段自动换行 */
 @Composable
 internal fun CourseInfoFields(
     fields: List<InfoField>,
@@ -99,10 +77,7 @@ internal fun CourseInfoFields(
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         fields.forEach { field ->
-            Row(
-                modifier = Modifier.copyOnClick(field.alt, field.value),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 val isMaterial = field.icon == InfoIconId.POSITION || field.icon == InfoIconId.CREDIT
                 Icon(
                     imageVector = infoIconVector(field.icon),
@@ -180,10 +155,10 @@ internal fun Course.placeTeacherCredit(
     showCredit: Boolean = true,
 ): List<InfoField> =
     buildList {
-        if (showPosition && position.isNotBlank()) add(InfoField(InfoIconId.POSITION, L10n.get(R.string.location), position))
-        if (showTeacher && teacher.isNotBlank()) add(InfoField(InfoIconId.TEACHER, L10n.get(R.string.teacher), teacher))
+        if (showPosition && position.isNotBlank()) add(InfoField(InfoIconId.POSITION, position))
+        if (showTeacher && teacher.isNotBlank()) add(InfoField(InfoIconId.TEACHER, teacher))
         credit?.takeIf { showCredit }?.let {
-            add(InfoField(InfoIconId.CREDIT, L10n.get(R.string.credits), L10n.get(R.string.arg_credits, formatCredit(it))))
+            add(InfoField(InfoIconId.CREDIT, L10n.get(R.string.arg_credits, formatCredit(it))))
         }
     }
 
@@ -197,7 +172,7 @@ internal fun Course.infoFields(
     buildList {
         addAll(placeTeacherCredit(showPosition, showTeacher, showCredit))
         if (showRemark) {
-            remark?.takeIf { it.isNotBlank() }?.let { add(InfoField(InfoIconId.REMARK, L10n.get(R.string.remarks), it)) }
+            remark?.takeIf { it.isNotBlank() }?.let { add(InfoField(InfoIconId.REMARK, it)) }
         }
     }
 

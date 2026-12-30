@@ -43,7 +43,6 @@ import top.jursin.hyperschedule.ui.component.HolidayMarkBadge
 import top.jursin.hyperschedule.ui.component.InfoField
 import top.jursin.hyperschedule.ui.component.SectionPill
 import top.jursin.hyperschedule.ui.component.SmallBadge
-import top.jursin.hyperschedule.ui.component.copyOnClick
 import top.jursin.hyperschedule.ui.component.endTimeOf
 import top.jursin.hyperschedule.ui.component.infoFields
 import top.jursin.hyperschedule.ui.component.markExam
@@ -301,10 +300,7 @@ internal fun TodayCourseRow(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             // 课名太长时省略而不是把角标挤出去
-                            modifier =
-                                Modifier
-                                    .weight(1f, fill = false)
-                                    .copyOnClick(L10n.get(R.string.course_name), course.name),
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         // 调休/考试角标，考试优先标「考」
                         val rowMark = if (showMark) (if (course.isExam) markExam() else mark) else null
