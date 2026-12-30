@@ -183,7 +183,7 @@ private fun TimelineDayColumn(
 ) {
     Box(modifier = modifier) {
         day.courses
-            .mapNotNull { item -> minuteRangeOf(item.course, sectionTimes)?.let { item to it } }
+            .mapNotNull { item -> item.course.minuteRange(sectionTimes)?.let { item to it } }
             .groupBy { it.second.first }
             .forEach { [start, group] ->
                 val ranges = group.associate { it.first to it.second }
@@ -204,6 +204,7 @@ private fun TimelineDayColumn(
                     onClick = { item -> onCourseClick(item.course, day) },
                     modifier = Modifier.offset(y = top),
                     onLongPress = { item, bounds -> onCourseLongPress(item.course, bounds) },
+                    opaque = { item -> item.overlapsAny(day.courses, sectionTimes, excludeSameStart = true) },
                 )
             }
         if (showNow) {
@@ -213,21 +214,6 @@ private fun TimelineDayColumn(
             )
         }
     }
-}
-
-/** 一节课当天占的分钟区间，自定义时间按自身起止，标准课按作息表 */
-private fun minuteRangeOf(course: Course, sectionTimes: List<Pair<String, String>>): Pair<Int, Int>? {
-    if (course.isCustomTime) {
-        val start = parseMinutes(course.customStartTime) ?: return null
-        val end = parseMinutes(course.customEndTime) ?: return null
-        return (start to end).takeIf { end > start }
-    }
-    val startSection = course.startSection ?: return null
-    val first = sectionTimes.getOrNull(startSection - 1) ?: return null
-    val last = sectionTimes.getOrNull((course.endSection ?: startSection) - 1) ?: return null
-    val start = parseMinutes(first.first) ?: return null
-    val end = parseMinutes(last.second) ?: return null
-    return (start to end).takeIf { end > start }
 }
 
 /** 时间轴的纵向刻度，[minuteHeight] 由外观设置里「一小时的高度」换算 */

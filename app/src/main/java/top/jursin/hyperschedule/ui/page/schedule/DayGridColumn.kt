@@ -279,6 +279,7 @@ internal fun DayGridColumn(
                     } else {
                         null
                     },
+                opaque = item.overlapsAny(courses, sectionTimes),
                 modifier = Modifier.offset(y = top),
             )
         }

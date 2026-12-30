@@ -47,12 +47,14 @@ import top.jursin.hyperschedule.ui.component.CenteredPill
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
 import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.SmallBadge
+import top.jursin.hyperschedule.ui.component.TopBarIconButton
 import top.jursin.hyperschedule.ui.component.formatCredit
 import top.jursin.hyperschedule.ui.component.pageContentPadding
 import top.jursin.hyperschedule.ui.component.pageScroll
 import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.effect.LocalFabBackdrop
 import top.jursin.hyperschedule.ui.effect.captureForBlur
+import top.jursin.hyperschedule.ui.effect.glassStyle
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
 import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Card
@@ -61,6 +63,8 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.glass.GlassActionBar
+import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Close1
@@ -111,45 +115,44 @@ fun CourseManagePage(
     BackHandler(enabled = selecting) { selected = emptySet() }
 
     Scaffold(
-        topBar = { BlurredTopAppBar(L10n.get(R.string.course_management), blurBackdrop, scrollBehavior, onBack = onBack) },
-        floatingActionButton = {
-            CompositionLocalProvider(LocalFabBackdrop provides blurBackdrop) {
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(SectionSpacing),
-                ) {
-                    if (selecting) {
-                        GlassFab(
-                            onClick = { deleteConfirm = true },
-                            tooltip = L10n.get(R.string.delete),
-                            color = MiuixTheme.colorScheme.error,
-                        ) {
-                            Icon(
-                                painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-                                contentDescription = L10n.get(R.string.delete),
-                                tint = MiuixTheme.colorScheme.onError,
-                            )
-                        }
+        topBar = {
+            BlurredTopAppBar(
+                L10n.get(R.string.course_management),
+                blurBackdrop,
+                scrollBehavior,
+                onBack = onBack,
+                showAlternateButtons = selecting,
+                alternateNavigationIcon = {
+                    TopBarIconButton(onClick = { selected = emptySet() }) {
+                        Icon(
+                            painter = rememberSymbolPainter(MiuixIcons.Symbol.Close1),
+                            contentDescription = L10n.get(R.string.cancel_selection),
+                        )
                     }
+                },
+            )
+        },
+        bottomBar = {
+            GlassActionBar(
+                items = listOf(GlassNavigationItem(MiuixIcons.Symbol.Delete.toImageVector(), label = L10n.get(R.string.delete))),
+                onAction = { deleteConfirm = true },
+                backdrop = blurBackdrop,
+                visible = selecting,
+                style = glassStyle(),
+            )
+        },
+        floatingActionButton = {
+            if (!selecting) {
+                CompositionLocalProvider(LocalFabBackdrop provides blurBackdrop) {
                     GlassFab(
-                        onClick = { if (selecting) selected = emptySet() else onAddCourse() },
-                        tooltip = if (selecting) L10n.get(R.string.cancel) else L10n.get(R.string.add),
-                        color =
-                            if (selecting) {
-                                MiuixTheme.colorScheme.secondaryVariant
-                            } else {
-                                MiuixTheme.colorScheme.primary
-                            },
+                        onClick = onAddCourse,
+                        tooltip = L10n.get(R.string.add),
+                        color = MiuixTheme.colorScheme.primary,
                     ) {
                         Icon(
-                            painter = rememberSymbolPainter(if (selecting) MiuixIcons.Symbol.Close1 else MiuixIcons.Symbol.Add),
-                            contentDescription = if (selecting) L10n.get(R.string.cancel_selection) else L10n.get(R.string.add_course),
-                            tint =
-                                if (selecting) {
-                                    MiuixTheme.colorScheme.onSecondaryVariant
-                                } else {
-                                    MiuixTheme.colorScheme.onPrimary
-                                },
+                            painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
+                            contentDescription = L10n.get(R.string.add_course),
+                            tint = MiuixTheme.colorScheme.onPrimary,
                         )
                     }
                 }

@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -135,10 +134,7 @@ internal fun GroupCard(
                             color = MiuixTheme.colorScheme.onSurface,
                         )
                         Spacer(modifier = Modifier.weight(1f))
-                        Checkbox(
-                            state = if (group.isExam) ToggleableState.On else ToggleableState.Off,
-                            onClick = null,
-                        )
+                        Checkbox(checked = group.isExam, onCheckedChange = null)
                     }
                     ThinDivider()
                 }

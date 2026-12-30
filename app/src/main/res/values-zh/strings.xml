@@ -577,8 +577,8 @@
     <string name="dnd_total_silence">完全勿扰</string>
     <string name="dnd_silent_mode">静音模式</string>
     <string name="dnd_do_not_disturb">勿扰模式</string>
-    <string name="theme_light">浅色</string>
-    <string name="theme_dark">深色</string>
+    <string name="theme_light">浅色模式</string>
+    <string name="theme_dark">深色模式</string>
     <string name="theme_palette_tonal_spot">色调点</string>
     <string name="theme_palette_neutral">中性</string>
     <string name="theme_palette_vibrant">鲜明</string>

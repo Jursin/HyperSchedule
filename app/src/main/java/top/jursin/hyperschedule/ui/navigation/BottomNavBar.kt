@@ -1,5 +1,7 @@
 package top.jursin.hyperschedule.ui.navigation
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.captionBar
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -37,6 +40,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.material.GlassShadows
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.getRoundedCorner
 
 internal data class Tab(val label: String, val icon: ImageVector)
 
@@ -72,12 +76,19 @@ internal fun navBarBottomMargin(): Dp {
     val navigationBars = WindowInsets.navigationBars
     val displayCutout = WindowInsets.displayCutout
     val captionBar = WindowInsets.captionBar
+    val captionBottom by animateDpAsState(
+        targetValue = with(density) { captionBar.getBottom(this).coerceAtLeast(0).toDp() },
+        animationSpec = tween(durationMillis = 300),
+        label = "navigationBarCaptionInset",
+    )
+    val corner = getRoundedCorner()
+    val minimum = if (corner <= 0.dp) 21.dp else (corner * 0.38f).coerceIn(12.dp, 28.dp)
     return with(density) {
         maxOf(
-            24.dp,
+            minimum,
             navigationBars.getBottom(this).toDp(),
             displayCutout.getBottom(this).toDp(),
-            captionBar.getBottom(this).toDp(),
+            captionBottom,
         )
     }
 }

@@ -75,6 +75,7 @@ fun ScheduleCourseCard(
     showBadge: Boolean = false,
     onClick: (() -> Unit)? = null,
     onLongPress: ((Rect) -> Unit)? = null,
+    opaque: Boolean = false,
 ) {
     // 放假这天不上课，按非本周的灰画；考试时段照常显示
     val isActive = isCurrentWeek && (!isHoliday || course.isExam)
@@ -147,9 +148,8 @@ fun ScheduleCourseCard(
                 )
                 .glassPress(interaction)
                 .clip(shape)
-                // 先铺一层和 Card 同浓度的底（开了模糊就采样壁纸），课程色压在上面
-                .cardSurface(CornerSize(style.cardCorner.dp))
-                .background(colors.background)
+                .then(if (opaque) Modifier else Modifier.cardSurface(CornerSize(style.cardCorner.dp)))
+                .background(if (opaque) colors.background.compositeOver(MiuixTheme.colorScheme.surface) else colors.background)
                 .then(
                     if (style.cardBorder) {
                         Modifier.border(1.dp, colors.border, shape)
@@ -223,6 +223,7 @@ internal fun CourseCardRow(
     onClick: ((WeekCourse) -> Unit)?,
     modifier: Modifier = Modifier,
     onLongPress: ((WeekCourse, Rect) -> Unit)? = null,
+    opaque: (WeekCourse) -> Boolean = { false },
 ) {
     val overlapped = items.sumOf { 1 + it.hiddenCount } > 1
     Row(modifier = modifier.fillMaxWidth()) {
@@ -243,6 +244,7 @@ internal fun CourseCardRow(
                     } else {
                         onLongPress?.let { callback -> { bounds -> callback(item, bounds) } }
                     },
+                opaque = opaque(item),
             )
         }
     }

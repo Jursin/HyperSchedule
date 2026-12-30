@@ -69,7 +69,7 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Error2
+import top.yukonga.miuix.kmp.icon.symbol.Disconnect
 import top.yukonga.miuix.kmp.icon.symbol.Send
 import top.yukonga.miuix.kmp.icon.symbol.WearableUniversal
 import top.yukonga.miuix.kmp.icon.symbol.XiaomiSmartBand
@@ -405,7 +405,7 @@ private fun ConnectionStatusCard(
                 Icon(
                     modifier = Modifier.size(170.dp),
                     imageVector =
-                        if (isConnected) wearableIcon(deviceInfo, deviceName) else MiuixIcons.Symbol.Error2.toImageVector(),
+                        if (isConnected) wearableIcon(deviceInfo, deviceName) else MiuixIcons.Symbol.Disconnect.toImageVector(),
                     tint = iconColor,
                     contentDescription = null,
                 )

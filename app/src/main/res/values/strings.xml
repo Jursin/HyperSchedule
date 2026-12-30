@@ -578,8 +578,8 @@
     <string name="dnd_total_silence">Total silence</string>
     <string name="dnd_silent_mode">Silent mode</string>
     <string name="dnd_do_not_disturb">Do not disturb</string>
-    <string name="theme_light">Light</string>
-    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light mode</string>
+    <string name="theme_dark">Dark mode</string>
     <string name="theme_palette_tonal_spot">Tonal spot</string>
     <string name="theme_palette_neutral">Neutral</string>
     <string name="theme_palette_vibrant">Vibrant</string>

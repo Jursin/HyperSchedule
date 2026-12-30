@@ -81,3 +81,33 @@ internal fun overlappedSections(course: Course, sectionTimes: List<Pair<String, 
         if (startAt < sectionEnd && endAt > sectionStart) index + 1 else null
     }
 }
+
+/** 当天占用的分钟区间，自定义时间按自身起止，标准课按作息表 */
+internal fun Course.minuteRange(sectionTimes: List<Pair<String, String>>): Pair<Int, Int>? {
+    if (isCustomTime) {
+        val start = parseMinutes(customStartTime) ?: return null
+        val end = parseMinutes(customEndTime) ?: return null
+        return (start to end).takeIf { end > start }
+    }
+    val start = startSection ?: return null
+    val first = sectionTimes.getOrNull(start - 1) ?: return null
+    val last = sectionTimes.getOrNull((endSection ?: start) - 1) ?: return null
+    val from = parseMinutes(first.first) ?: return null
+    val to = parseMinutes(last.second) ?: return null
+    return (from to to).takeIf { to > from }
+}
+
+/** 与同列其他课程时间重叠时需要实底 */
+internal fun WeekCourse.overlapsAny(
+    others: List<WeekCourse>,
+    sectionTimes: List<Pair<String, String>>,
+    excludeSameStart: Boolean = false,
+): Boolean {
+    val range = course.minuteRange(sectionTimes) ?: return false
+    return others.any { other ->
+        if (other === this) return@any false
+        val otherRange = other.course.minuteRange(sectionTimes) ?: return@any false
+        if (excludeSameStart && otherRange.first == range.first) return@any false
+        range.first < otherRange.second && range.second > otherRange.first
+    }
+}

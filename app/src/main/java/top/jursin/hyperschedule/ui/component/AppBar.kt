@@ -99,6 +99,9 @@ fun BlurredTopAppBar(
     color: Color? = null,
     titleColor: Color = MiuixTheme.colorScheme.onSurface,
     materialPinned: Boolean = false,
+    showAlternateButtons: Boolean? = null,
+    alternateNavigationIcon: (@Composable () -> Unit)? = null,
+    alternateActions: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val insideWindow = LocalInsideFloatingWindow.current
     // 浮窗内一律用单行顶栏
@@ -138,12 +141,19 @@ fun BlurredTopAppBar(
             titleAlpha = titleAlpha,
             navigationIcon = navigationIcon,
             actions = actions,
+            showAlternateButtons = showAlternateButtons,
+            alternateNavigationIcon = alternateNavigationIcon,
+            alternateActions = alternateActions,
             contentModifier = modifier,
             bottomContent = bottomContent,
         )
         return
     }
 
+    // 非玻璃顶栏没有交替过渡，直接换槽位
+    val alternateShown = showAlternateButtons != false
+    val barNavigationIcon = if (alternateShown) alternateNavigationIcon ?: navigationIcon else navigationIcon
+    val barActions = if (alternateShown) alternateActions ?: actions else actions
     val barColor = color ?: if (wallpaperVisible()) Color.Transparent else MiuixTheme.colorScheme.surface
     val barTitleColor = if (rail != null && !rail.expanded) titleColor.copy(alpha = 0f) else titleColor
     val barModifier = Modifier.windowTopBarTrim(barColor).railInset().then(modifier)
@@ -158,8 +168,8 @@ fun BlurredTopAppBar(
         navigationIconPadding = BarHorizontalPadding,
         actionIconPadding = BarHorizontalPadding,
         centerObstructionStart = LocalTopBarCenterObstructionStart.current,
-        navigationIcon = navigationIcon,
-        actions = actions,
+        navigationIcon = barNavigationIcon,
+        actions = barActions,
         bottomContent = bottomContent,
     )
 }
@@ -177,6 +187,9 @@ private fun GlassAppBar(
     titleAlpha: () -> Float,
     navigationIcon: @Composable () -> Unit,
     actions: @Composable RowScope.() -> Unit,
+    showAlternateButtons: Boolean?,
+    alternateNavigationIcon: (@Composable () -> Unit)?,
+    alternateActions: (@Composable RowScope.() -> Unit)?,
     contentModifier: Modifier,
     bottomContent: @Composable () -> Unit,
 ) {
@@ -211,6 +224,9 @@ private fun GlassAppBar(
                 fill = buttonFill,
                 navigationIcon = navigationIcon,
                 actions = actions,
+                showAlternateButtons = showAlternateButtons,
+                alternateNavigationIcon = alternateNavigationIcon,
+                alternateActions = alternateActions,
                 bottomContent = bottomContent,
             )
         }

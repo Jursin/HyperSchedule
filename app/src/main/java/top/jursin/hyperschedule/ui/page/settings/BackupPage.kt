@@ -176,6 +176,7 @@ fun BackupPage(
                         .padding(horizontal = LocalPageHorizontalMargin.current)
                         .padding(top = 4.dp, bottom = 4.dp),
                 backdrop = backdrop,
+                inTopBar = true,
             )
         },
     ) {

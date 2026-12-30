@@ -47,6 +47,7 @@ import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
 import top.yukonga.miuix.kmp.basic.TooltipBox
 import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.CloudCloudDrive
 import top.yukonga.miuix.kmp.icon.symbol.Contacts
 import top.yukonga.miuix.kmp.icon.symbol.Folder
 import top.yukonga.miuix.kmp.icon.symbol.Hide
@@ -93,7 +94,8 @@ internal fun WebDavBackupTab(
                 RemoteField(
                     label = L10n.get(R.string.server_address),
                     value = draft.serverUrl,
-                    icon = ImageVector.vectorResource(R.drawable.ic_cloud),
+                    icon = MiuixIcons.Symbol.CloudCloudDrive.toImageVector(),
+                    iconSize = 26.dp,
                     error = serverUrlError(draft.serverUrl),
                 ) { draft.serverUrl = it },
                 RemoteField(label = L10n.get(R.string.username), value = draft.username, icon = MiuixIcons.Symbol.Contacts.toImageVector(), iconSize = 26.dp) { draft.username = it },
@@ -140,7 +142,8 @@ internal fun S3BackupTab(
                 RemoteField(
                     label = L10n.get(R.string.endpoint),
                     value = draft.endpoint,
-                    icon = ImageVector.vectorResource(R.drawable.ic_cloud),
+                    icon = MiuixIcons.Symbol.CloudCloudDrive.toImageVector(),
+                    iconSize = 26.dp,
                     error = serverUrlError(draft.endpoint),
                 ) { draft.endpoint = it },
                 RemoteField(label = L10n.get(R.string.access_key_id), value = draft.accessKeyId, icon = MiuixIcons.Symbol.Contacts.toImageVector(), iconSize = 26.dp) {
