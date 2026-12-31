@@ -469,6 +469,9 @@
     <string name="syncing_school_list">Syncing school list</string>
     <string name="no_school_data">No school data</string>
     <string name="search_school_or_educational_sys">Search for a school or educational system</string>
+    <string name="search_history">Search history</string>
+    <string name="clear_search_history">Clear search history</string>
+    <string name="clear_search_history_confirm">Clear all search history?</string>
     <string name="no_matching_school_or_educationa">No matching school or educational system</string>
     <string name="repository_address_not_set_previ">No repository address set. The previous setting was kept.</string>
     <string name="adapter_repository_settings">Adapter repository settings</string>

@@ -468,6 +468,9 @@
     <string name="syncing_school_list">正在同步学校列表</string>
     <string name="no_school_data">暂无学校数据</string>
     <string name="search_school_or_educational_sys">搜索学校或教务系统</string>
+    <string name="search_history">搜索历史</string>
+    <string name="clear_search_history">清空搜索历史</string>
+    <string name="clear_search_history_confirm">确定清空全部搜索历史？</string>
     <string name="no_matching_school_or_educationa">没有匹配的学校或教务系统</string>
     <string name="repository_address_not_set_previ">未填写仓库地址，已保留上次设置</string>
     <string name="adapter_repository_settings">适配仓库设置</string>

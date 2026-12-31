@@ -20,6 +20,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +52,7 @@ import top.jursin.hyperschedule.data.importer.edu.EduFavoriteStore
 import top.jursin.hyperschedule.data.importer.edu.EduRepo
 import top.jursin.hyperschedule.data.importer.edu.EduRepoConfig
 import top.jursin.hyperschedule.data.importer.edu.EduRepoStore
+import top.jursin.hyperschedule.data.importer.edu.EduSearchHistoryStore
 import top.jursin.hyperschedule.data.importer.edu.GLOBAL_TOOL_SCHOOL_ID
 import top.jursin.hyperschedule.data.importer.edu.SchoolRepository
 import top.jursin.hyperschedule.theme.SheetMaxHeight
@@ -177,12 +181,22 @@ fun EduImportPage(
     val listState = rememberLazyListState()
     val searchListState = rememberLazyListState()
     val favoriteStore = remember { EduFavoriteStore.get(context) }
+    val historyStore = remember { EduSearchHistoryStore.get(context) }
+    val queryState = rememberTextFieldState()
 
     // null 表示还在读取索引
     var schools by remember { mutableStateOf<List<EduSchool>?>(null) }
     var updating by remember { mutableStateOf(false) }
     var tab by remember { mutableIntStateOf(0) }
     var searchExpanded by remember { mutableStateOf(false) }
+    // 点结果收起时保留查询文本
+    var closingQuery by remember { mutableStateOf<String?>(null) }
+    val closingState = remember(closingQuery) { closingQuery?.let(::TextFieldState) }
+    val overlayQueryState by remember(searchExpanded, closingState) {
+        derivedStateOf {
+            if (!searchExpanded && closingState != null && queryState.text.isEmpty()) closingState else queryState
+        }
+    }
     val searchBarAlpha = rememberGlassSearchBarAlpha(searchExpanded)
     // 抽屉内容跟着学校走，收起动画期间不清空
     var sheetSchool by remember { mutableStateOf<EduSchool?>(null) }
@@ -298,7 +312,13 @@ fun EduImportPage(
                     modifier = Modifier.glassSearchBarTransition(searchExpanded) { 1f },
                     actions = {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TopBarIconButton(onClick = { searchExpanded = true }, tooltip = L10n.get(R.string.search)) {
+                            TopBarIconButton(
+                                onClick = {
+                                    closingQuery = null
+                                    searchExpanded = true
+                                },
+                                tooltip = L10n.get(R.string.search),
+                            ) {
                                 Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Search), contentDescription = L10n.get(R.string.search))
                             }
                             TopBarIconButton(onClick = { moreVisible = true }, tooltip = L10n.get(R.string.more)) {
@@ -440,11 +460,15 @@ fun EduImportPage(
 
         GlassSearchOverlay(
             expanded = searchExpanded,
-            onDismissRequest = { searchExpanded = false },
+            onDismissRequest = {
+                closingQuery = null
+                searchExpanded = false
+            },
             scrollMaterialThreshold = GlassSearchOverlayDefaults.VerticalPadding * 2 + 12.dp,
             label = L10n.get(R.string.search_school_or_educational_sys),
             searchIcon = MiuixIcons.Symbol.Search.toImageVector(),
             closeIcon = MiuixIcons.Symbol.Close.toImageVector(),
+            queryState = overlayQueryState,
             scrollOffset = {
                 when {
                     searchListState.layoutInfo.totalItemsCount == 0 -> 0f
@@ -473,7 +497,15 @@ fun EduImportPage(
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth().padding(top = resultTop + 40.dp),
                         )
-                    query.isBlank() -> Unit
+                    query.isBlank() ->
+                        EduSearchHistory(
+                            items = historyStore.entries,
+                            onItemClick = { queryState.setTextAndPlaceCursorAtEnd(it) },
+                            onDelete = historyStore::remove,
+                            onClear = historyStore::clear,
+                            modifier = Modifier.fillMaxSize().padding(top = resultTop),
+                            appBlur = appBlur,
+                        )
                     searchHits.isEmpty() ->
                         HintText(
                             text = L10n.get(R.string.no_matching_school_or_educationa),
@@ -499,6 +531,8 @@ fun EduImportPage(
                                 SchoolItem(
                                     school = school,
                                     onClick = {
+                                        historyStore.record(query)
+                                        closingQuery = query
                                         searchExpanded = false
                                         school.primaryCategory()?.let { category ->
                                             val targetTab = SchoolTabs.indexOfFirst { it.second == category }

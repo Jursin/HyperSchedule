@@ -448,6 +448,9 @@
     <string name="reading_school_list">正在讀取學校列表</string>
     <string name="syncing_school_list">正在同步學校列表</string>
     <string name="search_school_or_educational_sys">搜尋學校或教務系統</string>
+    <string name="search_history">搜尋歷史</string>
+    <string name="clear_search_history">清空搜尋歷史</string>
+    <string name="clear_search_history_confirm">確定清空全部搜尋歷史？</string>
     <string name="no_matching_school_or_educationa">沒有匹配的學校或教務系統</string>
     <string name="repository_address_not_set_previ">未填寫倉庫地址，已保留上次設定</string>
     <string name="adapter_repository_settings">適配倉庫設定</string>
