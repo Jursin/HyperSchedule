@@ -32,6 +32,8 @@ import top.jursin.hyperschedule.ui.state.rememberToday
 import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.DoodlePen
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
@@ -108,6 +110,7 @@ fun ExamListPage(
                 item {
                     CenteredPill(
                         text = L10n.get(if (startDate == null) R.string.semester_start_date_not_set else R.string.no_exams),
+                        icon = MiuixIcons.Symbol.DoodlePen,
                         modifier = Modifier.fillParentMaxSize(),
                     )
                 }

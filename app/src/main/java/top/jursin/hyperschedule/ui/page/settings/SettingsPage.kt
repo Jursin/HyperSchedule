@@ -30,12 +30,12 @@ import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Backup
+import top.yukonga.miuix.kmp.icon.symbol.BillBankStatement
 import top.yukonga.miuix.kmp.icon.symbol.GridView
 import top.yukonga.miuix.kmp.icon.symbol.Home
 import top.yukonga.miuix.kmp.icon.symbol.Info
 import top.yukonga.miuix.kmp.icon.symbol.LogProfile
 import top.yukonga.miuix.kmp.icon.symbol.Months
-import top.yukonga.miuix.kmp.icon.symbol.Notes
 import top.yukonga.miuix.kmp.icon.symbol.Notifications
 import top.yukonga.miuix.kmp.icon.symbol.OnThisDay
 import top.yukonga.miuix.kmp.icon.symbol.SwapSmallWindows
@@ -151,7 +151,7 @@ fun SettingsPage(
         PreferenceSection(L10n.get(R.string.data_management)) {
             ArrowPreference(
                 L10n.get(R.string.schedule_management),
-                startAction = { SettingsItemIcon(MiuixIcons.Symbol.Notes) },
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.BillBankStatement) },
                 onClick = onManageTimeTables,
             )
             ArrowPreference(

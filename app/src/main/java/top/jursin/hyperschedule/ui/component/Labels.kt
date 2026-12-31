@@ -2,10 +2,13 @@ package top.jursin.hyperschedule.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,7 +30,10 @@ import top.jursin.hyperschedule.ui.effect.cardSurface
 import top.jursin.hyperschedule.ui.effect.wallpaperVisible
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Checkbox
+import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.symbol.VariableSymbol
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -143,8 +149,20 @@ fun CenteredPill(
     modifier: Modifier = Modifier,
     pillModifier: Modifier = Modifier,
     textAlign: TextAlign? = null,
+    icon: VariableSymbol? = null,
 ) {
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        SectionPill(text = text, modifier = pillModifier, textAlign = textAlign)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (icon != null) {
+                Icon(
+                    painter = rememberSymbolPainter(icon),
+                    contentDescription = null,
+                    tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    modifier = Modifier.size(60.dp),
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+            }
+            SectionPill(text = text, modifier = pillModifier, textAlign = textAlign)
+        }
     }
 }

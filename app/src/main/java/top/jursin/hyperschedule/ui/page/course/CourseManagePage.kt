@@ -69,6 +69,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.AddCircle
 import top.yukonga.miuix.kmp.icon.symbol.Close
 import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.GridView
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.symbol.toImageVector
@@ -151,6 +152,7 @@ fun CourseManagePage(
         if (groups.isEmpty()) {
             CenteredPill(
                 text = L10n.get(R.string.no_courses),
+                icon = MiuixIcons.Symbol.GridView,
                 modifier =
                     Modifier
                         .fillMaxSize()

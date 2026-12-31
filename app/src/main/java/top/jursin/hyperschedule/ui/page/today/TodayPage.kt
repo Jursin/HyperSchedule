@@ -91,8 +91,11 @@ import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Background
 import top.yukonga.miuix.kmp.icon.symbol.DoodlePen
+import top.yukonga.miuix.kmp.icon.symbol.Help
 import top.yukonga.miuix.kmp.icon.symbol.JumpNext
 import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Notes
+import top.yukonga.miuix.kmp.icon.symbol.ScreenRecognition
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -403,20 +406,23 @@ private fun EmptyCourseHint(
     noStartDate: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val text =
+    val [icon, text] =
         when {
-            noStartDate -> L10n.get(R.string.semester_start_date_not_set)
+            noStartDate ->
+                MiuixIcons.Symbol.Help to L10n.get(R.string.semester_start_date_not_set)
             isHoliday ->
-                if (isToday) {
-                    L10n.get(R.string.arg_happy_holiday_take_a_good_rest, holidayName)
-                } else {
-                    L10n.get(R.string.arg_this_day_is_holiday_name, holidayName)
-                }
-            isToday -> L10n.get(R.string.no_classes_today_take_a_good_res)
-            else -> L10n.get(R.string.no_classes_on_this_day)
+                MiuixIcons.Symbol.ScreenRecognition to
+                    if (isToday) {
+                        L10n.get(R.string.arg_happy_holiday_take_a_good_rest, holidayName)
+                    } else {
+                        L10n.get(R.string.arg_this_day_is_holiday_name, holidayName)
+                    }
+            isToday -> MiuixIcons.Symbol.Notes to L10n.get(R.string.no_classes_today_take_a_good_res)
+            else -> MiuixIcons.Symbol.Notes to L10n.get(R.string.no_classes_on_this_day)
         }
     CenteredPill(
         text = text,
+        icon = icon,
         modifier = modifier,
         pillModifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
         textAlign = TextAlign.Center,
