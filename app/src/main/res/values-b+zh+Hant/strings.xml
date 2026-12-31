@@ -429,8 +429,8 @@
     <string name="jump_to_date">跳轉日期</string>
     <string name="today_course_appearance">今日課程外觀</string>
     <string name="arg_arg_arg_arg">%1$s年%2$s月%3$s日 %4$s</string>
-    <string name="holiday_today_take_a_good_rest">今天放假，好好休息吧！</string>
-    <string name="this_day_is_a_holiday">這天是假期</string>
+    <string name="arg_happy_holiday_take_a_good_rest">%1$s快樂，好好享受假期吧！</string>
+    <string name="arg_this_day_is_holiday_name">這天是%1$s假期</string>
     <string name="no_classes_today_take_a_good_res">今天沒有課程，好好休息吧！</string>
     <string name="no_classes_on_this_day">這天沒有課程</string>
     <string name="show_slot_separators">顯示時段分隔</string>

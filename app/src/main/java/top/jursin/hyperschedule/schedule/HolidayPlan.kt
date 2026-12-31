@@ -17,6 +17,8 @@ data class HolidayDay(
     val displayDay: Int = 0,
     /** 用哪一周的课，跨周调课时可能与所在页不同，0 = 就是本页周次 */
     val displayWeek: Int = 0,
+    /** 放假当天的节日名 */
+    val holidayName: String = "",
 ) {
     /** 补课列显示的是别的星期（甚至别的周）的课 */
     val remapped: Boolean get() = displayDay > 0 && displayWeek > 0
@@ -48,7 +50,7 @@ class HolidayPlan private constructor(private val days: Map<Int, HolidayDay>) {
                     start <= semesterEnd && end >= semesterStart
                 }
             if (scoped.isEmpty()) return Empty
-            val holidays = holidayDates(scoped, semesterEnd)
+            val holidays = holidayNames(scoped, semesterEnd)
             val swaps =
                 scoped
                     .filter { it.type == HolidayEntry.TYPE_WORKSWAP }
@@ -74,6 +76,7 @@ class HolidayPlan private constructor(private val days: Map<Int, HolidayDay>) {
                             workSwap = swap != null,
                             displayDay = if (remap) followDay else 0,
                             displayWeek = if (remap) followWeek else 0,
+                            holidayName = holidays[date].orEmpty(),
                         )
                     if (flags.holiday || flags.workSwap) result[week * 10 + index + 1] = flags
                 }
@@ -83,11 +86,12 @@ class HolidayPlan private constructor(private val days: Map<Int, HolidayDay>) {
     }
 }
 
-/** 假期覆盖的每个日期，最多展开到学期末 */
-private fun holidayDates(entries: List<HolidayEntry>, semesterEnd: LocalDate): Set<LocalDate> =
-    buildSet {
+/** 假期覆盖的每个日期及其节日名，最多展开到学期末 */
+private fun holidayNames(entries: List<HolidayEntry>, semesterEnd: LocalDate): Map<LocalDate, String> =
+    buildMap {
         entries.forEach { entry ->
-            if (entry.type == HolidayEntry.TYPE_HOLIDAY) addAll(entry.datesUntil(semesterEnd))
+            if (entry.type != HolidayEntry.TYPE_HOLIDAY) return@forEach
+            entry.datesUntil(semesterEnd).forEach { date -> if (date !in this) put(date, entry.name) }
         }
     }
 

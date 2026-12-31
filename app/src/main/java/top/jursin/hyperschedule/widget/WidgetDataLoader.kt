@@ -4,11 +4,15 @@ import android.content.Context
 import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.AppDatabase
 import top.jursin.hyperschedule.data.local.SettingsStore
+import top.jursin.hyperschedule.data.repository.HolidayRepository
 import top.jursin.hyperschedule.data.repository.ScheduleRepository
 import top.jursin.hyperschedule.reminder.ReminderData
 import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
+import top.jursin.hyperschedule.schedule.HolidayDay
+import top.jursin.hyperschedule.schedule.HolidayPlan
 import top.jursin.hyperschedule.schedule.currentWeekOf
 import top.jursin.hyperschedule.schedule.parseDateOrNull
+import top.jursin.hyperschedule.schedule.semesterStartMonday
 import top.jursin.hyperschedule.theme.opaqueArgb
 import top.jursin.hyperschedule.ui.component.sectionLabel
 import top.jursin.hyperschedule.ui.util.L10n
@@ -47,12 +51,33 @@ internal object WidgetDataLoader {
         val courses = loadCourses(context, repository, tableId, palette, today, week, totalWeeks)
         val now = LocalDateTime.now()
         val focus = courses.indexOfFirst { it.end == null || it.end.isAfter(now) }
+        val todayHoliday = loadTodayHoliday(context, startDate, totalWeeks, week, today)
+        val emptyText =
+            if (todayHoliday.holiday) {
+                L10n.get(R.string.arg_happy_holiday_take_a_good_rest, todayHoliday.holidayName)
+            } else {
+                L10n.get(R.string.widget_course_empty)
+            }
         return WidgetData(
             dateLabel = L10n.get(R.string.arg_arg_arg, today.monthValue, today.dayOfMonth, weekDays()[today.dayOfWeek.value - 1]),
             weekLabel = weekLabel,
             courses = courses,
             focusIndex = if (focus >= 0) focus else courses.size,
+            emptyText = emptyText,
         )
+    }
+
+    private suspend fun loadTodayHoliday(
+        context: Context,
+        startDate: LocalDate?,
+        totalWeeks: Int,
+        week: Int?,
+        today: LocalDate,
+    ): HolidayDay {
+        if (startDate == null || week == null || week !in 1..totalWeeks) return HolidayDay()
+        val semesterEnd = semesterStartMonday(startDate).plusWeeks(totalWeeks.toLong()).minusDays(1)
+        val entries = HolidayRepository.get(context).entriesIn(startDate, semesterEnd)
+        return HolidayPlan.build(startDate, totalWeeks, entries).of(week, today.dayOfWeek.value)
     }
 
     private suspend fun loadCourses(

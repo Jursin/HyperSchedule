@@ -85,7 +85,7 @@ internal object WidgetRenderer {
         views.setViewVisibility(R.id.widget_course_list, if (empty) View.GONE else View.VISIBLE)
         views.setViewVisibility(R.id.widget_empty, if (empty) View.VISIBLE else View.GONE)
         if (empty) {
-            views.setTextViewText(R.id.widget_empty_text, context.getString(R.string.widget_course_empty))
+            views.setTextViewText(R.id.widget_empty_text, data.emptyText)
             views.setTextColor(R.id.widget_empty_text, palette.secondary)
             views.setTextViewTextSize(R.id.widget_empty_text, TypedValue.COMPLEX_UNIT_DIP, EMPTY_SIZE_DP)
         }

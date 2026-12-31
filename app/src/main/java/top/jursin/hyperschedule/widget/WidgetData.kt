@@ -24,4 +24,5 @@ internal data class WidgetData(
     val weekLabel: String,
     val courses: List<WidgetCourse>,
     val focusIndex: Int,
+    val emptyText: String,
 )

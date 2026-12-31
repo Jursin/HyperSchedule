@@ -449,8 +449,8 @@
     <string name="jump_to_date">Jump to date</string>
     <string name="today_course_appearance">Today course appearance</string>
     <string name="arg_arg_arg_arg">%2$s/%3$s/%1$s %4$s</string>
-    <string name="holiday_today_take_a_good_rest">It\'s a holiday today. Enjoy your break!</string>
-    <string name="this_day_is_a_holiday">This day is a holiday</string>
+    <string name="arg_happy_holiday_take_a_good_rest">Happy %1$s! Enjoy your holiday!</string>
+    <string name="arg_this_day_is_holiday_name">This day is the %1$s holiday</string>
     <string name="no_classes_today_take_a_good_res">No classes today. Enjoy your break!</string>
     <string name="no_classes_on_this_day">No classes on this day</string>
     <string name="show_slot_separators">Show slot separators</string>
