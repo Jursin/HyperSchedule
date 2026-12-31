@@ -2,17 +2,15 @@ package top.jursin.hyperschedule.ui.page.course
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -24,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -51,11 +48,10 @@ import top.jursin.hyperschedule.theme.PageBottomInset
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.theme.isDarkTheme
 import top.jursin.hyperschedule.theme.rememberCourseColorOf
-import top.jursin.hyperschedule.ui.component.AddFab
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
-import top.jursin.hyperschedule.ui.component.SaveFab
 import top.jursin.hyperschedule.ui.component.TopBarIconButton
+import top.jursin.hyperschedule.ui.component.TopBarSaveButton
 import top.jursin.hyperschedule.ui.component.clearFocusOnPress
 import top.jursin.hyperschedule.ui.component.collapseTopBarAfterJump
 import top.jursin.hyperschedule.ui.component.formatCredit
@@ -63,7 +59,7 @@ import top.jursin.hyperschedule.ui.component.pageContentPadding
 import top.jursin.hyperschedule.ui.component.pageScroll
 import top.jursin.hyperschedule.ui.component.rememberEditBackGuard
 import top.jursin.hyperschedule.ui.component.toast
-import top.jursin.hyperschedule.ui.effect.LocalFabBackdrop
+import top.jursin.hyperschedule.ui.effect.glassStyle
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
 import top.jursin.hyperschedule.ui.state.CourseTableData
 import top.jursin.hyperschedule.ui.util.L10n
@@ -72,10 +68,13 @@ import top.yukonga.miuix.kmp.basic.ColorPalette
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.glass.GlassActionBar
+import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.AddCircle
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import java.util.UUID
 
 /** 课程编辑页，改动只在保存时写入，[initialName] 为空表示新建 */
@@ -246,16 +245,26 @@ fun CourseEditPage(
                 onBack = requestBack,
                 // 只有库里已有的课程才给整门删除
                 actions = {
-                    if (savedIds.isNotEmpty()) {
-                        TopBarIconButton(onClick = { deleteDialog = true }, tooltip = L10n.get(R.string.delete_course)) {
-                            Icon(
-                                painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
-                                contentDescription = L10n.get(R.string.delete_course),
-                                tint = MiuixTheme.colorScheme.error,
-                            )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (savedIds.isNotEmpty()) {
+                            TopBarIconButton(onClick = { deleteDialog = true }, tooltip = L10n.get(R.string.delete_course)) {
+                                Icon(
+                                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Delete),
+                                    contentDescription = L10n.get(R.string.delete_course),
+                                )
+                            }
                         }
+                        TopBarSaveButton(onClick = onSave)
                     }
                 },
+            )
+        },
+        bottomBar = {
+            GlassActionBar(
+                items = listOf(GlassNavigationItem(MiuixIcons.Symbol.AddCircle.toImageVector(), label = L10n.get(R.string.add_slot))),
+                onAction = { addGroup() },
+                backdrop = blurBackdrop,
+                style = glassStyle(),
             )
         },
     ) { paddingValues ->
@@ -337,17 +346,6 @@ fun CourseEditPage(
                             onDelete = { if (groups.size > 1) groups.removeAt(index) },
                         )
                     }
-                }
-            }
-
-            CompositionLocalProvider(LocalFabBackdrop provides blurBackdrop) {
-                Column(
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(SectionSpacing),
-                    horizontalAlignment = Alignment.End,
-                ) {
-                    AddFab(enabled = true, description = L10n.get(R.string.add_slot), onClick = ::addGroup)
-                    SaveFab(canSave = true, onClick = onSave)
                 }
             }
         }

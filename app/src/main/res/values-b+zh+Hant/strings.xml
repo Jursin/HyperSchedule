@@ -62,7 +62,9 @@
     <string name="arg_courses_import_will_overwrit">共%1$s門課程，匯入後將覆蓋</string>
     <string name="no_courses">暫無課程</string>
     <string name="arg_mo">%1$s月</string>
-    <string name="arg_d">%1$s日</string>
+    <string name="date_unit_year">年</string>
+    <string name="date_unit_month">月</string>
+    <string name="date_unit_day">日</string>
     <string name="avatar_decode_failed">頭像解碼失敗</string>
     <string name="edit">編輯</string>
     <string name="background_wallpaper">背景桌布</string>
@@ -113,10 +115,8 @@
     <string name="course_management">課程管理</string>
     <string name="add">添加</string>
     <string name="cancel_selection">取消選擇</string>
-    <string name="tap_the_bottom_right_button_to_a">點擊右下角添加課程</string>
     <string name="arg_courses">共%1$s門課程</string>
     <string name="arg_selected_courses_cannot_be_r">選中的%1$s門課程刪除後無法還原，確定刪除？</string>
-    <string name="arg_slots">%1$s個時段</string>
     <string name="please_start_the_service_in_arg_">請先在 %1$s 中啟動服務</string>
     <string name="class_reminders">課程提醒</string>
     <string name="enable_reminders">開啟提醒</string>
@@ -147,8 +147,6 @@
     <string name="delete_slot">刪除時段</string>
     <string name="course_details">課程詳情</string>
     <string name="arg_not_this_week">%1$s（非本週）</string>
-    <string name="weeks">週次</string>
-    <string name="slots">節次</string>
     <string name="weekly_course_appearance">本週課程外觀</string>
     <string name="view">視圖</string>
     <string name="timeline_view">時間軸視圖</string>
@@ -407,7 +405,6 @@
     <string name="arg_min">%1$s分鐘</string>
     <string name="arg_slots_3">共%1$s節</string>
     <string name="fixed_slots_like_morning_evening">早自習、晚自習等不占節次的固定時段</string>
-    <string name="add_schedule">添加作息</string>
     <string name="arg_slots_4">共%1$s節</string>
     <string name="public_schedule">公共作息</string>
     <string name="arg_slots_5">共%1$s節</string>

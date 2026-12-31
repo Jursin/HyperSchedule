@@ -53,6 +53,7 @@ fun PreferenceScreen(
     refreshing: Boolean = false,
     onRefresh: (() -> Unit)? = null,
     floatingActionButton: @Composable () -> Unit = {},
+    bottomBar: @Composable (Backdrop?) -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     bottomContent: @Composable (Backdrop?) -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
@@ -84,6 +85,7 @@ fun PreferenceScreen(
                 }
             }
         },
+        bottomBar = { bottomBar(blurBackdrop) },
     ) { paddingValues ->
         val page: @Composable () -> Unit = {
             CompositionLocalProvider(LocalPageGlassBackdrop provides blurBackdrop) {

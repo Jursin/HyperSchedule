@@ -1,27 +1,28 @@
 package top.jursin.hyperschedule.ui.page.table
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.db.entity.CourseTimeBinding
 import top.jursin.hyperschedule.data.repository.ScheduleOverview
-import top.jursin.hyperschedule.ui.component.ChoiceDialog
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
-import top.jursin.hyperschedule.ui.component.DialogChoice
-import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.SelectableEditRow
+import top.jursin.hyperschedule.ui.component.WideActionButton
 import top.jursin.hyperschedule.ui.component.ellipsizeName
 import top.jursin.hyperschedule.ui.component.pref.PreferenceItemSection
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
+import top.jursin.hyperschedule.ui.component.pref.SectionTitle
 import top.jursin.hyperschedule.ui.util.L10n
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.symbol.toImageVector
 
 /** 待删除的作息，公共作息或组合作息 */
 private data class DeleteTarget(
@@ -64,22 +65,12 @@ fun TimeTableManagePage(
     onDeleteCombo: (String) -> Unit = {},
     onBack: () -> Unit,
 ) {
-    var showAddDialog by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<DeleteTarget?>(null) }
 
     PreferenceScreen(
         title = L10n.get(R.string.schedule_management),
         appBlur = appBlur,
         onBack = onBack,
-        floatingActionButton = {
-            GlassFab(onClick = { showAddDialog = true }, tooltip = L10n.get(R.string.add)) {
-                Icon(
-                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
-                    contentDescription = L10n.get(R.string.add_schedule),
-                    tint = MiuixTheme.colorScheme.onPrimary,
-                )
-            }
-        },
     ) {
         if (overview == null) return@PreferenceScreen
 
@@ -98,50 +89,41 @@ fun TimeTableManagePage(
             }
         }
 
-        if (overview.publics.isNotEmpty()) {
-            PreferenceItemSection(L10n.get(R.string.public_schedule)) {
-                overview.publics.forEach { plan ->
-                    val title = ellipsizeName(plan.name.orEmpty().ifBlank { L10n.get(R.string.untitled) })
-                    SelectableEditRow(
-                        title = title,
-                        summary = L10n.get(R.string.arg_slots_5, overview.slotCounts[plan.id] ?: 0),
-                        selected = overview.isActive(CourseTimeBinding.TARGET_SINGLE, plan.id, courseTableId),
-                        onSelect = { onBind(CourseTimeBinding.TARGET_SINGLE, plan.id) },
-                        onEdit = { onOpenPlan(plan.id) },
-                        onDelete = { pendingDelete = DeleteTarget(plan.id, title, isCombo = false) },
-                    )
-                }
+        ScheduleSection(
+            title = L10n.get(R.string.public_schedule),
+            empty = overview.publics.isEmpty(),
+            onAdd = onCreatePublic,
+        ) {
+            overview.publics.forEach { plan ->
+                val title = ellipsizeName(plan.name.orEmpty().ifBlank { L10n.get(R.string.untitled) })
+                SelectableEditRow(
+                    title = title,
+                    summary = L10n.get(R.string.arg_slots_5, overview.slotCounts[plan.id] ?: 0),
+                    selected = overview.isActive(CourseTimeBinding.TARGET_SINGLE, plan.id, courseTableId),
+                    onSelect = { onBind(CourseTimeBinding.TARGET_SINGLE, plan.id) },
+                    onEdit = { onOpenPlan(plan.id) },
+                    onDelete = { pendingDelete = DeleteTarget(plan.id, title, isCombo = false) },
+                )
             }
         }
 
-        if (overview.combos.isNotEmpty()) {
-            PreferenceItemSection(L10n.get(R.string.combo_schedule)) {
-                overview.combos.forEach { combo ->
-                    val title = ellipsizeName(combo.name.ifBlank { L10n.get(R.string.untitled) })
-                    SelectableEditRow(
-                        title = title,
-                        summary = L10n.get(R.string.arg_switch_rules, overview.ruleCounts[combo.id] ?: 0),
-                        selected = overview.isActive(CourseTimeBinding.TARGET_COMBO, combo.id, courseTableId),
-                        onSelect = { onBind(CourseTimeBinding.TARGET_COMBO, combo.id) },
-                        onEdit = { onOpenCombo(combo.id) },
-                        onDelete = { pendingDelete = DeleteTarget(combo.id, title, isCombo = true) },
-                    )
-                }
+        ScheduleSection(
+            title = L10n.get(R.string.combo_schedule),
+            empty = overview.combos.isEmpty(),
+            onAdd = onCreateCombo,
+        ) {
+            overview.combos.forEach { combo ->
+                val title = ellipsizeName(combo.name.ifBlank { L10n.get(R.string.untitled) })
+                SelectableEditRow(
+                    title = title,
+                    summary = L10n.get(R.string.arg_switch_rules, overview.ruleCounts[combo.id] ?: 0),
+                    selected = overview.isActive(CourseTimeBinding.TARGET_COMBO, combo.id, courseTableId),
+                    onSelect = { onBind(CourseTimeBinding.TARGET_COMBO, combo.id) },
+                    onEdit = { onOpenCombo(combo.id) },
+                    onDelete = { pendingDelete = DeleteTarget(combo.id, title, isCombo = true) },
+                )
             }
         }
-    }
-
-    if (showAddDialog) {
-        ChoiceDialog(
-            title = L10n.get(R.string.add_schedule),
-            appBlur = appBlur,
-            onDismiss = { showAddDialog = false },
-            choices =
-                listOf(
-                    DialogChoice(text = L10n.get(R.string.public_schedule), onClick = onCreatePublic),
-                    DialogChoice(text = L10n.get(R.string.combo_schedule), onClick = onCreateCombo),
-                ),
-        )
     }
 
     pendingDelete?.let { target ->
@@ -156,4 +138,31 @@ fun TimeTableManagePage(
             },
         )
     }
+}
+
+@Composable
+private fun ScheduleSection(
+    title: String,
+    empty: Boolean,
+    onAdd: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (empty) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            SectionTitle(title)
+            AddButton(onAdd)
+        }
+    } else {
+        PreferenceItemSection(title, content)
+        AddButton(onAdd)
+    }
+}
+
+@Composable
+private fun AddButton(onClick: () -> Unit) {
+    WideActionButton(
+        text = L10n.get(R.string.add),
+        icon = MiuixIcons.Symbol.Add.toImageVector(),
+        onClick = onClick,
+    )
 }

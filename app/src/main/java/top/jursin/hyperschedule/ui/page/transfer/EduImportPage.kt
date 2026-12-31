@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -296,11 +297,13 @@ fun EduImportPage(
                     pinnedTitle = true,
                     modifier = Modifier.glassSearchBarTransition(searchExpanded) { 1f },
                     actions = {
-                        TopBarIconButton(onClick = { searchExpanded = true }, tooltip = L10n.get(R.string.search)) {
-                            Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Search), contentDescription = L10n.get(R.string.search))
-                        }
-                        TopBarIconButton(onClick = { moreVisible = true }, tooltip = L10n.get(R.string.more)) {
-                            Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.More), contentDescription = L10n.get(R.string.more))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TopBarIconButton(onClick = { searchExpanded = true }, tooltip = L10n.get(R.string.search)) {
+                                Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Search), contentDescription = L10n.get(R.string.search))
+                            }
+                            TopBarIconButton(onClick = { moreVisible = true }, tooltip = L10n.get(R.string.more)) {
+                                Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.More), contentDescription = L10n.get(R.string.more))
+                            }
                         }
                     },
                 )

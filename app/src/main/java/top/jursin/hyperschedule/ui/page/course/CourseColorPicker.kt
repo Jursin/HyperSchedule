@@ -29,6 +29,7 @@ import top.jursin.hyperschedule.data.db.entity.Course
 import top.jursin.hyperschedule.theme.CardCornerRadius
 import top.jursin.hyperschedule.theme.CardInsidePadding
 import top.jursin.hyperschedule.theme.courseColorAt
+import top.jursin.hyperschedule.theme.opaqueArgb
 import top.jursin.hyperschedule.theme.rememberCoursePalette
 import top.jursin.hyperschedule.theme.subtleFillColor
 import top.jursin.hyperschedule.ui.util.L10n
@@ -109,7 +110,7 @@ internal fun ColorCard(
                                 )
                             } else if (index == Course.COLOR_COUNT) {
                                 ColorCell(
-                                    color = if (colorArgb != null) Color(colorArgb) else null,
+                                    color = if (colorArgb != null) Color(opaqueArgb(colorArgb)) else null,
                                     selected = colorArgb != null,
                                     isDark = isDark,
                                     tooltipText = L10n.get(R.string.custom),

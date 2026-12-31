@@ -1,7 +1,5 @@
 package top.jursin.hyperschedule.ui.page.table
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -15,7 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -31,11 +28,9 @@ import top.jursin.hyperschedule.data.repository.newComboDraft
 import top.jursin.hyperschedule.data.repository.publicSchedulesOnce
 import top.jursin.hyperschedule.data.repository.saveCombo
 import top.jursin.hyperschedule.schedule.parseDateOrNull
-import top.jursin.hyperschedule.theme.SectionSpacing
-import top.jursin.hyperschedule.ui.component.AddFab
 import top.jursin.hyperschedule.ui.component.DatePickerDialog
 import top.jursin.hyperschedule.ui.component.LoadingPlaceholder
-import top.jursin.hyperschedule.ui.component.SaveFab
+import top.jursin.hyperschedule.ui.component.TopBarSaveButton
 import top.jursin.hyperschedule.ui.component.ValueLabel
 import top.jursin.hyperschedule.ui.component.WideActionButton
 import top.jursin.hyperschedule.ui.component.ellipsizeName
@@ -47,9 +42,13 @@ import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.rememberEditBackGuard
 import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.component.toast
+import top.jursin.hyperschedule.ui.effect.glassStyle
 import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.glass.GlassActionBar
+import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.AddCircle
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -185,19 +184,16 @@ private fun ComboEditContent(
         title = if (isNew) L10n.get(R.string.add_combo_schedule) else L10n.get(R.string.edit_combo_schedule),
         appBlur = appBlur,
         onBack = requestBack,
-        floatingActionButton = {
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(SectionSpacing),
-            ) {
-                AddFab(
-                    enabled = publics.isNotEmpty(),
-                    description = L10n.get(R.string.add_rule),
-                    onClick = ::addRule,
-                )
-                SaveFab(canSave = canSave, onClick = onSave)
-            }
+        bottomBar = { backdrop ->
+            GlassActionBar(
+                items = listOf(GlassNavigationItem(MiuixIcons.Symbol.AddCircle.toImageVector(), label = L10n.get(R.string.add_rule))),
+                onAction = { addRule() },
+                backdrop = backdrop,
+                visible = publics.isNotEmpty(),
+                style = glassStyle(),
+            )
         },
+        actions = { TopBarSaveButton(onClick = onSave, enabled = canSave) },
     ) {
         TextField(
             state = nameInput,

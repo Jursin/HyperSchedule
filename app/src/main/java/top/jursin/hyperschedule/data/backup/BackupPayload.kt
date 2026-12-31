@@ -14,6 +14,7 @@ import top.jursin.hyperschedule.data.db.entity.TimeTable
 import top.jursin.hyperschedule.data.db.entity.TimeTableCombo
 import top.jursin.hyperschedule.data.db.entity.TimeTableComboRule
 import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
+import top.jursin.hyperschedule.theme.opaqueArgb
 
 const val BACKUP_FORMAT = "hyperschedule-backup"
 
@@ -144,7 +145,7 @@ data class CourseRow(
             customStartTime = customStartTime,
             customEndTime = customEndTime,
             colorInt = colorInt,
-            colorArgb = colorArgb,
+            colorArgb = colorArgb?.let(::opaqueArgb),
             remark = remark,
             credit = credit,
             isExam = isExam,
@@ -168,7 +169,7 @@ data class CourseRow(
             customStartTime = row.customStartTime,
             customEndTime = row.customEndTime,
             colorInt = row.colorInt,
-            colorArgb = row.colorArgb,
+            colorArgb = row.colorArgb?.let(::opaqueArgb),
             remark = row.remark,
             credit = row.credit,
             isExam = row.isExam,

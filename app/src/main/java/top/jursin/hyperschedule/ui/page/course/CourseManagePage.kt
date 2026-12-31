@@ -22,9 +22,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -32,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,7 +46,6 @@ import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
 import top.jursin.hyperschedule.ui.component.CenteredPill
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
 import top.jursin.hyperschedule.ui.component.CourseInfoFields
-import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.InfoField
 import top.jursin.hyperschedule.ui.component.InfoIconId
 import top.jursin.hyperschedule.ui.component.TopBarIconButton
@@ -57,7 +53,6 @@ import top.jursin.hyperschedule.ui.component.formatCredit
 import top.jursin.hyperschedule.ui.component.pageContentPadding
 import top.jursin.hyperschedule.ui.component.pageScroll
 import top.jursin.hyperschedule.ui.component.rememberHaptics
-import top.jursin.hyperschedule.ui.effect.LocalFabBackdrop
 import top.jursin.hyperschedule.ui.effect.captureForBlur
 import top.jursin.hyperschedule.ui.effect.glassStyle
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
@@ -71,7 +66,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassActionBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.AddCircle
 import top.yukonga.miuix.kmp.icon.symbol.Close
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.squircle.squircleBorder
@@ -118,7 +113,6 @@ fun CourseManagePage(
 
     // 多选时返回键先退出多选
     BackHandler(enabled = selecting) { selected = emptySet() }
-    var actionBarHeight by remember { mutableIntStateOf(0) }
 
     Scaffold(
         topBar = {
@@ -140,30 +134,18 @@ fun CourseManagePage(
         },
         bottomBar = {
             GlassActionBar(
-                items = listOf(GlassNavigationItem(MiuixIcons.Symbol.Delete.toImageVector(), label = L10n.get(R.string.delete))),
-                onAction = { deleteConfirm = true },
+                items =
+                    listOf(
+                        if (selecting) {
+                            GlassNavigationItem(MiuixIcons.Symbol.Delete.toImageVector(), label = L10n.get(R.string.delete))
+                        } else {
+                            GlassNavigationItem(MiuixIcons.Symbol.AddCircle.toImageVector(), label = L10n.get(R.string.add))
+                        },
+                    ),
+                onAction = { if (selecting) deleteConfirm = true else onAddCourse() },
                 backdrop = blurBackdrop,
-                modifier = Modifier.onSizeChanged { actionBarHeight = it.height },
-                visible = selecting,
                 style = glassStyle(),
             )
-        },
-        floatingActionButton = {
-            if (!selecting && actionBarHeight == 0) {
-                CompositionLocalProvider(LocalFabBackdrop provides blurBackdrop) {
-                    GlassFab(
-                        onClick = onAddCourse,
-                        tooltip = L10n.get(R.string.add),
-                        color = MiuixTheme.colorScheme.primary,
-                    ) {
-                        Icon(
-                            painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
-                            contentDescription = L10n.get(R.string.add_course),
-                            tint = MiuixTheme.colorScheme.onPrimary,
-                        )
-                    }
-                }
-            }
         },
     ) { paddingValues ->
         if (groups.isEmpty()) {

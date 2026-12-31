@@ -40,6 +40,7 @@ import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -268,4 +269,11 @@ fun TopBarIconButton(
         }
     }
     if (tooltip == null) button() else TooltipBox(text = tooltip) { button() }
+}
+
+@Composable
+fun TopBarSaveButton(onClick: () -> Unit, enabled: Boolean = true) {
+    TopBarIconButton(onClick = onClick, enabled = enabled, tooltip = L10n.get(R.string.save)) {
+        Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.Ok), contentDescription = L10n.get(R.string.save))
+    }
 }

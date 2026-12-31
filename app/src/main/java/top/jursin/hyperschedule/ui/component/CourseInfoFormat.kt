@@ -29,7 +29,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Clock
 import top.yukonga.miuix.kmp.icon.symbol.Contacts
 import top.yukonga.miuix.kmp.icon.symbol.File
-import top.yukonga.miuix.kmp.icon.symbol.Years
+import top.yukonga.miuix.kmp.icon.symbol.Months
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.time.DayOfWeek
@@ -54,7 +54,7 @@ internal data class InfoField(val icon: String, val value: String)
 /** 字段图标，未知 id 退回文件图标 */
 @Composable
 private fun infoIconVector(id: String): ImageVector = when (id) {
-    InfoIconId.WEEKS -> MiuixIcons.Symbol.Years.toImageVector()
+    InfoIconId.WEEKS -> MiuixIcons.Symbol.Months.toImageVector()
     InfoIconId.SECTION -> MiuixIcons.Symbol.Clock.toImageVector()
     InfoIconId.POSITION -> ImageVector.vectorResource(R.drawable.ic_location_on)
     InfoIconId.TEACHER -> MiuixIcons.Symbol.Contacts.toImageVector()

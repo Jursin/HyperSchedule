@@ -21,9 +21,6 @@ import top.jursin.hyperschedule.ui.util.LocalAppLocale
 import top.yukonga.miuix.kmp.basic.NumberPicker
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import java.time.Month
-import java.time.format.TextStyle
-import java.util.Locale
 
 val HourRange = 0..23
 val MinuteRange = 0..59
@@ -165,50 +162,37 @@ fun DatePickerRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        val yearLabel = L10n.get(R.string.date_unit_year)
+        val monthLabel = L10n.get(R.string.date_unit_month)
+        val dayLabel = L10n.get(R.string.date_unit_day)
         if (LocalAppLocale.current.startsWith("en")) {
-            NumberWheelRow(
-                value = month,
-                range = 1..12,
-                label = { Month.of(it).getDisplayName(TextStyle.SHORT, Locale.ENGLISH) },
-                onValueChange = onMonthChange,
-                modifier = Modifier.weight(1f),
-            )
-            NumberWheelRow(
-                value = day,
-                range = 1..31,
-                label = { it.toString() },
-                onValueChange = onDayChange,
-                modifier = Modifier.weight(1f),
-            )
-            NumberWheelRow(
-                value = year,
-                range = DatePickerYearRange,
-                label = { it.toString() },
-                onValueChange = onYearChange,
-                modifier = Modifier.weight(1f),
-            )
+            DateWheel(monthLabel, month, 1..12, onMonthChange, Modifier.weight(1f))
+            DateWheel(dayLabel, day, 1..31, onDayChange, Modifier.weight(1f))
+            DateWheel(yearLabel, year, DatePickerYearRange, onYearChange, Modifier.weight(1f))
         } else {
-            NumberWheelRow(
-                value = year,
-                range = DatePickerYearRange,
-                label = { it.toString() },
-                onValueChange = onYearChange,
-                modifier = Modifier.weight(1f),
-            )
-            NumberWheelRow(
-                value = month,
-                range = 1..12,
-                label = { L10n.get(R.string.arg_mo, it) },
-                onValueChange = onMonthChange,
-                modifier = Modifier.weight(1f),
-            )
-            NumberWheelRow(
-                value = day,
-                range = 1..31,
-                label = { L10n.get(R.string.arg_d, it) },
-                onValueChange = onDayChange,
-                modifier = Modifier.weight(1f),
-            )
+            DateWheel(yearLabel, year, DatePickerYearRange, onYearChange, Modifier.weight(1f))
+            DateWheel(monthLabel, month, 1..12, onMonthChange, Modifier.weight(1f))
+            DateWheel(dayLabel, day, 1..31, onDayChange, Modifier.weight(1f))
         }
+    }
+}
+
+@Composable
+private fun DateWheel(
+    label: String,
+    value: Int,
+    range: IntRange,
+    onValueChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        TimeWheelLabel(label)
+        NumberWheelRow(
+            value = value,
+            range = range,
+            label = { it.toString() },
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }

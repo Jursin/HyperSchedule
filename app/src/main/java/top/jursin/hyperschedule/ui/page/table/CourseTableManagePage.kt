@@ -7,18 +7,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.data.repository.TableSummary
-import top.jursin.hyperschedule.ui.component.GlassFab
 import top.jursin.hyperschedule.ui.component.SelectableEditRow
 import top.jursin.hyperschedule.ui.component.TableNameDialog
 import top.jursin.hyperschedule.ui.component.ellipsizeName
 import top.jursin.hyperschedule.ui.component.pref.PreferenceItemSection
 import top.jursin.hyperschedule.ui.component.pref.PreferenceScreen
+import top.jursin.hyperschedule.ui.effect.glassStyle
 import top.jursin.hyperschedule.ui.util.L10n
-import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.glass.GlassActionBar
+import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Add
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.icon.symbol.AddCircle
+import top.yukonga.miuix.kmp.symbol.toImageVector
 
 /** 课表管理，课表平铺，单选切换使用，右侧编辑/删除，最后一张不可删 */
 @Composable
@@ -40,14 +40,13 @@ fun CourseTableManagePage(
         title = L10n.get(R.string.timetable_management),
         appBlur = appBlur,
         onBack = onBack,
-        floatingActionButton = {
-            GlassFab(onClick = { showAddDialog = true }, tooltip = L10n.get(R.string.add)) {
-                Icon(
-                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
-                    contentDescription = L10n.get(R.string.add_timetable),
-                    tint = MiuixTheme.colorScheme.onPrimary,
-                )
-            }
+        bottomBar = { backdrop ->
+            GlassActionBar(
+                items = listOf(GlassNavigationItem(MiuixIcons.Symbol.AddCircle.toImageVector(), label = L10n.get(R.string.add))),
+                onAction = { showAddDialog = true },
+                backdrop = backdrop,
+                style = glassStyle(),
+            )
         },
     ) {
         if (tables.isEmpty()) return@PreferenceScreen

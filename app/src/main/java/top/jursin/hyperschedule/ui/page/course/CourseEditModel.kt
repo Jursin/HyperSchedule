@@ -7,6 +7,7 @@ import top.jursin.hyperschedule.data.db.entity.CourseWithWeeks
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.schedule.startMinutesOf
 import top.jursin.hyperschedule.schedule.timeRangeText
+import top.jursin.hyperschedule.theme.opaqueArgb
 import top.jursin.hyperschedule.ui.component.dayLabel
 import top.jursin.hyperschedule.ui.component.formatCredit
 import top.jursin.hyperschedule.ui.util.L10n
@@ -124,7 +125,7 @@ internal fun buildSeed(
     return EditState(
         name = initialName,
         colorInt = rows.firstOrNull()?.course?.colorInt,
-        colorArgb = rows.firstOrNull()?.course?.colorArgb,
+        colorArgb = rows.firstOrNull()?.course?.colorArgb?.let(::opaqueArgb),
         credit = rows.firstOrNull()?.course?.credit?.let(::formatCredit).orEmpty(),
         groups =
             rows.map { row ->
@@ -274,8 +275,7 @@ internal fun normalizeCredit(input: String): Float? {
 }
 
 internal fun Color.toArgbInt(): Int =
-    android.graphics.Color.argb(
-        (alpha * 255).toInt(),
+    android.graphics.Color.rgb(
         (red * 255).toInt(),
         (green * 255).toInt(),
         (blue * 255).toInt(),

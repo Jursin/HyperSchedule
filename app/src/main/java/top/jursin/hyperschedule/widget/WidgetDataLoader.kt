@@ -9,6 +9,7 @@ import top.jursin.hyperschedule.reminder.ReminderData
 import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.currentWeekOf
 import top.jursin.hyperschedule.schedule.parseDateOrNull
+import top.jursin.hyperschedule.theme.opaqueArgb
 import top.jursin.hyperschedule.ui.component.sectionLabel
 import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDate
@@ -85,7 +86,7 @@ internal object WidgetDataLoader {
                             if (day.teacher.isNotBlank()) add(WidgetInfoField(R.drawable.widget_ic_contacts, day.teacher, 12.5f))
                         },
                     color =
-                        detail.colorArgb
+                            detail.colorArgb?.let(::opaqueArgb)
                             ?: palette.courseColors[Math.floorMod(detail.colorInt, palette.courseColors.size)],
                     start = day.start,
                     end = day.end,

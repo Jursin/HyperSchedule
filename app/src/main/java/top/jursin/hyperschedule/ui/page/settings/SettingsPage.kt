@@ -27,6 +27,27 @@ import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.state.CourseTableData
 import top.jursin.hyperschedule.ui.state.rememberToday
 import top.jursin.hyperschedule.ui.util.L10n
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Backup
+import top.yukonga.miuix.kmp.icon.symbol.GridView
+import top.yukonga.miuix.kmp.icon.symbol.Home
+import top.yukonga.miuix.kmp.icon.symbol.Info
+import top.yukonga.miuix.kmp.icon.symbol.LogProfile
+import top.yukonga.miuix.kmp.icon.symbol.Months
+import top.yukonga.miuix.kmp.icon.symbol.Notes
+import top.yukonga.miuix.kmp.icon.symbol.Notifications
+import top.yukonga.miuix.kmp.icon.symbol.OnThisDay
+import top.yukonga.miuix.kmp.icon.symbol.SwapSmallWindows
+import top.yukonga.miuix.kmp.icon.symbol.SwapVertical
+import top.yukonga.miuix.kmp.icon.symbol.Theme
+import top.yukonga.miuix.kmp.icon.symbol.Update
+import top.yukonga.miuix.kmp.icon.symbol.WearableUniversal
+import top.yukonga.miuix.kmp.icon.symbol.Weeks
+import top.yukonga.miuix.kmp.icon.symbol.Years
+import top.yukonga.miuix.kmp.symbol.VariableSymbol
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.time.LocalDate
 
 @Composable
@@ -87,6 +108,7 @@ fun SettingsPage(
         PreferenceSection(L10n.get(R.string.basic_settings)) {
             ArrowPreference(
                 L10n.get(R.string.semester_start_date),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.Years) },
                 endActions = {
                     startDate?.let {
                         ValueLabel(localizedDate(it))
@@ -99,6 +121,7 @@ fun SettingsPage(
             )
             ArrowPreference(
                 L10n.get(R.string.current_week),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.Weeks) },
                 endActions = { ValueLabel(currentWeekLabel) },
                 onClick = {
                     weekDraft = currentWeek?.coerceIn(1, totalWeeks) ?: 1
@@ -107,6 +130,7 @@ fun SettingsPage(
             )
             ArrowPreference(
                 L10n.get(R.string.total_weeks_this_semester),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.Months) },
                 endActions = { ValueLabel(L10n.get(R.string.arg_weeks, totalWeeks)) },
                 onClick = {
                     totalWeeksDraft = totalWeeks
@@ -117,6 +141,7 @@ fun SettingsPage(
                 title = L10n.get(R.string.launch_page),
                 items = listOf(L10n.get(R.string.today_courses), L10n.get(R.string.weekly_courses)),
                 selectedIndex = state.launchPage,
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.Home) },
                 onSelectedIndexChange = { index ->
                     store.update { settings -> settings.copy(launchPage = index) }
                 },
@@ -124,24 +149,72 @@ fun SettingsPage(
         }
 
         PreferenceSection(L10n.get(R.string.data_management)) {
-            ArrowPreference(L10n.get(R.string.schedule_management), onClick = onManageTimeTables)
-            ArrowPreference(L10n.get(R.string.timetable_management), onClick = onManageTables)
-            ArrowPreference(L10n.get(R.string.course_management), onClick = onManageCourses)
-            ArrowPreference(L10n.get(R.string.import_and_export), onClick = onOpenTransfer)
+            ArrowPreference(
+                L10n.get(R.string.schedule_management),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.Notes) },
+                onClick = onManageTimeTables,
+            )
+            ArrowPreference(
+                L10n.get(R.string.timetable_management),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.OnThisDay) },
+                onClick = onManageTables,
+            )
+            ArrowPreference(
+                L10n.get(R.string.course_management),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.GridView) },
+                onClick = onManageCourses,
+            )
+            ArrowPreference(
+                L10n.get(R.string.import_and_export),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.SwapVertical) },
+                onClick = onOpenTransfer,
+            )
         }
 
         PreferenceSection(L10n.get(R.string.advanced_features)) {
-            ArrowPreference(L10n.get(R.string.class_reminders), onClick = onOpenReminder)
-            ArrowPreference(L10n.get(R.string.holidays_and_make_up_workdays), onClick = onOpenHoliday)
-            ArrowPreference(L10n.get(R.string.backup_and_restore), onClick = onOpenBackup)
-            ArrowPreference(L10n.get(R.string.push_to_band), onClick = onOpenWearPush)
+            ArrowPreference(
+                L10n.get(R.string.class_reminders),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.Notifications) },
+                onClick = onOpenReminder,
+            )
+            ArrowPreference(
+                L10n.get(R.string.holidays_and_make_up_workdays),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.SwapSmallWindows) },
+                onClick = onOpenHoliday,
+            )
+            ArrowPreference(
+                L10n.get(R.string.backup_and_restore),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.Backup) },
+                onClick = onOpenBackup,
+            )
+            ArrowPreference(
+                L10n.get(R.string.push_to_band),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.WearableUniversal) },
+                onClick = onOpenWearPush,
+            )
         }
 
         PreferenceSection(L10n.get(R.string.more)) {
-            ArrowPreference(L10n.get(R.string.appearance_and_theme), onClick = onAppearanceClick)
-            ArrowPreference(L10n.get(R.string.update), onClick = onUpdateClick)
-            ArrowPreference(L10n.get(R.string.logs), onClick = onOpenLog)
-            ArrowPreference(L10n.get(R.string.about), onClick = onAboutClick)
+            ArrowPreference(
+                L10n.get(R.string.appearance_and_theme),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.Theme) },
+                onClick = onAppearanceClick,
+            )
+            ArrowPreference(
+                L10n.get(R.string.update),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.Update) },
+                onClick = onUpdateClick,
+            )
+            ArrowPreference(
+                L10n.get(R.string.logs),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.LogProfile) },
+                onClick = onOpenLog,
+            )
+            ArrowPreference(
+                L10n.get(R.string.about),
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.Info) },
+                onClick = onAboutClick,
+            )
         }
     }
 
@@ -190,4 +263,13 @@ fun SettingsPage(
             },
         )
     }
+}
+
+@Composable
+private fun SettingsItemIcon(symbol: VariableSymbol) {
+    Icon(
+        painter = rememberSymbolPainter(symbol),
+        contentDescription = null,
+        tint = MiuixTheme.colorScheme.onBackground,
+    )
 }

@@ -27,6 +27,7 @@ import top.jursin.hyperschedule.data.importer.normalizePosition
 import top.jursin.hyperschedule.data.importer.requireValidForImport
 import top.jursin.hyperschedule.schedule.DEFAULT_TOTAL_WEEKS
 import top.jursin.hyperschedule.schedule.parseDateOrNull
+import top.jursin.hyperschedule.theme.opaqueArgb
 import top.jursin.hyperschedule.ui.util.L10n
 import java.util.UUID
 
@@ -279,7 +280,7 @@ private fun CourseJson.toEntity(tableId: String, colorIndex: Int) =
         customEndTime = customEndTime,
         // 色板索引越界时退回按序分配
         colorInt = color?.takeIf { it in 0 until Course.COLOR_COUNT } ?: colorIndex,
-        colorArgb = colorArgb,
+        colorArgb = colorArgb?.let(::opaqueArgb),
         remark = remark?.take(300),
         credit = credit,
         isExam = isExam,

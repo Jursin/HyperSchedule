@@ -64,7 +64,9 @@
     <string name="arg_courses_import_will_overwrit">%1$s courses. Importing will overwrite existing courses.</string>
     <string name="no_courses">No courses</string>
     <string name="arg_mo">%1$s mo</string>
-    <string name="arg_d">%1$s d</string>
+    <string name="date_unit_year">Year</string>
+    <string name="date_unit_month">Month</string>
+    <string name="date_unit_day">Day</string>
     <string name="avatar_decode_failed">Avatar decode failed</string>
     <string name="edit">Edit</string>
     <string name="background_wallpaper">Background wallpaper</string>
@@ -115,10 +117,8 @@
     <string name="course_management">Course management</string>
     <string name="add">Add</string>
     <string name="cancel_selection">Cancel selection</string>
-    <string name="tap_the_bottom_right_button_to_a">Tap the bottom-right button to add a course</string>
     <string name="arg_courses">%1$s courses</string>
     <string name="arg_selected_courses_cannot_be_r">%1$s selected courses cannot be recovered after deletion. Delete anyway?</string>
-    <string name="arg_slots">%1$s slots</string>
     <string name="please_start_the_service_in_arg_">Please start the service in %1$s first</string>
     <string name="class_reminders">Class reminders</string>
     <string name="enable_reminders">Enable reminders</string>
@@ -152,8 +152,6 @@
     <string name="delete_slot">Delete slot</string>
     <string name="course_details">Course details</string>
     <string name="arg_not_this_week">%1$s (not this week)</string>
-    <string name="weeks">Weeks</string>
-    <string name="slots">Slots</string>
     <string name="weekly_course_appearance">Weekly course appearance</string>
     <string name="view">View</string>
     <string name="timeline_view">Timeline view</string>
@@ -427,7 +425,6 @@
     <string name="arg_min">%1$s min</string>
     <string name="arg_slots_3">%1$s slots</string>
     <string name="fixed_slots_like_morning_evening">Fixed periods like morning and evening self-study that don\'t take up slot numbers</string>
-    <string name="add_schedule">Add routine</string>
     <string name="arg_slots_4">%1$s slots</string>
     <string name="public_schedule">Public routine</string>
     <string name="arg_slots_5">%1$s slots</string>

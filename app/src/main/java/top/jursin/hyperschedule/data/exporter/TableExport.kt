@@ -13,6 +13,7 @@ import top.jursin.hyperschedule.data.importer.TimeSlotJson
 import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.schedule.semesterStartMonday
 import top.jursin.hyperschedule.schedule.startMinutesOf
+import top.jursin.hyperschedule.theme.opaqueArgb
 import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDate
 
@@ -75,7 +76,7 @@ fun buildTableJson(data: TableExportData): String =
                             remark = course.remark?.takeIf { it.isNotBlank() },
                             credit = course.credit,
                             color = course.colorInt,
-                            colorArgb = course.colorArgb,
+                            colorArgb = course.colorArgb?.let(::opaqueArgb),
                             isExam = course.isExam,
                         )
                     },

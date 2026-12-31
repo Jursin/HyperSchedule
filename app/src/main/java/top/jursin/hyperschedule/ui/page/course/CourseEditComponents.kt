@@ -55,8 +55,8 @@ import top.yukonga.miuix.kmp.icon.symbol.Contacts
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.DoodlePen
 import top.yukonga.miuix.kmp.icon.symbol.File
+import top.yukonga.miuix.kmp.icon.symbol.Months
 import top.yukonga.miuix.kmp.icon.symbol.Weeks
-import top.yukonga.miuix.kmp.icon.symbol.Years
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -82,7 +82,7 @@ internal fun GroupCard(
             cornerRadius = CardCornerRadius,
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                InfoRow(icon = MiuixIcons.Symbol.Years.toImageVector(), label = L10n.get(if (group.isExam) R.string.exam_weeks else R.string.class_weeks), iconSize = InfoIconSize, onClick = onPickWeeks) {
+                InfoRow(icon = MiuixIcons.Symbol.Months.toImageVector(), label = L10n.get(if (group.isExam) R.string.exam_weeks else R.string.class_weeks), iconSize = InfoIconSize, onClick = onPickWeeks) {
                     if (group.weeks.isEmpty()) {
                         ValueText(L10n.get(R.string.required), placeholder = true)
                     } else {

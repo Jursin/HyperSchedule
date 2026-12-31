@@ -75,6 +75,9 @@ internal fun courseColorAt(
     palette: List<Color>,
 ): Color = palette[index.mod(palette.size)]
 
+/** 课程色只用 RGB，忽略历史数据里的 alpha */
+internal fun opaqueArgb(argb: Int): Int = argb or 0xFF000000.toInt()
+
 /** 课程显色，自定义色优先，否则按 [Course.colorInt] 取当前色板 */
 @Composable
 internal fun rememberCourseColorOf(
@@ -84,7 +87,7 @@ internal fun rememberCourseColorOf(
 ): Color {
     val palette = rememberCoursePalette(isDark)
     return remember(colorInt, colorArgb, palette) {
-        colorArgb?.let { Color(it) } ?: courseColorAt(colorInt, palette)
+        colorArgb?.let { Color(opaqueArgb(it)) } ?: courseColorAt(colorInt, palette)
     }
 }
 

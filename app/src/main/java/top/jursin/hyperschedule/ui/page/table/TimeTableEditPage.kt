@@ -30,8 +30,8 @@ import top.jursin.hyperschedule.schedule.parseMinutes
 import top.jursin.hyperschedule.schedule.timeRangeText
 import top.jursin.hyperschedule.ui.component.LoadingPlaceholder
 import top.jursin.hyperschedule.ui.component.NumberPickerDialog
-import top.jursin.hyperschedule.ui.component.SaveFab
 import top.jursin.hyperschedule.ui.component.TimeRangeDialog
+import top.jursin.hyperschedule.ui.component.TopBarSaveButton
 import top.jursin.hyperschedule.ui.component.ValueLabel
 import top.jursin.hyperschedule.ui.component.ellipsizeName
 import top.jursin.hyperschedule.ui.component.pref.ArrowPreference
@@ -197,7 +197,7 @@ private fun PlanEditContent(
             },
         appBlur = appBlur,
         onBack = requestBack,
-        floatingActionButton = { SaveFab(canSave = canSave, onClick = onSave) },
+        actions = { TopBarSaveButton(onClick = onSave, enabled = canSave) },
     ) {
         if (!isExclusive) {
             TextField(

@@ -27,10 +27,10 @@ import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Background
-import top.yukonga.miuix.kmp.icon.symbol.ConvertFile
 import top.yukonga.miuix.kmp.icon.symbol.GridView
 import top.yukonga.miuix.kmp.icon.symbol.JumpNext
 import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Slideshow
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import java.time.LocalDate
@@ -141,7 +141,7 @@ internal fun BoxScope.ScheduleTopBarMenu(
         )
         GlassPopupItem(
             text = L10n.get(R.string.switch_timetable),
-            icon = MiuixIcons.Symbol.ConvertFile.toImageVector(),
+            icon = MiuixIcons.Symbol.Slideshow.toImageVector(),
             modifier = Modifier.courseNavSource(Page.CourseTableManage),
             onClick = {
                 onDismissRequest()
