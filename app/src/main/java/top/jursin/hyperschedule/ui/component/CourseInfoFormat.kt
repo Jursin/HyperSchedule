@@ -35,6 +35,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.Month
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -182,12 +183,22 @@ internal fun dayNames() =
         L10n.get(R.string.thu), L10n.get(R.string.fri), L10n.get(R.string.sat), L10n.get(R.string.sun),
     )
 
-@Composable
-internal fun fullDayNames(): List<String> =
-    if (LocalAppLocale.current.startsWith("en")) {
+internal fun fullDayNames(locale: Locale): List<String> =
+    if (locale.language == "en") {
         DayOfWeek.entries.map { it.getDisplayName(TextStyle.FULL, Locale.ENGLISH) }
     } else {
         dayNames()
+    }
+
+@Composable
+internal fun fullDayNames(): List<String> = fullDayNames(Locale.forLanguageTag(LocalAppLocale.current))
+
+@Composable
+internal fun fullMonthLabel(month: Int): String =
+    if (LocalAppLocale.current.startsWith("en")) {
+        Month.of(month).getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+    } else {
+        L10n.get(R.string.arg_mo, month)
     }
 
 @Composable
@@ -199,7 +210,7 @@ internal fun localizedDate(date: LocalDate): String =
     }
 
 /** 1..7 → 周一..周日 */
-internal fun dayLabel(day: Int): String = dayNames().getOrNull(day - 1) ?: L10n.get(R.string.not_set)
+internal fun dayLabel(day: Int): String = fullDayNames(Locale.getDefault()).getOrNull(day - 1) ?: L10n.get(R.string.not_set)
 
 @Composable
 internal fun fullDayLabel(day: Int): String = fullDayNames().getOrNull(day - 1) ?: L10n.get(R.string.not_set)

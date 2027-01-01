@@ -38,6 +38,7 @@ import top.jursin.hyperschedule.ui.component.pref.SectionTitle
 import top.jursin.hyperschedule.ui.page.settings.holiday.DateRangeCalendar
 import top.jursin.hyperschedule.ui.page.settings.holiday.DualDateCalendar
 import top.jursin.hyperschedule.ui.util.L10n
+import top.jursin.hyperschedule.ui.util.LocalAppLocale
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
@@ -52,8 +53,6 @@ import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.time.LocalDate
 
-private val HolidayYears = 2024..2035
-
 /** 节假日与调休，按年维护假期区间与补班日，右下角可拉取远端数据 */
 @Composable
 fun HolidayPage(
@@ -63,10 +62,21 @@ fun HolidayPage(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val languageTag = LocalAppLocale.current
 
-    var year by remember { mutableIntStateOf(LocalDate.now().year.coerceIn(HolidayYears)) }
+    val todayYear = remember { LocalDate.now().year }
+    val dataYears by remember { repository.observeDataYears() }.collectAsState(emptyList())
+    val years =
+        remember(dataYears, todayYear) {
+            if (dataYears.isEmpty()) {
+                (todayYear - 1..todayYear + 1).toList()
+            } else {
+                (dataYears.first() - 1..dataYears.last() + 1).toList()
+            }
+        }
+    var pickedYear by remember { mutableStateOf<Int?>(null) }
+    val year = (pickedYear ?: todayYear).coerceIn(years.first(), years.last())
     val entries by remember(year) { repository.observe(year) }.collectAsState(emptyList())
-    val years = HolidayYears.toList()
 
     var loading by remember { mutableStateOf(false) }
     var showDialog by remember { mutableStateOf(false) }
@@ -84,7 +94,7 @@ fun HolidayPage(
                     if (!loading) {
                         loading = true
                         scope.launch {
-                            val result = runCatching { repository.fetchRemote(year) }
+                            val result = runCatching { repository.fetchRemote(year, languageTag) }
                             loading = false
                             Toast.makeText(
                                 context,
@@ -120,7 +130,7 @@ fun HolidayPage(
                 title = L10n.get(R.string.year),
                 items = years.map { it.toString() },
                 selectedIndex = years.indexOf(year),
-                onSelectedIndexChange = { year = years[it] },
+                onSelectedIndexChange = { pickedYear = years[it] },
             )
         }
 

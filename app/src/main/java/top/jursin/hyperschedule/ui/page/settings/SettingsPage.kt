@@ -34,7 +34,7 @@ import top.yukonga.miuix.kmp.icon.symbol.BillBankStatement
 import top.yukonga.miuix.kmp.icon.symbol.GridView
 import top.yukonga.miuix.kmp.icon.symbol.Home
 import top.yukonga.miuix.kmp.icon.symbol.Info
-import top.yukonga.miuix.kmp.icon.symbol.LogProfile
+import top.yukonga.miuix.kmp.icon.symbol.Page
 import top.yukonga.miuix.kmp.icon.symbol.Months
 import top.yukonga.miuix.kmp.icon.symbol.Notifications
 import top.yukonga.miuix.kmp.icon.symbol.OnThisDay
@@ -207,7 +207,7 @@ fun SettingsPage(
             )
             ArrowPreference(
                 L10n.get(R.string.logs),
-                startAction = { SettingsItemIcon(MiuixIcons.Symbol.LogProfile) },
+                startAction = { SettingsItemIcon(MiuixIcons.Symbol.Page) },
                 onClick = onOpenLog,
             )
             ArrowPreference(

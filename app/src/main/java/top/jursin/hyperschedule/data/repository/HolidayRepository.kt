@@ -17,6 +17,9 @@ import top.jursin.hyperschedule.data.remote.httpGet
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDate
+import java.util.Locale
+
+private const val HolidayKeyPrefix = "entries_"
 
 /** 节假日与调休，按年份缓存在本机 */
 class HolidayRepository private constructor(context: Context) {
@@ -28,6 +31,17 @@ class HolidayRepository private constructor(context: Context) {
     /** 某年的条目，写入/拉取后自动更新 */
     fun observe(year: Int): Flow<List<HolidayEntry>> =
         revisionFlow.map { readEntries(year) }.flowOn(Dispatchers.IO)
+
+    /** 有数据的年份，写入/拉取后自动更新 */
+    fun observeDataYears(): Flow<List<Int>> =
+        revisionFlow.map { dataYears() }.flowOn(Dispatchers.IO)
+
+    private fun dataYears(): List<Int> =
+        preferences.all.keys
+            .filter { it.startsWith(HolidayKeyPrefix) }
+            .mapNotNull { it.removePrefix(HolidayKeyPrefix).toIntOrNull() }
+            .filter { readEntries(it).isNotEmpty() }
+            .sorted()
 
     /** 某段日期内的条目，学期跨年时把两年合并 */
     suspend fun entriesIn(startDate: LocalDate, endDate: LocalDate): List<HolidayEntry> =
@@ -58,7 +72,7 @@ class HolidayRepository private constructor(context: Context) {
         }
 
     /** 拉取该年的远端数据并合并，返回远端条目数 */
-    suspend fun fetchRemote(year: Int): Int =
+    suspend fun fetchRemote(year: Int, languageTag: String): Int =
         withContext(Dispatchers.IO) {
             val urls =
                 listOf(
@@ -67,7 +81,7 @@ class HolidayRepository private constructor(context: Context) {
                 )
             var remote: List<HolidayEntry> = emptyList()
             for (url in urls) {
-                remote = runCatching { parseRemote(httpGet(url)) }.getOrNull().orEmpty()
+                remote = runCatching { parseRemote(httpGet(url), languageTag) }.getOrNull().orEmpty()
                 if (remote.isNotEmpty()) break
             }
             if (remote.isEmpty()) error(L10n.get(R.string.no_holiday_data_arg, year))
@@ -150,7 +164,7 @@ class HolidayRepository private constructor(context: Context) {
         revisionFlow.update { it + 1 }
     }
 
-    private fun key(year: Int) = "entries_$year"
+    private fun key(year: Int) = "$HolidayKeyPrefix$year"
 
     /** 从磁盘重读，恢复备份后调用 */
     fun reload() {
@@ -182,7 +196,7 @@ private fun HolidayEntry.dateKeys(): List<String> {
 }
 
 /** 远端响应体 */
-private fun parseRemote(text: String): List<HolidayEntry> {
+private fun parseRemote(text: String, languageTag: String): List<HolidayEntry> {
     val dates = runCatching { JSONObject(text).optJSONArray("dates") }.getOrNull() ?: return emptyList()
     val parsed =
         (0 until dates.length()).mapNotNull { index ->
@@ -195,11 +209,37 @@ private fun parseRemote(text: String): List<HolidayEntry> {
                 }
             val date = item.optString("date")
             if (yearOf(date) == null) return@mapNotNull null
-            val name = item.optString("name_cn").ifBlank { item.optString("name").ifBlank { date } }
+            val nameCn = item.optString("name_cn").ifBlank { item.optString("name").ifBlank { date } }
+            val name = localizeHolidayName(nameCn, item.optString("name_en"), languageTag)
             HolidayEntry(date = date, name = name, type = type)
         }
     return mergeConsecutive(parsed)
 }
+
+/** 按当前语言本地化节假日名称 */
+private fun localizeHolidayName(nameCn: String, nameEn: String, languageTag: String): String {
+    val locale = Locale.forLanguageTag(languageTag)
+    if (locale.language == "zh") {
+        val traditional =
+            locale.script == "Hant" || (locale.script.isEmpty() && locale.country in setOf("TW", "HK", "MO"))
+        return if (traditional) toTraditionalName(nameCn) else nameCn
+    }
+    return nameEn.ifBlank { nameCn }
+}
+
+private val TraditionalHolidayTerms =
+    listOf(
+        "春节" to "春節",
+        "清明节" to "清明節",
+        "劳动节" to "勞動節",
+        "端午节" to "端午節",
+        "中秋节" to "中秋節",
+        "国庆节" to "國慶節",
+        "补班" to "補班",
+    )
+
+private fun toTraditionalName(name: String): String =
+    TraditionalHolidayTerms.fold(name) { text, [from, to] -> text.replace(from, to) }
 
 /** 连续的同名假期合并成一个区间 */
 private fun mergeConsecutive(entries: List<HolidayEntry>): List<HolidayEntry> {

@@ -14,19 +14,17 @@ import top.jursin.hyperschedule.schedule.currentWeekOf
 import top.jursin.hyperschedule.schedule.parseDateOrNull
 import top.jursin.hyperschedule.schedule.semesterStartMonday
 import top.jursin.hyperschedule.theme.opaqueArgb
+import top.jursin.hyperschedule.ui.component.fullDayNames
 import top.jursin.hyperschedule.ui.component.sectionLabel
 import top.jursin.hyperschedule.ui.util.L10n
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 internal object WidgetDataLoader {
     private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
-    private fun weekDays() =
-    listOf(
-        L10n.get(R.string.mon), L10n.get(R.string.tue), L10n.get(R.string.wed),
-        L10n.get(R.string.thu), L10n.get(R.string.fri), L10n.get(R.string.sat), L10n.get(R.string.sun),
-    )
+    private fun weekDays() = fullDayNames(Locale.getDefault())
 
     suspend fun load(
         context: Context,

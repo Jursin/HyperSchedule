@@ -17,6 +17,7 @@ import top.jursin.hyperschedule.theme.PageBottomInset
 import top.jursin.hyperschedule.theme.SectionSpacing
 import top.jursin.hyperschedule.ui.component.BlurredTopAppBar
 import top.jursin.hyperschedule.ui.component.CenteredPill
+import top.jursin.hyperschedule.ui.component.fullMonthLabel
 import top.jursin.hyperschedule.ui.component.pageContentPadding
 import top.jursin.hyperschedule.ui.component.pageScroll
 import top.jursin.hyperschedule.ui.component.pref.SectionTitle
@@ -118,7 +119,7 @@ fun ExamListPage(
             monthGroups.forEach { [month, entries] ->
                 item(key = month) {
                     Column {
-                        SectionTitle(L10n.get(R.string.arg_mo, month.monthValue))
+                        SectionTitle(fullMonthLabel(month.monthValue))
                         TodayCourseCard {
                             Column {
                                 entries.forEach { entry ->

@@ -103,7 +103,7 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("zh", "b+zh+Hant", "zh-rTW", "zh-rHK", "en")
+        localeFilters += listOf("b+zh+Hans", "b+zh+Hant", "zh-rHK", "en")
     }
 
     packaging {
