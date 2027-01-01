@@ -2656,7 +2656,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-blur",
-            "artifactVersion": "0.9.5-rc07",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-blur",
             "description": "Blur effect library for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2678,7 +2678,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-core",
-            "artifactVersion": "0.9.5-rc07",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-core",
             "description": "Core utilities for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2700,7 +2700,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-glass-android",
-            "artifactVersion": "0.9.5-rc07",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-glass",
             "description": "Glass material library for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2722,7 +2722,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-icons-symbol",
-            "artifactVersion": "0.9.5-rc07",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-icons-symbol",
             "description": "Built-in variable symbol icon library for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2744,7 +2744,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-icons-symbol-android",
-            "artifactVersion": "0.9.5-rc07",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-icons-symbol",
             "description": "Built-in variable symbol icon library for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2766,7 +2766,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-material",
-            "artifactVersion": "0.9.5-rc07",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-material",
             "description": "Material and render primitives for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2788,7 +2788,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-nav-android",
-            "artifactVersion": "0.9.5-rc07",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-nav",
             "description": "Self-contained navigation runtime for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2810,7 +2810,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-preference-android",
-            "artifactVersion": "0.9.5-rc07",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-preference",
             "description": "Preference components for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2832,7 +2832,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-squircle",
-            "artifactVersion": "0.9.5-rc07",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-squircle",
             "description": "Squircle corner library for Miuix",
             "website": "https://github.com/compose-miuix-ui/miuix",
@@ -2854,7 +2854,7 @@
         },
         {
             "uniqueId": "top.yukonga.miuix.kmp:miuix-ui",
-            "artifactVersion": "0.9.5-rc07",
+            "artifactVersion": "0.9.5-rc08",
             "name": "miuix-ui",
             "description": "A UI library for Compose Multiplatform",
             "website": "https://github.com/compose-miuix-ui/miuix",
