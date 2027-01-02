@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -53,6 +54,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.jursin.hyperschedule.R
 import top.jursin.hyperschedule.ui.component.ConfirmDialog
+import top.jursin.hyperschedule.ui.component.LocalInsideFloatingWindow
 import top.jursin.hyperschedule.ui.component.rememberHaptics
 import top.jursin.hyperschedule.ui.util.L10n
 import top.yukonga.miuix.kmp.basic.Icon
@@ -73,7 +75,6 @@ private val ChipTextMaxWidth = 200.dp
 private val ItemSpacing = 8.dp
 private val LineSpacing = 8.dp
 private val PanelHorizontalPadding = 16.dp
-private const val ChipFillAlpha = 0.14f
 private const val MaxLinesFolded = 2
 private const val MaxLinesExpanded = 10
 
@@ -385,6 +386,14 @@ private fun SearchHistoryFlow(
 }
 
 @Composable
+private fun chipBackgroundColor(): Color =
+    if (LocalInsideFloatingWindow.current) {
+        MiuixTheme.colorScheme.surfaceContainerHighest
+    } else {
+        MiuixTheme.colorScheme.surfaceContainerHigh
+    }
+
+@Composable
 private fun SearchHistoryChip(
     text: String,
     revealed: Boolean,
@@ -398,7 +407,7 @@ private fun SearchHistoryChip(
             Modifier
                 .height(ChipHeight)
                 .clip(RoundedCornerShape(percent = 50))
-                .background(MiuixTheme.colorScheme.onSurface.copy(alpha = ChipFillAlpha))
+                .background(chipBackgroundColor())
                 .combinedClickable(
                     onClickLabel = L10n.get(R.string.search),
                     onLongClickLabel = L10n.get(R.string.delete),
@@ -466,7 +475,7 @@ private fun FoldToggleButton(
                     scaleY = scale
                 }
                 .clip(RoundedCornerShape(percent = 50))
-                .background(MiuixTheme.colorScheme.onSurface.copy(alpha = ChipFillAlpha))
+                .background(chipBackgroundColor())
                 .clickable(interactionSource = interactionSource, indication = null, role = Role.Button) {
                     haptics.click()
                     onClick()

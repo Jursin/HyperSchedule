@@ -40,8 +40,10 @@ import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.Close
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -67,7 +69,7 @@ fun TopBarLeadingLabel(text: String) {
 
 /** 浮窗内顶栏要补的高度，返回按钮圆心对齐窗口圆角的圆心 */
 @Composable
-private fun windowTopBarInset(): Dp =
+internal fun windowTopBarInset(): Dp =
     if (LocalInsideFloatingWindow.current) {
         PanelCorner - TopAppBarDefaults.CollapsedHeight / 2
     } else {
@@ -91,6 +93,7 @@ fun BlurredTopAppBar(
     scrollBehavior: ScrollBehavior,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    backIcon: VariableSymbol? = null,
     leading: (@Composable () -> Unit)? = null,
     leadingStart: Dp = 0.dp,
     actions: @Composable RowScope.() -> Unit = {},
@@ -105,6 +108,12 @@ fun BlurredTopAppBar(
     alternateActions: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val insideWindow = LocalInsideFloatingWindow.current
+    val resolvedBackIcon =
+        backIcon ?: if (insideWindow && LocalFirstFloatingWindowPage.current) {
+            MiuixIcons.Symbol.Close
+        } else {
+            MiuixIcons.Symbol.ChevronBackward
+        }
     // 浮窗内一律用单行顶栏
     val singleLine = pinnedTitle || insideWindow
     // 侧栏折叠成胶囊条时让开标题，跟着 morph 进度连续淡出
@@ -120,7 +129,7 @@ fun BlurredTopAppBar(
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 TopBarIconButton(onClick = onBack) {
-                    Icon(painter = rememberSymbolPainter(MiuixIcons.Symbol.ChevronBackward), contentDescription = L10n.get(R.string.back))
+                    Icon(painter = rememberSymbolPainter(resolvedBackIcon), contentDescription = L10n.get(R.string.back))
                 }
             }
             if (leading != null) {

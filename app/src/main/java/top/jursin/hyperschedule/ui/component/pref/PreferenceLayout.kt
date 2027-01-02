@@ -32,6 +32,7 @@ import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 下拉刷新的四个状态文案 */
@@ -49,6 +50,7 @@ fun PreferenceScreen(
     title: String,
     appBlur: Boolean,
     onBack: (() -> Unit)? = null,
+    backIcon: VariableSymbol? = null,
     // 传了 onRefresh 才装下拉刷新，其余页面保持原样
     refreshing: Boolean = false,
     onRefresh: (() -> Unit)? = null,
@@ -69,6 +71,7 @@ fun PreferenceScreen(
                 blurBackdrop = blurBackdrop,
                 scrollBehavior = scrollBehavior,
                 onBack = onBack,
+                backIcon = backIcon,
                 actions = actions,
                 bottomContent = {
                     CompositionLocalProvider(LocalPageGlassBackdrop provides blurBackdrop) {

@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -296,7 +294,6 @@ fun UpdateDialogs(controller: UpdateController, appBlur: Boolean) {
                 onDismiss = controller::hideProgress,
             ) {
                 LinearProgressIndicator(progress = dialog.progress, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(12.dp))
                 Text(
                     text = L10n.get(R.string.downloaded_arg, (dialog.progress * 100).toInt()),
                     modifier = Modifier.fillMaxWidth(),

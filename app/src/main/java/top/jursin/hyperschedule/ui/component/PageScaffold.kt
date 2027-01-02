@@ -42,7 +42,6 @@ import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
 import top.yukonga.miuix.kmp.glass.GlassNavigationRailState
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -57,6 +56,9 @@ val LocalPageTopPadding = staticCompositionLocalOf { 10.dp }
 
 /** 当前页面是否画在整页浮窗里 */
 val LocalInsideFloatingWindow = staticCompositionLocalOf { false }
+
+/** 当前浮窗是否是从主页打开的第一个子页面 */
+val LocalFirstFloatingWindowPage = staticCompositionLocalOf { false }
 
 val LocalRailState = staticCompositionLocalOf<GlassNavigationRailState?> { null }
 
@@ -197,32 +199,6 @@ fun SaveFab(canSave: Boolean, onClick: () -> Unit) {
                     MiuixTheme.colorScheme.onPrimary
                 } else {
                     MiuixTheme.colorScheme.disabledOnPrimaryButton
-                },
-        )
-    }
-}
-
-/** 右下角附加操作按钮（如添加规则），不可用时用禁用配色 */
-@Composable
-fun AddFab(enabled: Boolean, description: String, onClick: () -> Unit) {
-    GlassFab(
-        onClick = { if (enabled) onClick() },
-        tooltip = description,
-        color =
-            if (enabled) {
-                MiuixTheme.colorScheme.secondaryVariant
-            } else {
-                MiuixTheme.colorScheme.disabledSecondaryVariant
-            },
-    ) {
-        Icon(
-            painter = rememberSymbolPainter(MiuixIcons.Symbol.Add),
-            contentDescription = description,
-            tint =
-                if (enabled) {
-                    MiuixTheme.colorScheme.onSecondaryVariant
-                } else {
-                    MiuixTheme.colorScheme.disabledOnSecondaryVariant
                 },
         )
     }

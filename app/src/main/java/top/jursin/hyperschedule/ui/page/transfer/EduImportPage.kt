@@ -71,6 +71,7 @@ import top.jursin.hyperschedule.ui.component.pref.PreferenceSection
 import top.jursin.hyperschedule.ui.component.pref.SwitchPreference
 import top.jursin.hyperschedule.ui.component.rememberSyncedInput
 import top.jursin.hyperschedule.ui.component.toast
+import top.jursin.hyperschedule.ui.component.windowTopBarInset
 import top.jursin.hyperschedule.ui.effect.LocalFabBackdrop
 import top.jursin.hyperschedule.ui.effect.captureForBlur
 import top.jursin.hyperschedule.ui.effect.rememberAppBlurBackdrop
@@ -198,6 +199,7 @@ fun EduImportPage(
         }
     }
     val searchBarAlpha = rememberGlassSearchBarAlpha(searchExpanded)
+    val searchTopPadding = windowTopBarInset()
     // 抽屉内容跟着学校走，收起动画期间不清空
     var sheetSchool by remember { mutableStateOf<EduSchool?>(null) }
     var sheetVisible by remember { mutableStateOf(false) }
@@ -469,6 +471,7 @@ fun EduImportPage(
             searchIcon = MiuixIcons.Symbol.Search.toImageVector(),
             closeIcon = MiuixIcons.Symbol.Close.toImageVector(),
             queryState = overlayQueryState,
+            searchTopPadding = { searchTopPadding },
             scrollOffset = {
                 when {
                     searchListState.layoutInfo.totalItemsCount == 0 -> 0f
@@ -487,7 +490,7 @@ fun EduImportPage(
                     }
                 }
             val resultTop =
-                GlassSearchOverlayDefaults.BarHeight + GlassSearchOverlayDefaults.VerticalPadding * 2 + 12.dp
+                searchTopPadding + GlassSearchOverlayDefaults.BarHeight + GlassSearchOverlayDefaults.VerticalPadding * 2 + 12.dp
             Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
                 when {
                     schools == null ->

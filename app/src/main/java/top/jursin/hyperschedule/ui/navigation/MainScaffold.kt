@@ -35,6 +35,7 @@ import top.jursin.hyperschedule.ui.component.BackToNowAboveBar
 import top.jursin.hyperschedule.ui.component.BackToNowButton
 import top.jursin.hyperschedule.ui.component.BackToNowHostState
 import top.jursin.hyperschedule.ui.component.LocalBackToNowHost
+import top.jursin.hyperschedule.ui.component.LocalFirstFloatingWindowPage
 import top.jursin.hyperschedule.ui.component.LocalRailState
 import top.jursin.hyperschedule.ui.component.LocalTabPageIndex
 import top.jursin.hyperschedule.ui.component.LocalTopBarCenterObstructionStart
@@ -67,9 +68,12 @@ private fun SecondaryNavEntry(
     onBack: () -> Unit,
     onDismissToHome: () -> Unit,
     windowed: Boolean,
+    firstLevel: Boolean,
     content: @Composable () -> Unit,
 ) {
-    NavEntry(interceptPredictiveBack, onBack, onDismissToHome = onDismissToHome, windowed = windowed, content = content)
+    CompositionLocalProvider(LocalFirstFloatingWindowPage provides firstLevel) {
+        NavEntry(interceptPredictiveBack, onBack, onDismissToHome = onDismissToHome, windowed = windowed, content = content)
+    }
 }
 
 /** 关于页需要 RuntimeShader，所以整页要求 API 33 */
@@ -330,117 +334,117 @@ fun MainScaffold(
                     }
                 }
                 entry<Page.License> {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.License)
                     }
                 }
                 entry<Page.Settings>(transition = expansionTransition) {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.Settings)
                     }
                 }
                 entry<Page.Appearance> {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.Appearance)
                     }
                 }
                 entry<Page.Update> {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.Update)
                     }
                 }
                 entry<Page.UpdateLog> {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.UpdateLog)
                     }
                 }
                 entry<Page.About> {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.About)
                     }
                 }
                 entry<Page.Sponsor> {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.Sponsor)
                     }
                 }
                 entry<Page.CourseDetail>(transition = expansionTransition) { key ->
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(key)
                     }
                 }
                 entry<Page.ExamList>(transition = expansionTransition) {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.ExamList)
                     }
                 }
                 entry<Page.CourseManage>(transition = expansionTransition) {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.CourseManage)
                     }
                 }
                 entry<Page.CourseEdit>(transition = expansionTransition) { key ->
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(key)
                     }
                 }
                 entry<Page.TimeTableManage> {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.TimeTableManage)
                     }
                 }
                 entry<Page.CourseTableManage>(transition = expansionTransition) {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.CourseTableManage)
                     }
                 }
                 entry<Page.ScheduleTransfer> {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.ScheduleTransfer)
                     }
                 }
                 entry<Page.EduImport> {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.EduImport)
                     }
                 }
                 entry<Page.EduImportWeb> { key ->
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(key)
                     }
                 }
                 entry<Page.Log> {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.Log)
                     }
                 }
                 entry<Page.Backup> {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.Backup)
                     }
                 }
                 entry<Page.Holiday> {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.Holiday)
                     }
                 }
                 entry<Page.Reminder> {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.Reminder)
                     }
                 }
                 entry<Page.WearPush> {
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(Page.WearPush)
                     }
                 }
                 entry<Page.TimeTableEdit> { key ->
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(key)
                     }
                 }
                 entry<Page.ComboEdit> { key ->
-                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed) {
+                    SecondaryNavEntry(interceptPredictiveBack, onBack, dismissToHome, windowed, backStack.size == 2) {
                         secondaryPage(key)
                     }
                 }
